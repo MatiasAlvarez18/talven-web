@@ -1,6 +1,6 @@
 export const SITE_CONFIG = Object.freeze({
   brandName: 'TALVEN',
-  brandSubtitle: 'IT ADVISORY & ARCHITECTURE',
+  brandSubtitle: 'ASESORÍA Y ARQUITECTURA IT',
   tagline: 'Arquitectura digital para tu negocio.',
   closingMotto: 'Arquitectura para avanzar.',
   location: 'Buenos Aires, Argentina',

@@ -3,14 +3,14 @@ export const DIAGNOSTIC_SCENARIOS = Object.freeze([
     id: 'stock-disperso',
     tag: 'Operación diaria',
     label: 'Llevo el stock, las ventas o los clientes en planillas sueltas y pierdo el control.',
-    pillarId: 'management',
+    pillarId: 'gestion',
     inScope: true
   },
   {
     id: 'reportes-claros',
     tag: 'Toma de decisiones',
     label: 'Necesito reportes claros para saber qué vendo, qué falta reponer y cómo rinde el comercio.',
-    pillarId: 'management',
+    pillarId: 'gestion',
     inScope: true
   },
   {
@@ -31,14 +31,14 @@ export const DIAGNOSTIC_SCENARIOS = Object.freeze([
     id: 'tareas-manuales',
     tag: 'Tiempo operativo',
     label: 'Respondemos las mismas consultas todos los días o pasamos datos a mano entre planillas y correos.',
-    pillarId: 'automation',
+    pillarId: 'automatizacion',
     inScope: true
   },
   {
     id: 'herramientas-aisladas',
     tag: 'Integración',
     label: 'Uso varias herramientas que funcionan por separado y quiero conectarlas en un flujo ordenado.',
-    pillarId: 'automation',
+    pillarId: 'automatizacion',
     inScope: true
   },
   {
@@ -50,7 +50,7 @@ export const DIAGNOSTIC_SCENARIOS = Object.freeze([
   },
   {
     id: 'redes-pauta',
-    tag: 'Marketing y redes',
+    tag: 'Redes y publicidad',
     label: 'Busco gestión mensual de redes sociales, diseño de contenido diario o pauta publicitaria.',
     pillarId: null,
     inScope: false
@@ -60,7 +60,7 @@ export const DIAGNOSTIC_SCENARIOS = Object.freeze([
 export const SCOPE_MATRIX = Object.freeze({
   inScope: [
     {
-      title: 'Software de gestión adaptado a tu operación',
+      title: 'Sistemas de gestión adaptados a tu operación',
       description:
         'Herramientas construidas alrededor de cómo trabajás realmente: stock, ventas, clientes, proveedores y reportes.'
     },
@@ -82,17 +82,17 @@ export const SCOPE_MATRIX = Object.freeze({
   ],
   outOfScope: [
     {
-      title: 'Soporte técnico de hardware o redes físicas',
+      title: 'Soporte técnico de equipos o redes físicas',
       description:
-        'No realizamos reparación de PCs, instalación de cámaras, cableado estructurado ni mantenimiento eléctrico.'
+        'No realizamos reparación de computadoras, instalación de cámaras, cableado estructurado ni mantenimiento eléctrico.'
     },
     {
-      title: 'Community management y campañas publicitarias',
+      title: 'Gestión de redes sociales y campañas publicitarias',
       description:
         'No administramos cuentas de redes sociales ni pauta paga; construimos la base web a la que llegan tus clientes.'
     },
     {
-      title: 'Software enlatado sin criterio operativo',
+      title: 'Sistemas enlatados sin criterio operativo',
       description:
         'No vendemos licencias genéricas que te obligan a adaptar tu negocio a pantallas que no usás.'
     },

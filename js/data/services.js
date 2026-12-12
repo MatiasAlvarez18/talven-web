@@ -1,8 +1,8 @@
 export const SERVICE_PILLARS = Object.freeze([
   {
-    id: 'management',
-    code: 'TALVEN / 01 — MANAGEMENT',
-    shortCode: '01 / Management',
+    id: 'gestion',
+    code: 'TALVEN / 01 — GESTIÓN',
+    shortCode: '01 / Gestión',
     navLabel: 'Sistemas de Gestión',
     headline: 'Tu negocio, bajo control.',
     overviewText: 'Organizá, controlá y hacé crecer tu negocio con herramientas a medida.',
@@ -86,9 +86,9 @@ export const SERVICE_PILLARS = Object.freeze([
     ]
   },
   {
-    id: 'automation',
-    code: 'TALVEN / 03 — AUTOMATION',
-    shortCode: '03 / Automation',
+    id: 'automatizacion',
+    code: 'TALVEN / 03 — AUTOMATIZACIÓN',
+    shortCode: '03 / Automatización',
     navLabel: 'Automatizaciones con IA',
     headline: 'Automatizá tareas. Recuperá tiempo.',
     overviewText: 'Reducí tareas, optimizá procesos y enfocá tu tiempo en lo importante.',

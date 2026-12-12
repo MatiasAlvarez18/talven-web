@@ -62,7 +62,7 @@ export function evaluateScopeSelection(selectedIds) {
       badge: 'Alcance parcial',
       title: 'Cubrimos el núcleo digital, pero hay puntos fuera de foco.',
       summary:
-        'Podemos resolver los puntos de software, web o automatización que marcaste. Los requerimientos de soporte técnico físico o gestión de redes sociales quedan fuera de nuestro servicio, y te lo aclaramos desde el primer día.',
+        'Podemos resolver los puntos de gestión, web o automatización que marcaste. Los requerimientos de soporte técnico físico o gestión de redes sociales quedan fuera de nuestro servicio, y te lo aclaramos desde el primer día.',
       matchedPillars,
       inScopeItems,
       outOfScopeItems,
@@ -75,7 +75,7 @@ export function evaluateScopeSelection(selectedIds) {
     badge: 'Fuera de nuestro alcance',
     title: 'No es el tipo de servicio que prestamos.',
     summary:
-      'Preferimos ser directos para ahorrarte tiempo: no hacemos soporte técnico de hardware ni gestión mensual de redes o pauta. Si más adelante necesitás un sistema de gestión, sitio web o automatización de procesos, estamos a disposición.',
+      'Preferimos ser directos para ahorrarte tiempo: no hacemos soporte técnico de equipos físicos ni gestión mensual de redes o pauta. Si más adelante necesitás un sistema de gestión, sitio web o automatización de procesos, estamos a disposición.',
     matchedPillars: [],
     inScopeItems,
     outOfScopeItems,
