@@ -130,6 +130,8 @@ export function initServicesShowcase() {
   }).join('');
 
   const applyFilter = (targetId) => {
+    listRoot.classList.toggle('is-filtered', targetId !== 'all');
+
     filterRoot.querySelectorAll('[data-pillar-filter]').forEach((button) => {
       const isSelected = button.getAttribute('data-pillar-filter') === targetId;
       button.classList.toggle('is-active', isSelected);
