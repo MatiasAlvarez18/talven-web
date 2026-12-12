@@ -1,0 +1,202 @@
+/*
+ * Componentes reutilizables: botones, etiquetas editoriales, divisorias y acceso WhatsApp — TALVEN
+ */
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-500);
+}
+
+.section--dark .eyebrow,
+.hero .eyebrow {
+  color: var(--color-sand-400);
+}
+
+.eyebrow::before {
+  content: '';
+  width: 18px;
+  height: 1px;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+.section-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 1.5rem 3rem;
+  align-items: end;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.section-header__title {
+  margin-top: 0.85rem;
+  font-size: var(--text-3xl);
+}
+
+.section-header__lead {
+  font-size: var(--text-lg);
+  color: var(--color-ink-700);
+  max-width: 48ch;
+}
+
+.section--dark .section-header__lead {
+  color: var(--color-ink-300);
+}
+
+/* Botones */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1.45rem;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  border-radius: var(--radius-xs);
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.btn__icon {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.btn--primary {
+  background-color: var(--color-sand-400);
+  color: var(--color-petrol-950);
+  border-color: var(--color-sand-400);
+}
+
+.btn--primary:hover {
+  background-color: var(--color-sand-300);
+  border-color: var(--color-sand-300);
+}
+
+.btn--dark {
+  background-color: var(--color-petrol-900);
+  color: var(--color-paper-100);
+  border-color: var(--color-petrol-900);
+}
+
+.btn--dark:hover {
+  background-color: var(--color-petrol-800);
+  border-color: var(--color-petrol-800);
+}
+
+.btn--ghost-light {
+  background-color: transparent;
+  color: var(--color-paper-100);
+  border-color: var(--hairline-on-dark-strong);
+}
+
+.btn--ghost-light:hover {
+  border-color: var(--color-sand-400);
+  color: var(--color-sand-300);
+}
+
+.btn--ghost-dark {
+  background-color: transparent;
+  color: var(--color-ink-900);
+  border-color: var(--hairline-on-light-strong);
+}
+
+.btn--ghost-dark:hover {
+  background-color: var(--color-petrol-900);
+  color: var(--color-paper-100);
+  border-color: var(--color-petrol-900);
+}
+
+.btn--sm {
+  padding: 0.62rem 1.05rem;
+  font-size: 0.8125rem;
+}
+
+/* Enlace textual editorial */
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-ink-900);
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--hairline-on-light-strong);
+  transition: border-color var(--transition-fast), gap var(--transition-fast);
+}
+
+.text-link:hover {
+  border-color: var(--color-ink-900);
+  gap: 0.75rem;
+}
+
+.section--dark .text-link {
+  color: var(--color-sand-400);
+  border-color: rgba(201, 186, 155, 0.4);
+}
+
+.section--dark .text-link:hover {
+  border-color: var(--color-sand-300);
+  color: var(--color-sand-300);
+}
+
+/* Botón flotante sobrio de WhatsApp */
+.wa-dock {
+  position: fixed;
+  right: clamp(1rem, 2.5vw, 1.75rem);
+  bottom: clamp(1rem, 2.5vw, 1.75rem);
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.78rem 1.2rem;
+  background-color: var(--color-petrol-900);
+  color: var(--color-paper-100);
+  border: 1px solid var(--color-sand-400);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 12px 28px rgba(9, 28, 36, 0.22);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.wa-dock:hover {
+  transform: translateY(-2px);
+  background-color: var(--color-petrol-800);
+  border-color: var(--color-sand-300);
+}
+
+.wa-dock__icon {
+  width: 18px;
+  height: 18px;
+  color: var(--color-sand-400);
+  flex-shrink: 0;
+}
+
+@media (max-width: 840px) {
+  .section-header {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+}
+
+@media (max-width: 540px) {
+  .wa-dock__label {
+    display: none;
+  }
+
+  .wa-dock {
+    padding: 0.85rem;
+  }
+}

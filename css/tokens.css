@@ -1,0 +1,75 @@
+/*
+ * Sistema de tokens de diseño — TALVEN
+ * Fuente única de verdad para paleta, tipografía, espaciado y geometría.
+ */
+
+:root {
+  /* Paleta arquitectónica derivada de la identidad TALVEN */
+  --color-petrol-950: #091c24;
+  --color-petrol-900: #0d2630;
+  --color-petrol-800: #133340;
+  --color-petrol-700: #1c4454;
+
+  --color-paper-50: #faf8f4;
+  --color-paper-100: #f4f1ea;
+  --color-paper-200: #eae5d9;
+  --color-paper-300: #dcd5c5;
+
+  --color-sand-400: #c9ba9b;
+  --color-sand-300: #dcd0b7;
+  --color-sand-500: #a89674;
+
+  --color-ink-900: #11232b;
+  --color-ink-700: #33464e;
+  --color-ink-500: #596970;
+  --color-ink-300: #9eb0b7;
+  --color-ink-100: #f4f1ea;
+
+  /* Estados semánticos sobrios (sin estridencias) */
+  --color-status-fit-bg: rgba(164, 198, 179, 0.14);
+  --color-status-fit-border: rgba(164, 198, 179, 0.42);
+  --color-status-fit-text: #c7e2d3;
+
+  --color-status-partial-bg: rgba(201, 186, 155, 0.14);
+  --color-status-partial-border: rgba(201, 186, 155, 0.48);
+  --color-status-partial-text: #e5d8bc;
+
+  --color-status-out-bg: rgba(214, 154, 144, 0.14);
+  --color-status-out-border: rgba(214, 154, 144, 0.42);
+  --color-status-out-text: #ebc4bd;
+
+  /* Líneas divisorias arquitectónicas */
+  --hairline-on-light: rgba(17, 35, 43, 0.14);
+  --hairline-on-light-strong: rgba(17, 35, 43, 0.28);
+  --hairline-on-dark: rgba(244, 241, 234, 0.14);
+  --hairline-on-dark-strong: rgba(244, 241, 234, 0.28);
+
+  /* Tipografía */
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Escala tipográfica fluida */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: clamp(1.5rem, 2.2vw, 1.875rem);
+  --text-3xl: clamp(2rem, 3.4vw, 2.75rem);
+  --text-4xl: clamp(2.5rem, 5vw, 4rem);
+
+  /* Espaciado y grilla */
+  --container-max: 1220px;
+  --container-gutter: clamp(1.25rem, 4vw, 2.75rem);
+  --header-height: 76px;
+  --section-py: clamp(4.5rem, 8.5vw, 7.5rem);
+
+  /* Radios sobrios y transiciones */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --ease-architectural: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 180ms var(--ease-architectural);
+  --transition-base: 280ms var(--ease-architectural);
+}
