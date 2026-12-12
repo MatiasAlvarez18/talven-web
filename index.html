@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TALVEN — Asesoría y Arquitectura IT | Arquitectura digital para tu negocio</title>
+    <meta
+      name="description"
+      content="Desarrollamos sistemas de gestión a medida, sitios web profesionales y automatizaciones con IA para simplificar operaciones, ordenar tu negocio y escalar con criterio."
+    />
+    <meta name="theme-color" content="#0D2630" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:site_name" content="TALVEN" />
+    <meta property="og:title" content="TALVEN — Arquitectura digital para tu negocio" />
+    <meta
+      property="og:description"
+      content="Sistemas de gestión a medida, desarrollo web profesional y automatizaciones con IA."
+    />
+    <meta property="og:url" content="https://www.talven.com.ar/" />
+    <meta property="og:image" content="https://www.talven.com.ar/assets/images/hero-architecture.jpg" />
+
+    <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/sections.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "name": "TALVEN — Asesoría y Arquitectura IT",
+        "description": "Sistemas de gestión desarrollados a medida, desarrollo web profesional y automatizaciones con inteligencia artificial.",
+        "url": "https://www.talven.com.ar",
+        "email": "info@talven.com.ar",
+        "telephone": "+54-11-2468-3812",
+        "areaServed": "AR",
+        "sameAs": ["https://www.linkedin.com/company/talven"]
+      }
+    </script>
+  </head>
+  <body>
+    <!-- Definición reutilizable de íconos vectoriales (marca Torii e ícono de WhatsApp) -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
+      <symbol id="icon-torii" viewBox="0 0 48 48">
+        <path d="M5 10.5H43" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" />
+        <path d="M10.5 20H37.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" />
+        <path d="M15.5 10.5V40.5M32.5 10.5V40.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="square" />
+        <path d="M24 10.5V20" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" />
+      </symbol>
+      <symbol id="icon-whatsapp" viewBox="0 0 24 24">
+        <path
+          d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M9.5 9.2c.2-.4.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.5-.1.7l-.5.6c.5.9 1.3 1.7 2.2 2.2l.6-.5c.2-.2.5-.2.7-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.1.6-.5.8-.6.3-1.4.4-2.4.1-1.9-.6-3.9-2.6-4.5-4.5-.3-1-.2-1.8.1-2.4Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+    </svg>
+
+    <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+
+    <!-- Encabezado principal -->
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="brand-mark" href="#inicio" aria-label="TALVEN, volver al inicio">
+          <svg class="brand-mark__emblem" aria-hidden="true">
+            <use href="#icon-torii"></use>
+          </svg>
+          <span class="brand-mark__divider" aria-hidden="true"></span>
+          <span class="brand-mark__text">
+            <span class="brand-mark__name">TALVEN</span>
+            <span class="brand-mark__sub">ASESORÍA Y ARQUITECTURA IT</span>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="Navegación principal">
+          <a class="site-nav__link" href="#servicios">Servicios</a>
+          <a class="site-nav__link" href="#diagnostico">Diagnóstico</a>
+          <a class="site-nav__link" href="#alcance">Alcance</a>
+          <a class="site-nav__link" href="#proceso">Proceso</a>
+          <a class="site-nav__link" href="#preguntas">Preguntas</a>
+          <a class="site-nav__link" href="#contacto">Contacto</a>
+        </nav>
+
+        <div class="site-header__actions">
+          <a
+            class="btn btn--primary btn--sm"
+            href="https://wa.me/5491124683812"
+            data-whatsapp-link
+          >
+            <svg class="btn__icon" aria-hidden="true">
+              <use href="#icon-whatsapp"></use>
+            </svg>
+            <span>WhatsApp</span>
+          </a>
+
+          <button
+            type="button"
+            class="menu-toggle"
+            data-menu-toggle
+            aria-expanded="false"
+            aria-controls="mobile-drawer"
+            aria-label="Abrir menú de navegación"
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3 6H17M3 10H17M3 14H17" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Menú móvil -->
+    <div id="mobile-drawer" class="mobile-drawer" data-mobile-drawer aria-hidden="true">
+      <nav aria-label="Navegación móvil">
+        <ul class="mobile-drawer__list">
+          <li>
+            <a class="mobile-drawer__link" href="#servicios">
+              <span>Servicios</span>
+              <span class="mobile-drawer__index">01</span>
+            </a>
+          </li>
+          <li>
+            <a class="mobile-drawer__link" href="#diagnostico">
+              <span>Evaluar alcance</span>
+              <span class="mobile-drawer__index">02</span>
+            </a>
+          </li>
+          <li>
+            <a class="mobile-drawer__link" href="#alcance">
+              <span>Qué hacemos y qué no</span>
+              <span class="mobile-drawer__index">03</span>
+            </a>
+          </li>
+          <li>
+            <a class="mobile-drawer__link" href="#proceso">
+              <span>Cómo trabajamos</span>
+              <span class="mobile-drawer__index">04</span>
+            </a>
+          </li>
+          <li>
+            <a class="mobile-drawer__link" href="#preguntas">
+              <span>Preguntas frecuentes</span>
+              <span class="mobile-drawer__index">05</span>
+            </a>
+          </li>
+          <li>
+            <a class="mobile-drawer__link" href="#contacto">
+              <span>Contacto</span>
+              <span class="mobile-drawer__index">06</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div>
+        <a
+          class="btn btn--primary"
+          style="width: 100%"
+          href="https://wa.me/5491124683812"
+          data-whatsapp-link
+        >
+          <svg class="btn__icon" aria-hidden="true">
+            <use href="#icon-whatsapp"></use>
+          </svg>
+          <span>Escribir por WhatsApp</span>
+        </a>
+      </div>
+    </div>
+
+    <main id="contenido-principal">
+      <!-- 1. Hero -->
+      <section id="inicio" class="hero">
+        <div class="container hero__grid">
+          <div>
+            <p class="eyebrow">TALVEN / ASESORÍA Y ARQUITECTURA IT</p>
+            <h1 class="hero__title">
+              Tecnología diseñada para
+              <span class="hero__title-accent">hacer crecer tu negocio.</span>
+            </h1>
+            <p class="hero__lead">
+              Desarrollamos soluciones digitales personalizadas para simplificar operaciones,
+              mejorar la gestión y potenciar tus resultados. Arquitectura digital sobria, pensada
+              para acompañar el ritmo real de tu comercio o empresa.
+            </p>
+
+            <div class="hero__actions">
+              <a
+                class="btn btn--primary"
+                href="https://wa.me/5491124683812"
+                data-whatsapp-link
+                data-whatsapp-message="Hola equipo de TALVEN, quiero conversar sobre cómo ordenar o digitalizar procesos en mi negocio."
+              >
+                <svg class="btn__icon" aria-hidden="true">
+                  <use href="#icon-whatsapp"></use>
+                </svg>
+                <span>Hablemos de tu proyecto</span>
+              </a>
+              <a class="btn btn--ghost-light" href="#diagnostico">
+                <span>Evaluar si tu caso entra en nuestro alcance</span>
+              </a>
+            </div>
+
+            <div class="hero__index" aria-label="Áreas de práctica">
+              <a class="hero__index-item" href="#pilar-gestion">
+                <span class="hero__index-code">01 / GESTIÓN</span>
+                <span class="hero__index-label">Sistemas de Gestión</span>
+              </a>
+              <a class="hero__index-item" href="#pilar-digital">
+                <span class="hero__index-code">02 / DIGITAL</span>
+                <span class="hero__index-label">Desarrollo Web</span>
+              </a>
+              <a class="hero__index-item" href="#pilar-automatizacion">
+                <span class="hero__index-code">03 / AUTOMATIZACIÓN</span>
+                <span class="hero__index-label">Automatizaciones con IA</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero__media">
+            <figure class="hero__frame">
+              <img
+                class="hero__image"
+                src="assets/images/hero-architecture.jpg"
+                alt="Estructura arquitectónica minimalista en madera oscura y piedra travertino que representa orden, solidez y claridad"
+                width="900"
+                height="1200"
+                fetchpriority="high"
+              />
+              <figcaption class="hero__caption">
+                <span>Arquitectura digital para empresas</span>
+                <span>01 — 03</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Resumen de los tres pilares -->
+      <section class="overview-strip" aria-label="Resumen de áreas de servicio">
+        <div class="container">
+          <div class="overview-strip__grid" data-overview-strip>
+            <noscript>
+              <p style="padding-block: 2rem">
+                Nuestros tres pilares: 01 Sistemas de Gestión, 02 Desarrollo Web y 03 Automatizaciones con IA.
+              </p>
+            </noscript>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Servicios en detalle -->
+      <section id="servicios" class="section section--paper">
+        <div class="container">
+          <header class="section-header reveal">
+            <div>
+              <p class="eyebrow">Áreas de práctica</p>
+              <h2 class="section-header__title">Qué podemos desarrollar para tu operación.</h2>
+            </div>
+            <p class="section-header__lead">
+              Cada comercio y empresa opera de manera distinta. Por eso dividimos nuestro trabajo en
+              tres áreas concretas que pueden implementarse por separado o integrarse en una misma
+              arquitectura.
+            </p>
+          </header>
+
+          <div class="services-nav" role="group" aria-label="Filtrar áreas de servicio" data-services-filter></div>
+
+          <div class="pillar-stack" data-services-list></div>
+        </div>
+      </section>
+
+      <!-- 4. Evaluador interactivo de alcance -->
+      <section id="diagnostico" class="section section--dark">
+        <div class="container">
+          <header class="section-header reveal">
+            <div>
+              <p class="eyebrow">Evaluador de alcance</p>
+              <h2 class="section-header__title">¿Tu problema está dentro de nuestro alcance?</h2>
+            </div>
+            <p class="section-header__lead">
+              Seleccioná las situaciones que hoy describen tu negocio. El panel evalúa de inmediato
+              si corresponde a nuestra especialidad y prepara un resumen listo para enviarnos por
+              WhatsApp.
+            </p>
+          </header>
+
+          <div class="diagnostic-layout">
+            <div class="diagnostic-options" data-diagnostic-options aria-label="Situaciones operativas"></div>
+
+            <aside class="diagnostic-result" data-diagnostic-result aria-live="polite"></aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Alcance claro: qué hacemos y qué no -->
+      <section id="alcance" class="section section--paper">
+        <div class="container">
+          <header class="section-header reveal">
+            <div>
+              <p class="eyebrow">Criterio y transparencia</p>
+              <h2 class="section-header__title">Alcance claro desde el primer contacto.</h2>
+            </div>
+            <p class="section-header__lead">
+              Creemos que la mejor asesoría técnica empieza diciendo con claridad dónde podemos
+              generar impacto real y qué necesidades conviene resolver con otro tipo de proveedor.
+            </p>
+          </header>
+
+          <div class="scope-grid reveal">
+            <div class="scope-column">
+              <p class="scope-column__kicker">Dentro de alcance</p>
+              <h3 class="scope-column__title">Dónde aportamos valor</h3>
+              <ul class="scope-list" data-scope-in></ul>
+            </div>
+
+            <div class="scope-column">
+              <p class="scope-column__kicker">Fuera de alcance</p>
+              <h3 class="scope-column__title">Qué no hacemos</h3>
+              <ul class="scope-list" data-scope-out></ul>
+            </div>
+          </div>
+
+          <div class="audience-band reveal">
+            <p class="audience-band__label">Para quién es TALVEN</p>
+            <p class="audience-band__text">
+              Comercios, pymes, estudios profesionales y empresas en crecimiento que hoy manejan su
+              información de forma dispersa, necesitan una presencia web a la altura de su propuesta
+              o pierden tiempo valioso en tareas repetitivas que pueden ordenarse con tecnología.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Cómo trabajamos -->
+      <section id="proceso" class="section section--stone">
+        <div class="container">
+          <header class="section-header reveal">
+            <div>
+              <p class="eyebrow">Metodología</p>
+              <h2 class="section-header__title">Cómo convertimos una necesidad en una solución real.</h2>
+            </div>
+            <p class="section-header__lead">
+              Sin tecnicismos innecesarios ni desarrollos eternos. Trabajamos en cuatro etapas
+              verificables para que mantengas visibilidad en todo momento.
+            </p>
+          </header>
+
+          <div class="process-grid reveal" data-process-grid></div>
+        </div>
+      </section>
+
+      <!-- 7. Preguntas frecuentes -->
+      <section id="preguntas" class="section section--paper">
+        <div class="container faq-layout">
+          <div class="reveal">
+            <p class="eyebrow">Preguntas frecuentes</p>
+            <h2 class="section-header__title">Dudas habituales antes de empezar.</h2>
+            <p class="faq-aside__note">
+              Si tu escenario no aparece acá o necesitás contrastar una idea específica, escribinos
+              directamente y lo evaluamos sin compromiso.
+            </p>
+            <div class="faq-aside__cta">
+              <a
+                class="btn btn--ghost-dark"
+                href="https://wa.me/5491124683812"
+                data-whatsapp-link
+                data-whatsapp-message="Hola TALVEN, tengo una consulta sobre cómo encuadrar un proyecto para mi negocio."
+              >
+                <span>Hacer una consulta puntual</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="faq-list reveal" data-faq-list></div>
+        </div>
+      </section>
+
+      <!-- 8. Cierre y contacto -->
+      <section id="contacto" class="section section--dark">
+        <div class="container contact-band__inner">
+          <div class="reveal">
+            <p class="eyebrow">Contacto directo</p>
+            <h2 class="contact-band__title">Arquitectura digital para tu negocio.</h2>
+            <p class="contact-band__lead">
+              Contanos cómo gestionás hoy tu comercio o empresa, qué querés mejorar y evaluamos
+              juntos una solución clara y escalable.
+            </p>
+            <div class="hero__actions">
+              <a
+                class="btn btn--primary"
+                href="https://wa.me/5491124683812"
+                data-whatsapp-link
+              >
+                <svg class="btn__icon" aria-hidden="true">
+                  <use href="#icon-whatsapp"></use>
+                </svg>
+                <span>Escribir por WhatsApp</span>
+              </a>
+              <a class="btn btn--ghost-light" href="mailto:info@talven.com.ar" data-contact-email>
+                info@talven.com.ar
+              </a>
+            </div>
+          </div>
+
+          <div class="contact-band__card reveal">
+            <p class="eyebrow">Canales oficiales</p>
+            <dl class="contact-channel-list">
+              <div class="contact-channel">
+                <dt class="contact-channel__label">WhatsApp / Teléfono</dt>
+                <dd>
+                  <a
+                    class="contact-channel__value"
+                    href="https://wa.me/5491124683812"
+                    data-whatsapp-link
+                    data-contact-phone
+                  >
+                    11 2468-3812
+                  </a>
+                </dd>
+              </div>
+              <div class="contact-channel">
+                <dt class="contact-channel__label">Correo</dt>
+                <dd>
+                  <a class="contact-channel__value" href="mailto:info@talven.com.ar" data-contact-email>
+                    info@talven.com.ar
+                  </a>
+                </dd>
+              </div>
+              <div class="contact-channel">
+                <dt class="contact-channel__label">Sitio web</dt>
+                <dd>
+                  <a class="contact-channel__value" href="https://www.talven.com.ar" target="_blank" rel="noopener noreferrer">
+                    www.talven.com.ar
+                  </a>
+                </dd>
+              </div>
+              <div class="contact-channel">
+                <dt class="contact-channel__label">LinkedIn</dt>
+                <dd>
+                  <a
+                    class="contact-channel__value"
+                    href="https://www.linkedin.com/company/talven"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-contact-linkedin
+                  >
+                    linkedin.com/company/talven
+                  </a>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__top">
+          <div>
+            <a class="brand-mark" href="#inicio">
+              <svg class="brand-mark__emblem" aria-hidden="true">
+                <use href="#icon-torii"></use>
+              </svg>
+              <span class="brand-mark__divider" aria-hidden="true"></span>
+              <span class="brand-mark__text">
+                <span class="brand-mark__name">TALVEN</span>
+                <span class="brand-mark__sub">ASESORÍA Y ARQUITECTURA IT</span>
+              </span>
+            </a>
+            <p class="site-footer__desc">
+              Soluciones tecnológicas personalizadas para simplificar operaciones, mejorar la
+              gestión y potenciar el crecimiento de tu negocio.
+            </p>
+          </div>
+
+          <div>
+            <h2 class="site-footer__col-title">Servicios</h2>
+            <ul class="site-footer__list">
+              <li><a href="#pilar-gestion">01 — Sistemas de Gestión</a></li>
+              <li><a href="#pilar-digital">02 — Desarrollo Web</a></li>
+              <li><a href="#pilar-automatizacion">03 — Automatizaciones con IA</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 class="site-footer__col-title">Información</h2>
+            <ul class="site-footer__list">
+              <li><a href="#diagnostico">Evaluador de alcance</a></li>
+              <li><a href="#alcance">Qué hacemos y qué no</a></li>
+              <li><a href="#proceso">Cómo trabajamos</a></li>
+              <li><a href="#preguntas">Preguntas frecuentes</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 class="site-footer__col-title">Contacto</h2>
+            <ul class="site-footer__list">
+              <li>
+                <a href="https://wa.me/5491124683812" data-whatsapp-link>
+                  WhatsApp: <span data-contact-phone>11 2468-3812</span>
+                </a>
+              </li>
+              <li>
+                <a href="mailto:info@talven.com.ar" data-contact-email>info@talven.com.ar</a>
+              </li>
+              <li>
+                <a href="https://www.linkedin.com/company/talven" target="_blank" rel="noopener noreferrer">
+                  LinkedIn /talven
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="site-footer__bottom">
+          <span>&copy; <span data-current-year>2026</span> TALVEN / ASESORÍA Y ARQUITECTURA IT</span>
+          <span>ARQUITECTURA PARA AVANZAR.</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Acceso directo flotante a WhatsApp -->
+    <a
+      class="wa-dock"
+      href="https://wa.me/5491124683812"
+      data-whatsapp-link
+      aria-label="Abrir conversación de WhatsApp con TALVEN"
+    >
+      <svg class="wa-dock__icon" aria-hidden="true">
+        <use href="#icon-whatsapp"></use>
+      </svg>
+      <span class="wa-dock__label">Consultar por WhatsApp</span>
+    </a>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

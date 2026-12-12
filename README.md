@@ -1,6 +1,6 @@
 # TALVEN — Sitio Web de Presentación
 
-Sitio institucional estático, modular y sin dependencias de compilación para **TALVEN — IT Advisory & Architecture**.
+Sitio institucional estático, modular y sin dependencias de compilación para **TALVEN — Asesoría y Arquitectura IT**.
 
 ## Estructura escalable
 
@@ -24,7 +24,7 @@ talven-web/
     ├── config.js                # Datos de contacto y WhatsApp (única fuente de verdad)
     ├── main.js                  # Inicialización de la aplicación
     ├── data/
-    │   ├── services.js          # Pilares 01 Management, 02 Digital y 03 Automation
+    │   ├── services.js          # Pilares 01 Gestión, 02 Digital y 03 Automatización
     │   ├── scope.js             # Evaluador de alcance, matriz Qué hacemos / Qué no y FAQ
     │   └── process.js           # Metodología en 4 etapas
     ├── utils/
