@@ -86,6 +86,90 @@ export const RUBRO_PRESETS = Object.freeze({
       { id: 'VTA-4053', fecha: '2026-12-18', cliente: 'Autoservicio La Esquina', detalle: 'Agua mineral pack x6 (x15)', medioPago: 'Transferencia', total: 144000 },
       { id: 'VTA-4054', fecha: '2026-12-19', cliente: 'Consumidor Final', detalle: 'Bandeja térmica bolsa x200 (x3)', medioPago: 'Efectivo', total: 55200 }
     ]
+  },
+
+  gastronomia: {
+    id: 'gastronomia',
+    label: 'Gastronomía y Cafetería',
+    businessName: 'Almacén & Café del Molino',
+    unitLabel: 'unidad',
+    categories: ['Café de Especialidad', 'Panadería', 'Pastelería', 'Bebidas', 'Insumos'],
+    products: [
+      { id: 'PRD-401', sku: 'CAF-001', nombre: 'Café en grano origen Colombia 1kg', categoria: 'Café de Especialidad', precio: 46500, costo: 28000, stock: 18, minimo: 8, proveedor: 'Tostadores del Sur' },
+      { id: 'PRD-402', sku: 'CAF-002', nombre: 'Café molido blend casa 250g', categoria: 'Café de Especialidad', precio: 14200, costo: 8400, stock: 5, minimo: 12, proveedor: 'Tostadores del Sur' },
+      { id: 'PRD-403', sku: 'PAN-010', nombre: 'Pan de campo masa madre 900g', categoria: 'Panadería', precio: 6800, costo: 2900, stock: 24, minimo: 10, proveedor: 'Horno Propio / Harinas Pampeanas' },
+      { id: 'PRD-404', sku: 'PAS-021', nombre: 'Caja de 6 medialunas de manteca', categoria: 'Pastelería', precio: 7400, costo: 3400, stock: 4, minimo: 10, proveedor: 'Horno Propio / Lácteos Tandil' },
+      { id: 'PRD-405', sku: 'BEB-015', nombre: 'Jugo exprimido natural botella 500ml', categoria: 'Bebidas', precio: 4900, costo: 2100, stock: 30, minimo: 12, proveedor: 'Cítricos Entre Ríos' },
+      { id: 'PRD-406', sku: 'INS-030', nombre: 'Vasos térmicos 12oz con tapa (pack x100)', categoria: 'Insumos', precio: 22900, costo: 15800, stock: 3, minimo: 8, proveedor: 'Envases Sur S.A.' }
+    ],
+    contacts: [
+      { id: 'CNT-31', nombre: 'Oficinas Cowork Palermo', tipo: 'Cliente', telefono: '11 5422-1908', correo: 'compras@coworkpalermo.com.ar', saldo: 93000 },
+      { id: 'CNT-32', nombre: 'Estudio Creativo Bruma', tipo: 'Cliente', telefono: '11 4781-3304', correo: 'admin@brumaestudio.com.ar', saldo: 0 },
+      { id: 'CNT-33', nombre: 'Tostadores del Sur', tipo: 'Proveedor', telefono: '11 4951-6720', correo: 'pedidos@tostadoresdelsur.com.ar', saldo: -240000 },
+      { id: 'CNT-34', nombre: 'Cítricos Entre Ríos', tipo: 'Proveedor', telefono: '345 421-9040', correo: 'logistica@citricosentrerios.com.ar', saldo: -68000 }
+    ],
+    sales: [
+      { id: 'VTA-5011', fecha: '2026-12-16', cliente: 'Oficinas Cowork Palermo', detalle: 'Café en grano origen Colombia 1kg (x4)', medioPago: 'Transferencia', total: 186000 },
+      { id: 'VTA-5012', fecha: '2026-12-17', cliente: 'Consumidor Final', detalle: 'Pan masa madre (x2), Medialunas x6 (x2)', medioPago: 'Tarjeta débito', total: 28400 },
+      { id: 'VTA-5013', fecha: '2026-12-18', cliente: 'Estudio Creativo Bruma', detalle: 'Café molido 250g (x6), Jugo 500ml (x6)', medioPago: 'Transferencia', total: 114600 },
+      { id: 'VTA-5014', fecha: '2026-12-19', cliente: 'Consumidor Final', detalle: 'Café molido 250g (x2), Pan masa madre (x1)', medioPago: 'Efectivo', total: 35200 }
+    ]
+  },
+
+  repuestos: {
+    id: 'repuestos',
+    label: 'Repuestos y Lubricentro',
+    businessName: 'Autopartes Ruta Sur',
+    unitLabel: 'pieza',
+    categories: ['Lubricantes', 'Filtros', 'Frenos', 'Encendido', 'Baterías'],
+    products: [
+      { id: 'PRD-501', sku: 'LUB-101', nombre: 'Aceite sintético 5W-30 bidón 4L', categoria: 'Lubricantes', precio: 58900, costo: 39200, stock: 26, minimo: 10, proveedor: 'Lubricantes Austral S.A.' },
+      { id: 'PRD-502', sku: 'FIL-204', nombre: 'Kit filtros aceite y aire línea mediana', categoria: 'Filtros', precio: 27400, costo: 16800, stock: 4, minimo: 12, proveedor: 'Filtros Córdoba SRL' },
+      { id: 'PRD-503', sku: 'FRE-310', nombre: 'Juego pastillas de freno delanteras', categoria: 'Frenos', precio: 49800, costo: 31500, stock: 13, minimo: 6, proveedor: 'Frenar Industrial' },
+      { id: 'PRD-504', sku: 'ENC-402', nombre: 'Juego 4 bujías iridio alta duración', categoria: 'Encendido', precio: 44200, costo: 28900, stock: 3, minimo: 8, proveedor: 'ElectroAuto Buenos Aires' },
+      { id: 'PRD-505', sku: 'BAT-501', nombre: 'Batería 12x65 libre mantenimiento', categoria: 'Baterías', precio: 148000, costo: 104000, stock: 9, minimo: 5, proveedor: 'Acumuladores del Plata' },
+      { id: 'PRD-506', sku: 'LUB-118', nombre: 'Líquido refrigerante orgánico 5L', categoria: 'Lubricantes', precio: 19600, costo: 11800, stock: 34, minimo: 12, proveedor: 'Lubricantes Austral S.A.' }
+    ],
+    contacts: [
+      { id: 'CNT-41', nombre: 'Taller Mecánico Avellaneda', tipo: 'Cliente', telefono: '11 4201-7410', correo: 'repuestos@talleravellaneda.com.ar', saldo: 215000 },
+      { id: 'CNT-42', nombre: 'Flota Logística Quilmes', tipo: 'Cliente', telefono: '11 4253-8920', correo: 'mantenimiento@flotaquilmes.com.ar', saldo: 148000 },
+      { id: 'CNT-43', nombre: 'Lubricantes Austral S.A.', tipo: 'Proveedor', telefono: '11 4302-5510', correo: 'mayorista@austral.com.ar', saldo: -520000 },
+      { id: 'CNT-44', nombre: 'Acumuladores del Plata', tipo: 'Proveedor', telefono: '11 4651-2280', correo: 'despacho@acumuladoresplata.com.ar', saldo: -310000 }
+    ],
+    sales: [
+      { id: 'VTA-6021', fecha: '2026-12-16', cliente: 'Taller Mecánico Avellaneda', detalle: 'Aceite sintético 5W-30 (x4), Kit filtros (x4)', medioPago: 'Cuenta corriente', total: 345200 },
+      { id: 'VTA-6022', fecha: '2026-12-17', cliente: 'Flota Logística Quilmes', detalle: 'Batería 12x65 (x2)', medioPago: 'Transferencia', total: 296000 },
+      { id: 'VTA-6023', fecha: '2026-12-18', cliente: 'Consumidor Final', detalle: 'Pastillas de freno delanteras (x1), Refrigerante 5L (x1)', medioPago: 'Tarjeta crédito', total: 69400 },
+      { id: 'VTA-6024', fecha: '2026-12-19', cliente: 'Consumidor Final', detalle: 'Juego 4 bujías iridio (x1)', medioPago: 'Tarjeta débito', total: 44200 }
+    ]
+  },
+
+  farmacia: {
+    id: 'farmacia',
+    label: 'Perfumería y Cuidado Personal',
+    businessName: 'Botánica & Cuidado Belgrano',
+    unitLabel: 'envase',
+    categories: ['Dermocosmética', 'Capilar', 'Fragancias', 'Solar', 'Accesorios'],
+    products: [
+      { id: 'PRD-601', sku: 'DER-011', nombre: 'Sérum hidratante ácido hialurónico 30ml', categoria: 'Dermocosmética', precio: 36800, costo: 21500, stock: 16, minimo: 6, proveedor: 'Laboratorio Piel Austral' },
+      { id: 'PRD-602', sku: 'DER-019', nombre: 'Gel de limpieza facial neutro 200ml', categoria: 'Dermocosmética', precio: 19400, costo: 11200, stock: 4, minimo: 10, proveedor: 'Laboratorio Piel Austral' },
+      { id: 'PRD-603', sku: 'SOL-104', nombre: 'Protector solar FPS 50 toque seco 50ml', categoria: 'Solar', precio: 29900, costo: 18400, stock: 3, minimo: 12, proveedor: 'Distribuidora DermoSur' },
+      { id: 'PRD-604', sku: 'CAP-208', nombre: 'Shampoo fortificante sin sulfatos 400ml', categoria: 'Capilar', precio: 16200, costo: 9400, stock: 29, minimo: 10, proveedor: 'Cosmética Natural Río' },
+      { id: 'PRD-605', sku: 'FRA-302', nombre: 'Eau de parfum cedro y bergamota 100ml', categoria: 'Fragancias', precio: 74500, costo: 43000, stock: 8, minimo: 4, proveedor: 'Casa Aromas Buenos Aires' },
+      { id: 'PRD-606', sku: 'ACC-405', nombre: 'Cepillo cerdas naturales madera', categoria: 'Accesorios', precio: 12800, costo: 6900, stock: 21, minimo: 8, proveedor: 'Cosmética Natural Río' }
+    ],
+    contacts: [
+      { id: 'CNT-51', nombre: 'Centro Estético Núñez', tipo: 'Cliente', telefono: '11 4702-9810', correo: 'insumos@esteticonunez.com.ar', saldo: 165000 },
+      { id: 'CNT-52', nombre: 'Carolina Peralta', tipo: 'Cliente', telefono: '11 6091-4430', correo: 'c.peralta@mail.com', saldo: 0 },
+      { id: 'CNT-53', nombre: 'Laboratorio Piel Austral', tipo: 'Proveedor', telefono: '11 4541-3200', correo: 'comercial@pielaustral.com.ar', saldo: -290000 },
+      { id: 'CNT-54', nombre: 'Distribuidora DermoSur', tipo: 'Proveedor', telefono: '11 4823-1140', correo: 'pedidos@dermosur.com.ar', saldo: -175000 }
+    ],
+    sales: [
+      { id: 'VTA-7031', fecha: '2026-12-16', cliente: 'Centro Estético Núñez', detalle: 'Sérum ácido hialurónico (x4), Gel limpieza (x4)', medioPago: 'Transferencia', total: 224800 },
+      { id: 'VTA-7032', fecha: '2026-12-17', cliente: 'Carolina Peralta', detalle: 'Eau de parfum cedro 100ml (x1), Protector FPS 50 (x1)', medioPago: 'Tarjeta crédito', total: 104400 },
+      { id: 'VTA-7033', fecha: '2026-12-18', cliente: 'Consumidor Final', detalle: 'Shampoo sin sulfatos (x2), Cepillo madera (x1)', medioPago: 'Tarjeta débito', total: 45200 },
+      { id: 'VTA-7034', fecha: '2026-12-19', cliente: 'Consumidor Final', detalle: 'Protector solar FPS 50 (x2)', medioPago: 'Efectivo', total: 59800 }
+    ]
   }
 });
 

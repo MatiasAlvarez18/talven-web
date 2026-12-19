@@ -66,13 +66,14 @@ const dom = {
  * - Devuelve un objeto mutable e independiente listo para persistencia local.
  */
 function createInitialState() {
+  const rubros = {};
+  Object.keys(RUBRO_PRESETS).forEach((key) => {
+    rubros[key] = cloneRubroPreset(key);
+  });
+
   return {
     activeRubro: 'ferreteria',
-    rubros: {
-      ferreteria: cloneRubroPreset('ferreteria'),
-      indumentaria: cloneRubroPreset('indumentaria'),
-      distribuidora: cloneRubroPreset('distribuidora')
-    }
+    rubros
   };
 }
 
