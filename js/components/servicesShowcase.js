@@ -114,15 +114,24 @@ export function initServicesShowcase() {
           </ul>
           <div class="pillar-block__footer">
             <p class="pillar-block__closing-note">${pillar.closingNote}</p>
-            <a
-              class="btn btn--dark btn--sm"
-              href="${whatsappHref}"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              ${WHATSAPP_ICON_SVG}
-              <span>${pillar.ctaLabel}</span>
-            </a>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.55rem">
+              ${
+                pillar.demoHref
+                  ? `<a class="btn btn--ghost-dark btn--sm" href="${pillar.demoHref}">
+                      <span>${pillar.demoLabel}</span>
+                    </a>`
+                  : ''
+              }
+              <a
+                class="btn btn--dark btn--sm"
+                href="${whatsappHref}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                ${WHATSAPP_ICON_SVG}
+                <span>${pillar.ctaLabel}</span>
+              </a>
+            </div>
           </div>
         </div>
       </article>

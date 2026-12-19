@@ -35,6 +35,7 @@
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/components.css" />
     <link rel="stylesheet" href="css/sections.css" />
+    <link rel="stylesheet" href="css/demos.css" />
 
     <script type="application/ld+json">
       {
@@ -97,6 +98,7 @@
 
         <nav class="site-nav" aria-label="Navegación principal">
           <a class="site-nav__link" href="#servicios">Servicios</a>
+          <a class="site-nav__link" href="#pruebas">Pruebas</a>
           <a class="site-nav__link" href="#diagnostico">Diagnóstico</a>
           <a class="site-nav__link" href="#alcance">Alcance</a>
           <a class="site-nav__link" href="#proceso">Proceso</a>
@@ -143,33 +145,39 @@
             </a>
           </li>
           <li>
+            <a class="mobile-drawer__link" href="#pruebas">
+              <span>Entornos de prueba</span>
+              <span class="mobile-drawer__index">02</span>
+            </a>
+          </li>
+          <li>
             <a class="mobile-drawer__link" href="#diagnostico">
               <span>Evaluar alcance</span>
-              <span class="mobile-drawer__index">02</span>
+              <span class="mobile-drawer__index">03</span>
             </a>
           </li>
           <li>
             <a class="mobile-drawer__link" href="#alcance">
               <span>Qué hacemos y qué no</span>
-              <span class="mobile-drawer__index">03</span>
+              <span class="mobile-drawer__index">04</span>
             </a>
           </li>
           <li>
             <a class="mobile-drawer__link" href="#proceso">
               <span>Cómo trabajamos</span>
-              <span class="mobile-drawer__index">04</span>
+              <span class="mobile-drawer__index">05</span>
             </a>
           </li>
           <li>
             <a class="mobile-drawer__link" href="#preguntas">
               <span>Preguntas frecuentes</span>
-              <span class="mobile-drawer__index">05</span>
+              <span class="mobile-drawer__index">06</span>
             </a>
           </li>
           <li>
             <a class="mobile-drawer__link" href="#contacto">
               <span>Contacto</span>
-              <span class="mobile-drawer__index">06</span>
+              <span class="mobile-drawer__index">07</span>
             </a>
           </li>
         </ul>
@@ -289,6 +297,94 @@
           <div class="services-nav" role="group" aria-label="Filtrar áreas de servicio" data-services-filter></div>
 
           <div class="pillar-stack" data-services-list></div>
+        </div>
+      </section>
+
+      <!-- 3.5 Entornos interactivos de prueba -->
+      <section id="pruebas" class="section section--stone">
+        <div class="container">
+          <header class="section-header reveal">
+            <div>
+              <p class="eyebrow">Entornos de prueba interactivos</p>
+              <h2 class="section-header__title">Probá nuestras soluciones antes de decidir.</h2>
+            </div>
+            <p class="section-header__lead">
+              Armamos entornos interactivos reales de nuestras tres áreas para que puedas recorrer
+              cómo se ven, cargar datos propios, exportar archivos o simular flujos directamente
+              desde tu navegador.
+            </p>
+          </header>
+
+          <div class="demo-hub-grid reveal">
+            <article class="demo-card">
+              <div>
+                <div class="demo-card__meta">
+                  <span>01 / GESTIÓN</span>
+                  <span>2 SISTEMAS</span>
+                </div>
+                <h3 class="demo-card__title">Sistemas de Gestión: Web y App</h3>
+                <p class="demo-card__desc">
+                  Probá dos enfoques distintos adaptables por rubro: un panel administrativo web y
+                  una aplicación operativa de mostrador con caja rápida.
+                </p>
+                <ul class="demo-card__features">
+                  <li>ABM completo de stock, ventas y clientes/proveedores</li>
+                  <li>Importación desde archivos CSV y JSON con plantilla</li>
+                  <li>Exportación a elección en CSV, Excel, JSON y PDF</li>
+                </ul>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+                <a class="btn btn--dark btn--sm" href="demos/gestion-web.html">Sistema Web</a>
+                <a class="btn btn--ghost-dark btn--sm" href="demos/gestion-app.html">Aplicación App</a>
+              </div>
+            </article>
+
+            <article class="demo-card">
+              <div>
+                <div class="demo-card__meta">
+                  <span>02 / DIGITAL</span>
+                  <span>2 SITIOS</span>
+                </div>
+                <h3 class="demo-card__title">Páginas Web Interactivas</h3>
+                <p class="demo-card__desc">
+                  Recorré dos modelos funcionales con datos reales de ejemplo: un catálogo
+                  comercial con carrito y un sitio institucional con agenda de turnos.
+                </p>
+                <ul class="demo-card__features">
+                  <li>Filtros, búsqueda, ficha de producto y carrito</li>
+                  <li>Estimador de abonos y reserva online de consultas</li>
+                  <li>Comprobantes en PDF y envío directo a WhatsApp</li>
+                </ul>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+                <a class="btn btn--dark btn--sm" href="demos/web-catalogo.html">Catálogo Web</a>
+                <a class="btn btn--ghost-dark btn--sm" href="demos/web-institucional.html">Web Institucional</a>
+              </div>
+            </article>
+
+            <article class="demo-card">
+              <div>
+                <div class="demo-card__meta">
+                  <span>03 / AUTOMATIZACIÓN</span>
+                  <span>SUITE IA</span>
+                </div>
+                <h3 class="demo-card__title">Automatizaciones con IA</h3>
+                <p class="demo-card__desc">
+                  Chateá con un asistente comercial de WhatsApp viendo qué procesa por detrás y
+                  ejecutá paso a paso flujos de trabajo automatizados.
+                </p>
+                <ul class="demo-card__features">
+                  <li>Simulador de WhatsApp con inspector de intenciones</li>
+                  <li>Captura automática de consultas y derivación humana</li>
+                  <li>Ejecución de 3 flujos con salida JSON y reporte PDF</li>
+                </ul>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+                <a class="btn btn--dark btn--sm" href="demos/ia-automatizacion.html">Abrir Suite IA</a>
+                <a class="btn btn--ghost-dark btn--sm" href="demos/index.html">Ver todas</a>
+              </div>
+            </article>
+          </div>
         </div>
       </section>
 
@@ -510,6 +606,7 @@
           <div>
             <h2 class="site-footer__col-title">Información</h2>
             <ul class="site-footer__list">
+              <li><a href="demos/index.html">Entornos de prueba</a></li>
               <li><a href="#diagnostico">Evaluador de alcance</a></li>
               <li><a href="#alcance">Qué hacemos y qué no</a></li>
               <li><a href="#proceso">Cómo trabajamos</a></li>
