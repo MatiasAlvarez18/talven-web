@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Estudio Vera &amp; Asociados — Sitio Institucional y Agenda | Demo Web TALVEN</title>
+    <meta
+      name="description"
+      content="Entorno interactivo de demostración desarrollado por TALVEN: sitio institucional para estudio contable con pestañas de servicios, estimador de abono mensual y reserva de turnos online con comprobante PDF y WhatsApp."
+    />
+    <meta name="theme-color" content="#0D2630" />
+
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="../css/tokens.css" />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/demos.css" />
+
+    <style>
+      .container {
+        width: 100%;
+        max-width: var(--container-max);
+        margin-inline: auto;
+        padding-inline: var(--container-gutter);
+      }
+
+      .inst-section {
+        padding-block: clamp(3rem, 6vw, 4.75rem);
+      }
+
+      .inst-section--stone {
+        background-color: var(--color-paper-200);
+        border-block: 1px solid var(--hairline-on-light-strong);
+      }
+
+      .inst-section--dark {
+        background-color: var(--color-petrol-900);
+        color: var(--color-paper-100);
+      }
+
+      /* Sub-navegación interna del sitio institucional ficticio */
+      .inst-subnav {
+        background-color: var(--color-petrol-900);
+        border-bottom: 1px solid var(--hairline-on-dark);
+        color: var(--color-paper-100);
+      }
+
+      .inst-subnav__inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        padding-block: 0.9rem;
+      }
+
+      .inst-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+      }
+
+      .inst-brand__mark {
+        width: 36px;
+        height: 36px;
+        border: 1px solid var(--color-sand-400);
+        display: grid;
+        place-items: center;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.1em;
+        color: var(--color-sand-400);
+      }
+
+      .inst-brand__name {
+        font-family: var(--font-display);
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--color-paper-100);
+        line-height: 1.2;
+      }
+
+      .inst-brand__sub {
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--color-ink-300);
+      }
+
+      .inst-nav-links {
+        display: flex;
+        align-items: center;
+        gap: 1.35rem;
+        flex-wrap: wrap;
+        font-size: var(--text-sm);
+        color: var(--color-ink-300);
+      }
+
+      .inst-nav-links a {
+        transition: color var(--transition-fast);
+      }
+
+      .inst-nav-links a:hover {
+        color: var(--color-sand-400);
+      }
+
+      /* Hero institucional */
+      .inst-hero {
+        background-color: var(--color-petrol-900);
+        color: var(--color-paper-100);
+        padding-block: clamp(3rem, 6.5vw, 5rem);
+        border-bottom: 1px solid var(--hairline-on-dark-strong);
+      }
+
+      .inst-hero__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+        gap: 2.5rem 3.5rem;
+        align-items: center;
+      }
+
+      .inst-hero__title {
+        margin-top: 0.9rem;
+        font-size: var(--text-3xl);
+        color: var(--color-paper-100);
+        max-width: 20ch;
+      }
+
+      .inst-hero__lead {
+        margin-top: 1.05rem;
+        font-size: var(--text-base);
+        color: var(--color-ink-300);
+        max-width: 56ch;
+      }
+
+      .inst-hero__cta {
+        margin-top: 1.75rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+
+      .inst-credential-card {
+        background-color: var(--color-petrol-950);
+        border: 1px solid var(--hairline-on-dark-strong);
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.15rem;
+      }
+
+      .inst-credential-row {
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--hairline-on-dark);
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 1rem;
+      }
+
+      .inst-credential-row:last-child {
+        padding-bottom: 0;
+        border-bottom: 0;
+      }
+
+      .inst-credential-row__k {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--color-sand-400);
+      }
+
+      .inst-credential-row__v {
+        font-family: var(--font-display);
+        font-size: 1rem;
+        color: var(--color-paper-100);
+        text-align: right;
+      }
+
+      /* Pilares institucionales */
+      .pillars-strip {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        border: 1px solid var(--hairline-on-light-strong);
+        background-color: var(--color-paper-50);
+        margin-top: 2rem;
+      }
+
+      .pillar-cell {
+        padding: 1.5rem;
+        border-right: 1px solid var(--hairline-on-light-strong);
+      }
+
+      .pillar-cell:last-child {
+        border-right: 0;
+      }
+
+      .pillar-cell__num {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.12em;
+        color: var(--color-sand-500);
+      }
+
+      .pillar-cell__title {
+        margin-top: 0.55rem;
+        font-size: 1.075rem;
+        color: var(--color-ink-900);
+      }
+
+      .pillar-cell__desc {
+        margin-top: 0.5rem;
+        font-size: var(--text-sm);
+        color: var(--color-ink-700);
+      }
+
+      /* Pestañas de servicios */
+      .service-tabs-bar {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border: 1px solid var(--hairline-on-light-strong);
+        background-color: var(--color-paper-200);
+      }
+
+      .service-tab-btn {
+        padding: 1rem 1.1rem;
+        background: transparent;
+        border: 0;
+        border-right: 1px solid var(--hairline-on-light-strong);
+        text-align: left;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        transition: background-color var(--transition-fast), color var(--transition-fast);
+      }
+
+      .service-tab-btn:last-child {
+        border-right: 0;
+      }
+
+      .service-tab-btn__code {
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--color-ink-500);
+      }
+
+      .service-tab-btn__title {
+        font-family: var(--font-display);
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--color-ink-900);
+      }
+
+      .service-tab-btn:hover {
+        background-color: var(--color-paper-100);
+      }
+
+      .service-tab-btn.is-active {
+        background-color: var(--color-petrol-900);
+        color: var(--color-paper-100);
+      }
+
+      .service-tab-btn.is-active .service-tab-btn__code {
+        color: var(--color-sand-400);
+      }
+
+      .service-tab-btn.is-active .service-tab-btn__title {
+        color: var(--color-paper-100);
+      }
+
+      .service-panel {
+        background-color: var(--color-paper-50);
+        border: 1px solid var(--hairline-on-light-strong);
+        border-top: 0;
+        padding: clamp(1.5rem, 3.5vw, 2.25rem);
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        gap: 2rem;
+        align-items: start;
+      }
+
+      .service-panel__title {
+        font-size: var(--text-2xl);
+        color: var(--color-ink-900);
+      }
+
+      .service-panel__desc {
+        margin-top: 0.75rem;
+        font-size: var(--text-base);
+        color: var(--color-ink-700);
+      }
+
+      .service-meta-box {
+        margin-top: 1.25rem;
+        padding: 1rem 1.15rem;
+        background-color: var(--color-paper-200);
+        border-left: 2px solid var(--color-petrol-900);
+        font-size: var(--text-sm);
+        color: var(--color-ink-700);
+      }
+
+      .checklist {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+        margin-top: 0.85rem;
+      }
+
+      .checklist li {
+        display: flex;
+        align-items: baseline;
+        gap: 0.6rem;
+        font-size: var(--text-sm);
+        color: var(--color-ink-900);
+      }
+
+      .checklist li::before {
+        content: '';
+        width: 8px;
+        height: 1.5px;
+        background-color: var(--color-petrol-900);
+        flex-shrink: 0;
+        transform: translateY(-3px);
+      }
+
+      .checklist--light li {
+        color: var(--color-paper-100);
+      }
+
+      .checklist--light li::before {
+        background-color: var(--color-sand-400);
+      }
+
+      /* Estimador de abono mensual */
+      .estimator-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 1.75rem;
+        align-items: start;
+      }
+
+      .segmented-group {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+
+      .segmented-group--four {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .seg-btn {
+        padding: 0.68rem 0.7rem;
+        border: 1px solid var(--hairline-on-light-strong);
+        background-color: #ffffff;
+        color: var(--color-ink-700);
+        font-size: 0.8125rem;
+        text-align: center;
+        cursor: pointer;
+        border-radius: var(--radius-xs);
+        transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+      }
+
+      .seg-btn:hover {
+        border-color: var(--color-petrol-900);
+        color: var(--color-ink-900);
+      }
+
+      .seg-btn.is-active {
+        background-color: var(--color-petrol-900);
+        border-color: var(--color-petrol-900);
+        color: var(--color-paper-100);
+      }
+
+      .range-row {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .range-input {
+        flex: 1;
+        accent-color: var(--color-petrol-900);
+        cursor: pointer;
+      }
+
+      .range-badge {
+        min-width: 92px;
+        text-align: center;
+        padding: 0.42rem 0.6rem;
+        background-color: var(--color-paper-200);
+        border: 1px solid var(--hairline-on-light-strong);
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        color: var(--color-ink-900);
+      }
+
+      .check-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.65rem;
+        padding: 0.75rem 0.85rem;
+        background-color: #ffffff;
+        border: 1px solid var(--hairline-on-light-strong);
+        cursor: pointer;
+        font-size: var(--text-sm);
+        color: var(--color-ink-900);
+      }
+
+      .check-option input {
+        margin-top: 0.25rem;
+        accent-color: var(--color-petrol-900);
+      }
+
+      .estimator-output {
+        background-color: var(--color-petrol-900);
+        color: var(--color-paper-100);
+        border: 1px solid var(--hairline-on-dark-strong);
+        padding: 1.65rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+      }
+
+      .estimator-price {
+        padding-bottom: 1.15rem;
+        border-bottom: 1px solid var(--hairline-on-dark);
+      }
+
+      .estimator-price__range {
+        margin-top: 0.45rem;
+        font-family: var(--font-display);
+        font-size: clamp(1.55rem, 2.5vw, 2rem);
+        font-weight: 600;
+        color: var(--color-sand-400);
+      }
+
+      .estimator-price__note {
+        margin-top: 0.35rem;
+        font-size: 0.78rem;
+        color: var(--color-ink-300);
+      }
+
+      .estimator-breakdown {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        padding-bottom: 1.15rem;
+        border-bottom: 1px solid var(--hairline-on-dark);
+        font-size: 0.8125rem;
+      }
+
+      .estimator-breakdown__row {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.75rem;
+        color: var(--color-ink-300);
+      }
+
+      .estimator-breakdown__row strong {
+        font-weight: 500;
+        color: var(--color-paper-100);
+        font-family: var(--font-mono);
+      }
+
+      /* Agenda y reserva de turnos */
+      .booking-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 1.75rem;
+        align-items: start;
+      }
+
+      .date-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+
+      .date-btn {
+        padding: 0.62rem 0.5rem;
+        background-color: #ffffff;
+        border: 1px solid var(--hairline-on-light-strong);
+        border-radius: var(--radius-xs);
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.15rem;
+        transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+      }
+
+      .date-btn:hover {
+        border-color: var(--color-petrol-900);
+      }
+
+      .date-btn.is-active {
+        background-color: var(--color-petrol-900);
+        border-color: var(--color-petrol-900);
+        color: var(--color-paper-100);
+      }
+
+      .date-btn__day {
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        opacity: 0.75;
+      }
+
+      .date-btn__num {
+        font-family: var(--font-display);
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+
+      .slots-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+
+      .slot-btn {
+        padding: 0.62rem 0.4rem;
+        background-color: #ffffff;
+        border: 1px solid var(--hairline-on-light-strong);
+        border-radius: var(--radius-xs);
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        color: var(--color-ink-900);
+        cursor: pointer;
+        text-align: center;
+        transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+      }
+
+      .slot-btn:hover:not(:disabled) {
+        border-color: var(--color-petrol-900);
+      }
+
+      .slot-btn.is-active {
+        background-color: var(--color-petrol-900);
+        border-color: var(--color-petrol-900);
+        color: var(--color-paper-100);
+      }
+
+      .slot-btn:disabled {
+        background-color: var(--color-paper-200);
+        color: var(--color-ink-500);
+        text-decoration: line-through;
+        cursor: not-allowed;
+        opacity: 0.7;
+      }
+
+      .form-feedback {
+        padding: 0.75rem 0.95rem;
+        font-size: var(--text-sm);
+        border: 1px solid #ddb0a9;
+        background-color: #f6e4e1;
+        color: #7c2c23;
+      }
+
+      /* Comprobante de turno */
+      .receipt-card {
+        background-color: var(--color-paper-50);
+        border: 1px solid var(--color-petrol-900);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .receipt-card__head {
+        background-color: var(--color-petrol-900);
+        color: var(--color-paper-100);
+        padding: 1.15rem 1.35rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .receipt-card__code {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--color-sand-400);
+        letter-spacing: 0.08em;
+      }
+
+      .receipt-card__body {
+        padding: 1.35rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+      }
+
+      .receipt-rows {
+        border-top: 1px solid var(--hairline-on-light);
+      }
+
+      .receipt-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-block: 0.55rem;
+        border-bottom: 1px solid var(--hairline-on-light);
+        font-size: var(--text-sm);
+      }
+
+      .receipt-row__k {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--color-ink-500);
+      }
+
+      .receipt-row__v {
+        color: var(--color-ink-900);
+        text-align: right;
+        font-weight: 500;
+      }
+
+      .recent-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+      }
+
+      .recent-item {
+        padding: 0.85rem 0.95rem;
+        background-color: #ffffff;
+        border: 1px solid var(--hairline-on-light-strong);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+
+      .recent-item__title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--color-ink-900);
+      }
+
+      .recent-item__meta {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        color: var(--color-ink-500);
+        margin-top: 0.2rem;
+      }
+
+      .demo-footer {
+        border-top: 1px solid var(--hairline-on-light-strong);
+        background-color: var(--color-paper-200);
+        padding-block: 1.75rem;
+        font-size: var(--text-sm);
+        color: var(--color-ink-700);
+      }
+
+      .demo-footer__inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      @media (max-width: 1024px) {
+        .inst-hero__grid,
+        .service-panel,
+        .estimator-grid,
+        .booking-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .service-tabs-bar {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .service-tab-btn {
+          border-bottom: 1px solid var(--hairline-on-light-strong);
+        }
+
+        .pillars-strip {
+          grid-template-columns: 1fr;
+        }
+
+        .pillar-cell {
+          border-right: 0;
+          border-bottom: 1px solid var(--hairline-on-light-strong);
+        }
+
+        .pillar-cell:last-child {
+          border-bottom: 0;
+        }
+      }
+
+      @media (max-width: 680px) {
+        .service-tabs-bar,
+        .segmented-group,
+        .segmented-group--four,
+        .date-strip {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .slots-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#servicios">Ir al contenido principal</a>
+
+    <!-- Barra superior de entorno de prueba TALVEN -->
+    <header class="demo-topbar" aria-label="Navegación de entorno de prueba">
+      <div class="container demo-topbar__inner">
+        <div class="demo-topbar__left">
+          <a class="demo-back" href="index.html">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M10.5 3.5L6 8L10.5 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />
+            </svg>
+            Volver a pruebas
+          </a>
+          <a class="demo-back" href="../index.html">Sitio TALVEN</a>
+          <span class="demo-badge">Demo Web 02 · Sitio Institucional + Agenda</span>
+        </div>
+
+        <div class="demo-topbar__actions">
+          <a
+            class="btn btn--primary btn--sm"
+            href="#contacto"
+            data-whatsapp-link
+            data-whatsapp-message="Hola equipo de TALVEN, probé la demo de sitio institucional (Estudio Vera & Asociados) y quiero una web así para mi estudio o empresa."
+          >
+            Quiero una web así
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Cabecera interna de la marca ficticia -->
+    <nav class="inst-subnav" aria-label="Navegación de Estudio Vera y Asociados">
+      <div class="container inst-subnav__inner">
+        <div class="inst-brand">
+          <span class="inst-brand__mark" aria-hidden="true">EVA</span>
+          <div>
+            <div class="inst-brand__name">Estudio Vera &amp; Asociados</div>
+            <div class="inst-brand__sub">Asesoría Contable y Fiscal</div>
+          </div>
+        </div>
+
+        <div class="inst-nav-links">
+          <a href="#servicios">Servicios</a>
+          <a href="#estimador">Estimador de abono</a>
+          <a href="#turnos">Reservar consulta</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero institucional -->
+    <section class="inst-hero">
+      <div class="container inst-hero__grid">
+        <div>
+          <span class="eyebrow" style="color: var(--color-sand-400)">Estudio Contable · CABA y GBA</span>
+          <h1 class="inst-hero__title">Orden contable y previsibilidad fiscal para tomar mejores decisiones.</h1>
+          <p class="inst-hero__lead">
+            Acompañamos a profesionales independientes, pymes y sociedades con liquidación mensual clara, alertas
+            tempranas de vencimientos y reportes comprensibles. Calculá una referencia de abono o reservá una primera
+            reunión de diagnóstico sin demoras.
+          </p>
+          <div class="inst-hero__cta">
+            <a class="btn btn--primary" href="#estimador">Estimar abono mensual</a>
+            <a class="btn btn--ghost-light" href="#turnos">Reservar consulta online</a>
+          </div>
+        </div>
+
+        <aside class="inst-credential-card" aria-label="Indicadores institucionales de ejemplo">
+          <div class="inst-credential-row">
+            <span class="inst-credential-row__k">Trayectoria</span>
+            <span class="inst-credential-row__v">+14 años en pymes y servicios</span>
+          </div>
+          <div class="inst-credential-row">
+            <span class="inst-credential-row__k">Matriculación</span>
+            <span class="inst-credential-row__v">CPCECABA · Tomo 392</span>
+          </div>
+          <div class="inst-credential-row">
+            <span class="inst-credential-row__k">Tiempo de respuesta</span>
+            <span class="inst-credential-row__v">Menos de 24 h hábiles</span>
+          </div>
+          <div class="inst-credential-row">
+            <span class="inst-credential-row__k">Modalidad</span>
+            <span class="inst-credential-row__v">Digital y presencial en CABA</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Presentación institucional y pestañas de servicios -->
+    <section id="servicios" class="inst-section">
+      <div class="container">
+        <div class="section-header" style="margin-bottom: 2rem">
+          <div>
+            <span class="eyebrow">Áreas de práctica</span>
+            <h2 class="section-header__title">Servicios organizados según la etapa de tu actividad.</h2>
+          </div>
+          <p class="section-header__lead">
+            Seleccioná cada especialidad para revisar el alcance habitual, la frecuencia de entregables y el perfil
+            para el que está pensada.
+          </p>
+        </div>
+
+        <div id="service-tabs" class="service-tabs-bar" role="tablist" aria-label="Áreas de servicio"></div>
+        <div id="service-panel" class="service-panel" role="tabpanel" aria-live="polite"></div>
+
+        <div class="pillars-strip" aria-label="Método de trabajo del estudio">
+          <article class="pillar-cell">
+            <span class="pillar-cell__num">01 / DIAGNÓSTICO</span>
+            <h3 class="pillar-cell__title">Relevamiento fiscal inicial</h3>
+            <p class="pillar-cell__desc">
+              Revisamos situación ante ARCA, ingresos brutos y encuadre societario antes de proponer un abono mensual.
+            </p>
+          </article>
+          <article class="pillar-cell">
+            <span class="pillar-cell__num">02 / CALENDARIO</span>
+            <h3 class="pillar-cell__title">Liquidación sin sorpresas</h3>
+            <p class="pillar-cell__desc">
+              Anticipamos vencimientos y montos proyectados con cinco días hábiles de margen para cuidar tu caja.
+            </p>
+          </article>
+          <article class="pillar-cell">
+            <span class="pillar-cell__num">03 / CLARIDAD</span>
+            <h3 class="pillar-cell__title">Reportes en lenguaje directo</h3>
+            <p class="pillar-cell__desc">
+              Cada cierre incluye resumen ejecutivo en PDF y canal ágil con el contador asignado a tu cuenta.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Estimador interactivo de abono mensual -->
+    <section id="estimador" class="inst-section inst-section--stone">
+      <div class="container">
+        <div class="section-header" style="margin-bottom: 2rem">
+          <div>
+            <span class="eyebrow">Transparencia comercial</span>
+            <h2 class="section-header__title">Estimador de abono mensual.</h2>
+          </div>
+          <p class="section-header__lead">
+            Configurá tu perfil fiscal, volumen mensual de comprobantes y nómina para ver un rango orientativo al
+            instante junto con los entregables incluidos.
+          </p>
+        </div>
+
+        <div class="estimator-grid">
+          <div class="panel-box" style="display: flex; flex-direction: column; gap: 1.35rem">
+            <div class="field">
+              <span class="field__label">1. Tipo de contribuyente</span>
+              <div id="est-client-type" class="segmented-group" role="group" aria-label="Tipo de contribuyente">
+                <button type="button" class="seg-btn is-active" data-client-type="monotributo">Monotributista</button>
+                <button type="button" class="seg-btn" data-client-type="ri">Responsable Inscripto</button>
+                <button type="button" class="seg-btn" data-client-type="sociedad">Sociedad (SRL / SA)</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field__label">2. Comprobantes mensuales (emitidos + recibidos)</span>
+              <div id="est-invoices-range" class="segmented-group segmented-group--four" role="group" aria-label="Volumen de comprobantes">
+                <button type="button" class="seg-btn is-active" data-invoices="tier1">Hasta 40</button>
+                <button type="button" class="seg-btn" data-invoices="tier2">41 a 120</button>
+                <button type="button" class="seg-btn" data-invoices="tier3">121 a 300</button>
+                <button type="button" class="seg-btn" data-invoices="tier4">Más de 300</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="est-employees-range">3. Empleados en relación de dependencia</label>
+              <div class="range-row">
+                <input id="est-employees-range" class="range-input" type="range" min="0" max="40" step="1" value="0" />
+                <span id="est-employees-value" class="range-badge">0 emp.</span>
+              </div>
+              <div class="cat-pills" style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.35rem">
+                <button type="button" class="action-link" data-emp-preset="0">Sin nómina</button>
+                <button type="button" class="action-link" data-emp-preset="3">3 empleados</button>
+                <button type="button" class="action-link" data-emp-preset="10">10 empleados</button>
+                <button type="button" class="action-link" data-emp-preset="25">25 empleados</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field__label">4. Módulos opcionales</span>
+              <div style="display: flex; flex-direction: column; gap: 0.55rem">
+                <label class="check-option">
+                  <input id="est-opt-multilateral" type="checkbox" />
+                  <span>
+                    <strong>Convenio Multilateral (Ingresos Brutos)</strong><br />
+                    <span style="font-size: 0.78rem; color: var(--color-ink-500)">
+                      Liquidación en múltiples jurisdicciones y armado de coeficientes anuales CM05.
+                    </span>
+                  </span>
+                </label>
+                <label class="check-option">
+                  <input id="est-opt-reporting" type="checkbox" />
+                  <span>
+                    <strong>Tablero mensual de resultados y flujo de caja</strong><br />
+                    <span style="font-size: 0.78rem; color: var(--color-ink-500)">
+                      Reporte gerencial comparativo y reunión mensual de seguimiento de márgenes.
+                    </span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <aside class="estimator-output" aria-live="polite">
+            <div class="estimator-price">
+              <span class="eyebrow" style="color: var(--color-sand-400)">Rango mensual estimado</span>
+              <div id="est-range-display" class="estimator-price__range">$ 0 - $ 0</div>
+              <p class="estimator-price__note">
+                Valores de referencia en ARS + IVA (entorno demo). El honorario final se confirma luego del diagnóstico
+                inicial.
+              </p>
+            </div>
+
+            <div id="est-breakdown" class="estimator-breakdown"></div>
+
+            <div>
+              <span class="eyebrow" style="color: var(--color-sand-400)">Entregables incluidos</span>
+              <ul id="est-deliverables" class="checklist checklist--light"></ul>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.25rem">
+              <button id="btn-apply-estimate-booking" class="btn btn--primary" type="button" style="width: 100%">
+                Llevar este perfil a la agenda
+              </button>
+              <a
+                id="btn-estimate-whatsapp"
+                class="btn btn--ghost-light"
+                href="#contacto"
+                target="_blank"
+                rel="noopener noreferrer"
+                style="width: 100%"
+              >
+                Consultar este abono por WhatsApp
+              </a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reserva de consulta / turno online -->
+    <section id="turnos" class="inst-section">
+      <div class="container">
+        <div class="section-header" style="margin-bottom: 2rem">
+          <div>
+            <span class="eyebrow">Agenda online</span>
+            <h2 class="section-header__title">Reservá tu consulta de diagnóstico.</h2>
+          </div>
+          <p class="section-header__lead">
+            Elegí el tipo de reunión, un día hábil y el horario disponible. Al confirmar generamos un comprobante
+            inmediato descargable en PDF y listo para compartir por WhatsApp.
+          </p>
+        </div>
+
+        <div class="booking-grid">
+          <form id="booking-form" class="panel-box" novalidate style="display: flex; flex-direction: column; gap: 1.2rem">
+            <div class="field-grid">
+              <div class="field">
+                <label class="field__label" for="booking-type">Tipo de consulta</label>
+                <select id="booking-type" class="field__select" required>
+                  <option value="Ordenamiento Monotributo / RI">Ordenamiento Monotributo / RI</option>
+                  <option value="Diagnóstico Pyme / Sociedad">Diagnóstico Pyme / Sociedad</option>
+                  <option value="Liquidación de Sueldos">Liquidación de Sueldos</option>
+                  <option value="Auditoría y Balances">Auditoría y Balances</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="booking-modality">Modalidad</label>
+                <select id="booking-modality" class="field__select" required>
+                  <option value="Videollamada (Google Meet)">Videollamada (Google Meet)</option>
+                  <option value="Presencial — Oficina Microcentro">Presencial — Oficina Microcentro</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field__label">Próximos días hábiles disponibles</span>
+              <div id="booking-dates" class="date-strip" role="group" aria-label="Seleccionar fecha"></div>
+            </div>
+
+            <div class="field">
+              <span class="field__label">Horarios disponibles para la fecha elegida</span>
+              <div id="booking-slots" class="slots-grid" role="group" aria-label="Seleccionar horario"></div>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label class="field__label" for="booking-name">Nombre y apellido</label>
+                <input
+                  id="booking-name"
+                  class="field__input"
+                  type="text"
+                  placeholder="Ej: Martín Ferreyra"
+                  required
+                  maxlength="80"
+                />
+              </div>
+              <div class="field">
+                <label class="field__label" for="booking-email">Correo electrónico</label>
+                <input
+                  id="booking-email"
+                  class="field__input"
+                  type="email"
+                  placeholder="martin@empresa.com.ar"
+                  required
+                  maxlength="100"
+                />
+              </div>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label class="field__label" for="booking-phone">Teléfono / WhatsApp</label>
+                <input
+                  id="booking-phone"
+                  class="field__input"
+                  type="tel"
+                  placeholder="11 4523-8810"
+                  required
+                  maxlength="32"
+                />
+              </div>
+              <div class="field">
+                <label class="field__label" for="booking-company">Actividad o empresa (opcional)</label>
+                <input
+                  id="booking-company"
+                  class="field__input"
+                  type="text"
+                  placeholder="Ej: Estudio de arquitectura / SRL"
+                  maxlength="80"
+                />
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="booking-notes">Comentarios para la reunión (opcional)</label>
+              <textarea
+                id="booking-notes"
+                class="field__textarea"
+                placeholder="Contanos brevemente tu situación actual o dudas prioritarias..."
+                maxlength="360"
+              ></textarea>
+            </div>
+
+            <div id="booking-error" class="form-feedback" hidden role="alert"></div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap">
+              <button type="submit" class="btn btn--dark">Confirmar reserva de turno</button>
+            </div>
+          </form>
+
+          <!-- Columna derecha: comprobante y turnos recientes -->
+          <div style="display: flex; flex-direction: column; gap: 1.25rem">
+            <div id="receipt-container" aria-live="polite"></div>
+
+            <div class="panel-box">
+              <div class="panel-box__head">
+                <h3 class="panel-box__title">Turnos recientes en este navegador</h3>
+                <button id="btn-reset-bookings" type="button" class="action-link action-link--danger">
+                  Limpiar demo
+                </button>
+              </div>
+              <div id="recent-bookings-list" class="recent-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="demo-footer">
+      <div class="container demo-footer__inner">
+        <span>Estudio Vera &amp; Asociados es una marca ficticia creada como demostración interactiva por TALVEN.</span>
+        <a
+          class="text-link"
+          href="#contacto"
+          data-whatsapp-link
+          data-whatsapp-message="Hola TALVEN, quiero desarrollar un sitio institucional con agenda y estimador para mi estudio o empresa."
+        >
+          Consultar por un sitio institucional a medida
+        </a>
+      </div>
+    </footer>
+
+    <div id="demo-toast" class="demo-toast" hidden role="status" aria-live="polite"></div>
+
+    <script type="module" src="../js/demos/webInstitucional.js"></script>
+  </body>
+</html>

@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aplicación de Gestión Operativa y Punto de Venta — Demostración | TALVEN</title>
+    <meta
+      name="description"
+      content="Probá una aplicación de escritorio y punto de venta rápida con atajos de teclado, mostrador interactivo, emisión de comprobantes en PDF, ABM de artículos e importación/exportación."
+    />
+    <meta name="theme-color" content="#0D2630" />
+
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="../css/tokens.css" />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/demos.css" />
+
+    <style>
+      /* Refinamientos específicos de la Aplicación de Gestión Operativa / POS */
+      .demo-topbar__inner {
+        width: 100%;
+        max-width: 1400px;
+        margin-inline: auto;
+        padding-inline: clamp(1rem, 2.5vw, 1.5rem);
+      }
+
+      .topbar-select-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+      }
+
+      .topbar-select-label {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-ink-300);
+      }
+
+      .topbar-select {
+        background-color: var(--color-petrol-800);
+        color: var(--color-paper-100);
+        border: 1px solid var(--hairline-on-dark-strong);
+        border-radius: var(--radius-xs);
+        padding: 0.4rem 0.7rem;
+        font-size: 0.8125rem;
+        cursor: pointer;
+        transition: border-color var(--transition-fast);
+      }
+
+      .topbar-select:hover,
+      .topbar-select:focus {
+        outline: none;
+        border-color: var(--color-sand-400);
+      }
+
+      .desktop-titlebar__left {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.85rem;
+        flex-wrap: wrap;
+      }
+
+      .desktop-titlebar__title {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        color: var(--color-paper-100);
+      }
+
+      .app-mode-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        border-bottom: 1px solid var(--hairline-on-light-strong);
+        padding-bottom: 0.75rem;
+      }
+
+      .app-mode-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.52rem 0.9rem;
+        background-color: var(--color-paper-50);
+        border: 1px solid var(--hairline-on-light-strong);
+        border-radius: var(--radius-xs);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--color-ink-700);
+        cursor: pointer;
+        transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+      }
+
+      .app-mode-tab:hover {
+        border-color: var(--color-petrol-900);
+        color: var(--color-ink-900);
+      }
+
+      .app-mode-tab.is-active {
+        background-color: var(--color-petrol-900);
+        border-color: var(--color-petrol-900);
+        color: var(--color-paper-100);
+      }
+
+      .app-mode-tab__badge {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        color: var(--color-sand-500);
+      }
+
+      .app-mode-tab.is-active .app-mode-tab__badge {
+        color: var(--color-sand-400);
+      }
+
+      /* Mostrador POS */
+      .pos-search-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+      }
+
+      .pos-search-wrap {
+        position: relative;
+        flex: 1;
+        min-width: 220px;
+      }
+
+      .pos-search-wrap .field__input {
+        padding-right: 4.5rem;
+      }
+
+      .pos-search-kbd {
+        position: absolute;
+        right: 0.65rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        color: var(--color-ink-500);
+        background-color: var(--color-paper-200);
+        border: 1px solid var(--hairline-on-light);
+        padding: 0.1rem 0.38rem;
+        border-radius: var(--radius-xs);
+        pointer-events: none;
+      }
+
+      .cat-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+
+      .cat-pill {
+        padding: 0.34rem 0.72rem;
+        background-color: var(--color-paper-50);
+        border: 1px solid var(--hairline-on-light-strong);
+        border-radius: var(--radius-xs);
+        font-size: 0.78rem;
+        color: var(--color-ink-700);
+        cursor: pointer;
+        transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+      }
+
+      .cat-pill:hover {
+        border-color: var(--color-petrol-900);
+        color: var(--color-ink-900);
+      }
+
+      .cat-pill.is-active {
+        background-color: var(--color-petrol-800);
+        border-color: var(--color-petrol-800);
+        color: var(--color-paper-100);
+      }
+
+      .pos-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+        gap: 0.75rem;
+      }
+
+      .pos-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 0.65rem;
+        text-align: left;
+        padding: 0.95rem 1rem;
+        background-color: var(--color-paper-50);
+        border: 1px solid var(--hairline-on-light-strong);
+        border-radius: var(--radius-xs);
+        cursor: pointer;
+        transition: border-color var(--transition-fast), transform var(--transition-fast), background-color var(--transition-fast);
+      }
+
+      .pos-card:hover {
+        border-color: var(--color-petrol-900);
+        background-color: #ffffff;
+        transform: translateY(-1px);
+      }
+
+      .pos-card:active {
+        transform: translateY(0);
+      }
+
+      .pos-card.is-out {
+        opacity: 0.62;
+        background-color: var(--color-paper-200);
+      }
+
+      .pos-card__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .pos-card__sku {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        letter-spacing: 0.06em;
+        color: var(--color-ink-500);
+      }
+
+      .pos-card__name {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--color-ink-900);
+        line-height: 1.3;
+      }
+
+      .pos-card__cat {
+        font-size: 0.75rem;
+        color: var(--color-ink-500);
+        margin-top: 0.15rem;
+      }
+
+      .pos-card__foot {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding-top: 0.55rem;
+        border-top: 1px solid var(--hairline-on-light);
+      }
+
+      .pos-card__price {
+        font-family: var(--font-display);
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--color-petrol-900);
+      }
+
+      .pos-card__add {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--color-ink-700);
+      }
+
+      /* Panel derecho: Ticket activo */
+      .ticket-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding-bottom: 0.85rem;
+        border-bottom: 1px solid var(--hairline-on-light-strong);
+      }
+
+      .ticket-head__kicker {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--color-ink-500);
+      }
+
+      .ticket-head__title {
+        font-size: 1.1rem;
+        color: var(--color-ink-900);
+        margin-top: 0.2rem;
+      }
+
+      .ticket-items {
+        flex: 1;
+        min-height: 180px;
+        max-height: 310px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        padding-block: 0.25rem;
+        border-top: 1px solid var(--hairline-on-light);
+        border-bottom: 1px solid var(--hairline-on-light);
+      }
+
+      .ticket-empty {
+        padding: 1.85rem 0.75rem;
+        text-align: center;
+        font-size: 0.8125rem;
+        color: var(--color-ink-500);
+      }
+
+      .ticket-row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        padding: 0.65rem 0.7rem;
+        background-color: #ffffff;
+        border: 1px solid var(--hairline-on-light);
+        border-radius: var(--radius-xs);
+      }
+
+      .ticket-row__top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+
+      .ticket-row__name {
+        font-size: 0.83rem;
+        font-weight: 600;
+        color: var(--color-ink-900);
+        line-height: 1.3;
+      }
+
+      .ticket-row__sku {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        color: var(--color-ink-500);
+      }
+
+      .ticket-row__bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .qty-stepper {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+      }
+
+      .qty-stepper__btn {
+        width: 25px;
+        height: 25px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--color-paper-100);
+        border: 1px solid var(--hairline-on-light-strong);
+        border-radius: var(--radius-xs);
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        cursor: pointer;
+        color: var(--color-ink-900);
+      }
+
+      .qty-stepper__btn:hover {
+        background-color: var(--color-petrol-900);
+        border-color: var(--color-petrol-900);
+        color: var(--color-paper-100);
+      }
+
+      .qty-stepper__val {
+        min-width: 24px;
+        text-align: center;
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-weight: 500;
+      }
+
+      .ticket-row__subtotal {
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--color-ink-900);
+      }
+
+      .ticket-summary {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        font-size: 0.875rem;
+      }
+
+      .ticket-summary__line {
+        display: flex;
+        justify-content: space-between;
+        color: var(--color-ink-700);
+      }
+
+      .ticket-summary__total {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding-top: 0.55rem;
+        margin-top: 0.2rem;
+        border-top: 1px solid var(--hairline-on-light-strong);
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--color-petrol-950);
+      }
+
+      .ticket-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .ticket-actions .btn {
+        width: 100%;
+      }
+
+      /* Auxiliares de tablas, formularios y transferencia */
+      .cell-mono {
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        white-space: nowrap;
+      }
+
+      .cell-sub {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--color-ink-500);
+      }
+
+      .cell-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        flex-wrap: nowrap;
+      }
+
+      .form-error {
+        margin-top: 0.65rem;
+        padding: 0.6rem 0.8rem;
+        background-color: #f6e4e1;
+        border: 1px solid #ddb0a9;
+        color: #7c2c23;
+        font-size: 0.8125rem;
+        border-radius: var(--radius-xs);
+      }
+
+      .import-preview {
+        margin-top: 0.9rem;
+        padding: 0.9rem 1rem;
+        background-color: #e4f0e9;
+        border: 1px solid #b7d5c3;
+        color: #1c4c34;
+        font-size: 0.8125rem;
+        border-radius: var(--radius-xs);
+      }
+
+      .import-preview__list {
+        margin-top: 0.5rem;
+        padding-top: 0.5rem;
+        border-top: 1px solid rgba(28, 76, 52, 0.2);
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+      }
+
+      .transfer-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      .export-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.85rem 1rem;
+        background-color: #ffffff;
+        border: 1px solid var(--hairline-on-light);
+        border-radius: var(--radius-xs);
+      }
+
+      .history-kpis {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.75rem;
+      }
+
+      .statusbar-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .statusbar-alert {
+        color: var(--color-sand-400);
+      }
+
+      .empty-state {
+        padding: 1.75rem 1rem;
+        text-align: center;
+        color: var(--color-ink-500);
+        font-size: var(--text-sm);
+      }
+
+      @media (max-width: 680px) {
+        .history-kpis {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#app-left-pane">Saltar a la aplicación operativa</a>
+
+    <!-- Barra superior del entorno de pruebas -->
+    <header class="demo-topbar" aria-label="Controles del entorno de prueba">
+      <div class="demo-topbar__inner">
+        <div class="demo-topbar__left">
+          <a class="demo-back" href="index.html">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M10.5 3.5L6 8l4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+            </svg>
+            Volver a pruebas
+          </a>
+          <a class="demo-back" href="../index.html">Sitio TALVEN</a>
+          <span class="demo-badge">Aplicación de Gestión Operativa / POS</span>
+        </div>
+
+        <div class="demo-topbar__actions">
+          <label class="topbar-select-wrap" for="app-rubro-select">
+            <span class="topbar-select-label">Rubro</span>
+            <select id="app-rubro-select" class="topbar-select" aria-label="Seleccionar rubro de demostración">
+              <option value="ferreteria">Ferretería y Construcción</option>
+              <option value="indumentaria">Indumentaria y Calzado</option>
+              <option value="distribuidora">Distribuidora y Mayorista</option>
+            </select>
+          </label>
+
+          <button type="button" id="app-reset-btn" class="btn btn--ghost-light btn--sm">
+            Restaurar datos demo
+          </button>
+
+          <a
+            id="app-whatsapp-cta"
+            class="btn btn--primary btn--sm"
+            data-whatsapp-link
+            data-whatsapp-message="Hola TALVEN, probé la Aplicación de Gestión Operativa / Punto de Venta y quiero evaluar cómo implementarla en mi negocio."
+            href="#"
+          >
+            Quiero este sistema
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Ventana tipo aplicación de escritorio -->
+    <div class="desktop-stage">
+      <div class="desktop-window" role="application" aria-label="Aplicación de Gestión Operativa TALVEN">
+        <!-- Barra de título con atajos -->
+        <div class="desktop-titlebar">
+          <div class="desktop-titlebar__left">
+            <span class="desktop-titlebar__dots" aria-hidden="true">
+              <span class="desktop-titlebar__dot"></span>
+              <span class="desktop-titlebar__dot"></span>
+              <span class="desktop-titlebar__dot"></span>
+            </span>
+            <span id="app-window-title" class="desktop-titlebar__title">
+              TALVEN POS — Ferretería Técnica del Sur
+            </span>
+          </div>
+
+          <div class="desktop-titlebar__shortcuts" aria-label="Atajos de teclado disponibles">
+            <span><span class="kbd-chip">Ctrl+K</span> Buscar artículo</span>
+            <span><span class="kbd-chip">F2</span> Nuevo ticket</span>
+            <span><span class="kbd-chip">F4</span> Alta artículo</span>
+            <span><span class="kbd-chip">Esc</span> Cerrar</span>
+          </div>
+        </div>
+
+        <!-- Cuerpo dividido: Operación (izquierda) + Ticket activo (derecha) -->
+        <div class="desktop-body">
+          <section id="app-left-pane" class="desktop-pane" tabindex="-1">
+            <nav class="app-mode-tabs" aria-label="Modos de operación">
+              <button type="button" class="app-mode-tab is-active" data-mode="mostrador" aria-current="page">
+                Mostrador / Venta Rápida
+              </button>
+              <button type="button" class="app-mode-tab" data-mode="abm">
+                ABM de Artículos
+                <span id="tab-count-abm" class="app-mode-tab__badge">0</span>
+              </button>
+              <button type="button" class="app-mode-tab" data-mode="historial">
+                Historial de Comprobantes
+                <span id="tab-count-historial" class="app-mode-tab__badge">0</span>
+              </button>
+              <button type="button" class="app-mode-tab" data-mode="archivos">
+                Importar / Exportar Archivos
+              </button>
+            </nav>
+
+            <div id="app-mode-content">
+              <!-- Renderizado dinámico por js/demos/gestionApp.js -->
+            </div>
+          </section>
+
+          <aside class="desktop-pane desktop-pane--ticket" aria-label="Ticket de venta en curso">
+            <div class="ticket-head">
+              <div>
+                <p id="ticket-next-id" class="ticket-head__kicker">Comprobante VTA-2045</p>
+                <h2 class="ticket-head__title">Ticket en curso</h2>
+              </div>
+              <button type="button" id="ticket-clear-btn" class="action-link" title="Limpiar ticket (F2)">
+                Limpiar (F2)
+              </button>
+            </div>
+
+            <div class="field-grid">
+              <div class="field field--full">
+                <label class="field__label" for="ticket-client">Cliente</label>
+                <select id="ticket-client" class="field__select"></select>
+              </div>
+              <div class="field">
+                <label class="field__label" for="ticket-payment">Medio de pago</label>
+                <select id="ticket-payment" class="field__select"></select>
+              </div>
+              <div class="field">
+                <label class="field__label" for="ticket-discount">Descuento (%)</label>
+                <input
+                  id="ticket-discount"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  class="field__input"
+                  value="0"
+                />
+              </div>
+            </div>
+
+            <div id="ticket-items-list" class="ticket-items" aria-live="polite">
+              <!-- Filas del ticket -->
+            </div>
+
+            <div class="ticket-summary">
+              <div class="ticket-summary__line">
+                <span>Subtotal</span>
+                <span id="ticket-subtotal" class="cell-mono">$ 0</span>
+              </div>
+              <div id="ticket-discount-row" class="ticket-summary__line" hidden>
+                <span id="ticket-discount-label">Descuento (0%)</span>
+                <span id="ticket-discount-amount" class="cell-mono">- $ 0</span>
+              </div>
+              <div class="ticket-summary__total">
+                <span>Total</span>
+                <span id="ticket-total">$ 0</span>
+              </div>
+            </div>
+
+            <div class="ticket-actions">
+              <button type="button" id="ticket-confirm-pdf-btn" class="btn btn--dark btn--sm">
+                Confirmar venta y descargar PDF
+              </button>
+              <button type="button" id="ticket-confirm-btn" class="btn btn--ghost-dark btn--sm">
+                Confirmar venta
+              </button>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Barra de estado inferior -->
+        <footer class="desktop-statusbar" aria-label="Estado de la aplicación">
+          <div class="statusbar-group">
+            <span id="status-rubro">Rubro: Ferretería y Construcción</span>
+            <span id="status-skus">SKUs: 0</span>
+            <span id="status-low" class="statusbar-alert">Bajo mínimo: 0</span>
+          </div>
+          <div class="statusbar-group">
+            <span id="status-saved">Guardado local: --:--:--</span>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Contenedor de modales accesibles -->
+    <div id="app-modal-root" hidden></div>
+
+    <!-- Notificación emergente -->
+    <div id="app-toast" class="demo-toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="../js/demos/gestionApp.js"></script>
+  </body>
+</html>

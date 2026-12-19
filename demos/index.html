@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TALVEN — Entornos Interactivos de Prueba</title>
+    <meta
+      name="description"
+      content="Probá en vivo nuestros sistemas de gestión web y de escritorio con ABM e importación/exportación, sitios web interactivos y automatizaciones con IA."
+    />
+    <meta name="theme-color" content="#0D2630" />
+
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="../css/tokens.css" />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/layout.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/sections.css" />
+    <link rel="stylesheet" href="../css/demos.css" />
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
+      <symbol id="icon-torii" viewBox="0 0 48 48">
+        <path d="M5 10.5H43" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" />
+        <path d="M10.5 20H37.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" />
+        <path d="M15.5 10.5V40.5M32.5 10.5V40.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="square" />
+        <path d="M24 10.5V20" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" />
+      </symbol>
+      <symbol id="icon-whatsapp" viewBox="0 0 24 24">
+        <path
+          d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M9.5 9.2c.2-.4.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.5-.1.7l-.5.6c.5.9 1.3 1.7 2.2 2.2l.6-.5c.2-.2.5-.2.7-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.1.6-.5.8-.6.3-1.4.4-2.4.1-1.9-.6-3.9-2.6-4.5-4.5-.3-1-.2-1.8.1-2.4Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+    </svg>
+
+    <header class="demo-topbar">
+      <div class="container demo-topbar__inner">
+        <div class="demo-topbar__left">
+          <a class="demo-back" href="../index.html">
+            <span aria-hidden="true">&#8592;</span>
+            <span>Volver a TALVEN</span>
+          </a>
+          <span class="demo-badge">PORTAL DE ENTORNOS DE PRUEBA</span>
+        </div>
+
+        <div class="demo-topbar__actions">
+          <a
+            class="btn btn--primary btn--sm"
+            href="https://wa.me/5491124683812"
+            data-whatsapp-link
+            data-whatsapp-message="Hola equipo de TALVEN, estuve recorriendo los entornos interactivos de prueba y quiero evaluar una solución para mi negocio."
+          >
+            <svg class="btn__icon" aria-hidden="true">
+              <use href="#icon-whatsapp"></use>
+            </svg>
+            <span>Consultar por WhatsApp</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="section section--dark" style="padding-block: clamp(3rem, 6vw, 4.75rem)">
+        <div class="container">
+          <p class="eyebrow">TALVEN / PRUEBAS EN VIVO</p>
+          <h1 class="hero__title" style="max-width: 19ch; margin-top: 1rem">
+            Probá cómo funcionan nuestras <span class="hero__title-accent">soluciones reales.</span>
+          </h1>
+          <p class="hero__lead">
+            Todos los entornos de esta sección son interactivos y funcionan directo en tu navegador:
+            podés cargar datos, importar archivos, descargar reportes en PDF o Excel, simular ventas
+            y probar flujos automatizados antes de iniciar un proyecto.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--paper">
+        <div class="container">
+          <div class="services-nav" role="group" aria-label="Filtrar entornos de prueba" data-hub-filter>
+            <button type="button" class="services-nav__btn is-active" data-category="all" aria-pressed="true">
+              <span class="services-nav__code">00</span>
+              <span>Todos los entornos</span>
+            </button>
+            <button type="button" class="services-nav__btn" data-category="gestion" aria-pressed="false">
+              <span class="services-nav__code">01</span>
+              <span>Sistemas de Gestión (2)</span>
+            </button>
+            <button type="button" class="services-nav__btn" data-category="web" aria-pressed="false">
+              <span class="services-nav__code">02</span>
+              <span>Desarrollo Web (2)</span>
+            </button>
+            <button type="button" class="services-nav__btn" data-category="ia" aria-pressed="false">
+              <span class="services-nav__code">03</span>
+              <span>Automatizaciones con IA (2)</span>
+            </button>
+          </div>
+
+          <div class="demo-hub-grid demo-hub-grid--two" data-hub-cards>
+            <!-- Gestión 01 -->
+            <article class="demo-card" data-hub-item="gestion">
+              <div>
+                <div class="demo-card__meta">
+                  <span>01 / GESTIÓN WEB</span>
+                  <span>PANEL ADMINISTRATIVO</span>
+                </div>
+                <h2 class="demo-card__title">Sistema de Gestión Web Multi-módulo</h2>
+                <p class="demo-card__desc">
+                  Panel administrativo adaptable a distintos rubros para llevar stock, registrar
+                  ventas con descuento automático de inventario, cuentas de clientes y reportes.
+                </p>
+                <ul class="demo-card__features">
+                  <li>Cambio de rubro en un clic (Ferretería, Indumentaria, Distribuidora)</li>
+                  <li>ABM completo de Stock, Ventas y Clientes/Proveedores con persistencia local</li>
+                  <li>Importación desde archivos CSV y JSON con plantillas descargables</li>
+                  <li>Exportación a elección en CSV, Excel (.xls), JSON y PDF nativo</li>
+                </ul>
+              </div>
+              <div>
+                <a class="btn btn--dark" href="gestion-web.html">
+                  <span>Abrir Gestión Web</span>
+                  <span aria-hidden="true">&#8594;</span>
+                </a>
+              </div>
+            </article>
+
+            <!-- Gestión 02 -->
+            <article class="demo-card" data-hub-item="gestion">
+              <div>
+                <div class="demo-card__meta">
+                  <span>01 / GESTIÓN APP</span>
+                  <span>APLICACIÓN OPERATIVA</span>
+                </div>
+                <h2 class="demo-card__title">Aplicación de Mostrador y Control Operativo</h2>
+                <p class="demo-card__desc">
+                  Interfaz pensada como aplicación de escritorio de respuesta rápida para caja,
+                  atención en mostrador, emisión de comprobantes en PDF y carga ágil de mercadería.
+                </p>
+                <ul class="demo-card__features">
+                  <li>Atajos de teclado reales (Ctrl+K buscar, F2 nuevo ticket, F4 alta rápida)</li>
+                  <li>Armado de ticket en vivo con cálculo de descuentos y emisión de PDF</li>
+                  <li>ABM rápido de artículos, historial de comprobantes y alertas de reposición</li>
+                  <li>Importación masiva por archivo y exportación en CSV, Excel, JSON o PDF</li>
+                </ul>
+              </div>
+              <div>
+                <a class="btn btn--dark" href="gestion-app.html">
+                  <span>Abrir Gestión App</span>
+                  <span aria-hidden="true">&#8594;</span>
+                </a>
+              </div>
+            </article>
+
+            <!-- Web 01 -->
+            <article class="demo-card" data-hub-item="web">
+              <div>
+                <div class="demo-card__meta">
+                  <span>02 / DESARROLLO WEB</span>
+                  <span>CATÁLOGO COMERCIAL</span>
+                </div>
+                <h2 class="demo-card__title">Casa Sur — Catálogo Interactivo y Pedidos</h2>
+                <p class="demo-card__desc">
+                  Ejemplo de sitio comercial con buscador en tiempo real, filtros por categoría,
+                  ficha detallada de producto y armado de pedido listo para WhatsApp o PDF.
+                </p>
+                <ul class="demo-card__features">
+                  <li>Búsqueda instantánea, filtros por rubro y ordenamiento por precio</li>
+                  <li>Ficha ampliada con especificaciones, disponibilidad y selector de cantidad</li>
+                  <li>Carrito interactivo persistente con cálculo de envío y presupuesto en PDF</li>
+                  <li>Envío directo del pedido armado hacia WhatsApp</li>
+                </ul>
+              </div>
+              <div>
+                <a class="btn btn--dark" href="web-catalogo.html">
+                  <span>Probar Catálogo Web</span>
+                  <span aria-hidden="true">&#8594;</span>
+                </a>
+              </div>
+            </article>
+
+            <!-- Web 02 -->
+            <article class="demo-card" data-hub-item="web">
+              <div>
+                <div class="demo-card__meta">
+                  <span>02 / DESARROLLO WEB</span>
+                  <span>SITIO INSTITUCIONAL</span>
+                </div>
+                <h2 class="demo-card__title">Estudio Vera — Web Institucional y Turnos</h2>
+                <p class="demo-card__desc">
+                  Sitio corporativo pensado para estudios y prestadores de servicios con estimador
+                  interactivo de abonos y agenda de consultas online con comprobante.
+                </p>
+                <ul class="demo-card__features">
+                  <li>Presentación clara por área de servicio con navegación por pestañas</li>
+                  <li>Estimador interactivo de honorarios según volumen y dotación</li>
+                  <li>Selector de días y horarios disponibles con validación y reserva inmediata</li>
+                  <li>Comprobante descargable en PDF y confirmación directa por WhatsApp</li>
+                </ul>
+              </div>
+              <div>
+                <a class="btn btn--dark" href="web-institucional.html">
+                  <span>Probar Sitio Institucional</span>
+                  <span aria-hidden="true">&#8594;</span>
+                </a>
+              </div>
+            </article>
+
+            <!-- IA 01 & 02 -->
+            <article class="demo-card demo-card--dark" data-hub-item="ia" style="grid-column: 1 / -1">
+              <div class="demo-card__wide-inner">
+                <div>
+                  <div class="demo-card__meta">
+                    <span>03 / AUTOMATIZACIÓN E IA</span>
+                    <span>SUITE INTERACTIVA DOBLE</span>
+                  </div>
+                  <h2 class="demo-card__title" style="font-size: var(--text-2xl)">
+                    Asistente de WhatsApp e Inspector + Simulador de Flujos de Trabajo
+                  </h2>
+                  <p class="demo-card__desc">
+                    Dos entornos integrados para ver cómo la automatización ordena la atención al
+                    cliente y conecta tus herramientas sin cajas negras ni promesas abstractas.
+                  </p>
+                  <div style="margin-top: 1.4rem">
+                    <a class="btn btn--primary" href="ia-automatizacion.html">
+                      <span>Abrir Suite de IA y Flujos</span>
+                      <span aria-hidden="true">&#8594;</span>
+                    </a>
+                  </div>
+                </div>
+
+                <ul class="demo-card__features" style="border-top: 0; padding-top: 0">
+                  <li>Chat de WhatsApp simulado donde podés escribir consultas reales de stock, precios o reclamos</li>
+                  <li>Inspector en vivo: muestra intención detectada, entidades extraídas, acción ejecutada y derivación humana</li>
+                  <li>Registro automático de oportunidades exportable en CSV, JSON o PDF</li>
+                  <li>Motor ejecutable paso a paso para 3 flujos de negocio reales con carga de datos editable</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="site-footer__bottom" style="padding-top: 0">
+          <span>TALVEN / ASESORÍA Y ARQUITECTURA IT — ENTORNOS DE PRUEBA</span>
+          <span>TODOS LOS DATOS SE GUARDAN SOLO EN TU NAVEGADOR.</span>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="../js/demos/hub.js"></script>
+  </body>
+</html>
