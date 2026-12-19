@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistema de Gestión Web — Demostración interactiva | TALVEN</title>
+    <meta
+      name="description"
+      content="Probá un sistema de gestión administrativa web adaptable a distintos rubros: reportes en vivo, ABM de stock, ventas, clientes, importación CSV/JSON y exportación a Excel y PDF."
+    />
+    <meta name="theme-color" content="#0D2630" />
+
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="../css/tokens.css" />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/demos.css" />
+
+    <style>
+      /* Refinamientos específicos del entorno Sistema de Gestión Web */
+      .demo-topbar__inner {
+        width: 100%;
+        max-width: 1440px;
+        margin-inline: auto;
+        padding-inline: clamp(1rem, 2.5vw, 1.75rem);
+      }
+
+      .topbar-select-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+      }
+
+      .topbar-select-label {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-ink-300);
+      }
+
+      .topbar-select {
+        background-color: var(--color-petrol-800);
+        color: var(--color-paper-100);
+        border: 1px solid var(--hairline-on-dark-strong);
+        border-radius: var(--radius-xs);
+        padding: 0.4rem 0.7rem;
+        font-size: 0.8125rem;
+        cursor: pointer;
+        transition: border-color var(--transition-fast);
+      }
+
+      .topbar-select:hover,
+      .topbar-select:focus {
+        outline: none;
+        border-color: var(--color-sand-400);
+      }
+
+      .workspace-brand__rubro {
+        margin-top: 0.35rem;
+        font-size: 0.78rem;
+        color: var(--color-ink-300);
+      }
+
+      .workspace-sidebar__foot {
+        padding-top: 1rem;
+        border-top: 1px solid var(--hairline-on-dark);
+        font-size: 0.75rem;
+        color: var(--color-ink-300);
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+      }
+
+      .workspace-sidebar__tag {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-sand-400);
+      }
+
+      .overview-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        gap: 1.25rem;
+      }
+
+      .chart-container {
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      .chart-svg {
+        width: 100%;
+        height: auto;
+        min-width: 320px;
+      }
+
+      .stock-stepper {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .stock-stepper__btn {
+        width: 26px;
+        height: 26px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #ffffff;
+        border: 1px solid var(--hairline-on-light-strong);
+        border-radius: var(--radius-xs);
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        line-height: 1;
+        cursor: pointer;
+        color: var(--color-ink-900);
+        transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+      }
+
+      .stock-stepper__btn:hover {
+        background-color: var(--color-petrol-900);
+        border-color: var(--color-petrol-900);
+        color: var(--color-paper-100);
+      }
+
+      .stock-stepper__val {
+        min-width: 28px;
+        text-align: center;
+        font-family: var(--font-mono);
+        font-weight: 500;
+      }
+
+      .stock-meta {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        color: var(--color-ink-500);
+        margin-top: 0.15rem;
+      }
+
+      .cell-sub {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--color-ink-500);
+        margin-top: 0.1rem;
+      }
+
+      .cell-mono {
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        white-space: nowrap;
+      }
+
+      .cell-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        flex-wrap: nowrap;
+      }
+
+      .toggle-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.56rem 0.85rem;
+        background-color: #ffffff;
+        border: 1px solid var(--hairline-on-light-strong);
+        border-radius: var(--radius-xs);
+        font-size: 0.8125rem;
+        color: var(--color-ink-900);
+        cursor: pointer;
+        transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+      }
+
+      .toggle-chip.is-active {
+        background-color: var(--color-petrol-900);
+        border-color: var(--color-petrol-900);
+        color: var(--color-paper-100);
+      }
+
+      .export-bar {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        flex-wrap: wrap;
+      }
+
+      .export-bar__label {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-ink-500);
+        margin-right: 0.2rem;
+      }
+
+      .filter-tabs {
+        display: inline-flex;
+        border: 1px solid var(--hairline-on-light-strong);
+        border-radius: var(--radius-xs);
+        overflow: hidden;
+        background-color: #ffffff;
+      }
+
+      .filter-tabs__btn {
+        padding: 0.52rem 0.9rem;
+        background: transparent;
+        border: 0;
+        border-right: 1px solid var(--hairline-on-light);
+        font-size: 0.8125rem;
+        color: var(--color-ink-700);
+        cursor: pointer;
+        transition: background-color var(--transition-fast), color var(--transition-fast);
+      }
+
+      .filter-tabs__btn:last-child {
+        border-right: 0;
+      }
+
+      .filter-tabs__btn.is-active {
+        background-color: var(--color-petrol-900);
+        color: var(--color-paper-100);
+      }
+
+      .sale-preview {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-top: 1rem;
+        padding-top: 0.9rem;
+        border-top: 1px solid var(--hairline-on-light);
+      }
+
+      .sale-preview__total {
+        font-family: var(--font-display);
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: var(--color-ink-900);
+      }
+
+      .form-error {
+        margin-top: 0.65rem;
+        padding: 0.6rem 0.8rem;
+        background-color: #f6e4e1;
+        border: 1px solid #ddb0a9;
+        color: #7c2c23;
+        font-size: 0.8125rem;
+        border-radius: var(--radius-xs);
+      }
+
+      .import-summary {
+        margin-top: 1rem;
+        padding: 0.85rem 1rem;
+        background-color: #e4f0e9;
+        border: 1px solid #b7d5c3;
+        color: #1c4c34;
+        font-size: 0.8125rem;
+        border-radius: var(--radius-xs);
+      }
+
+      .empty-state {
+        padding: 2rem 1rem;
+        text-align: center;
+        color: var(--color-ink-500);
+        font-size: var(--text-sm);
+      }
+
+      .balance-pos {
+        color: #1c4c34;
+        font-family: var(--font-mono);
+        font-weight: 500;
+      }
+
+      .balance-neg {
+        color: #7c2c23;
+        font-family: var(--font-mono);
+        font-weight: 500;
+      }
+
+      .balance-zero {
+        color: var(--color-ink-500);
+        font-family: var(--font-mono);
+      }
+
+      @media (max-width: 1080px) {
+        .overview-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#workspace-main">Saltar al panel principal</a>
+
+    <!-- Barra superior del entorno de pruebas -->
+    <header class="demo-topbar" aria-label="Controles del entorno de prueba">
+      <div class="demo-topbar__inner">
+        <div class="demo-topbar__left">
+          <a class="demo-back" href="index.html">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M10.5 3.5L6 8l4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+            </svg>
+            Volver a pruebas
+          </a>
+          <a class="demo-back" href="../index.html">Sitio TALVEN</a>
+          <span class="demo-badge">Sistema de Gestión Web</span>
+        </div>
+
+        <div class="demo-topbar__actions">
+          <label class="topbar-select-wrap" for="web-rubro-select">
+            <span class="topbar-select-label">Rubro</span>
+            <select id="web-rubro-select" class="topbar-select" aria-label="Seleccionar rubro de demostración">
+              <option value="ferreteria">Ferretería y Construcción</option>
+              <option value="indumentaria">Indumentaria y Calzado</option>
+              <option value="distribuidora">Distribuidora y Mayorista</option>
+            </select>
+          </label>
+
+          <button type="button" id="web-reset-btn" class="btn btn--ghost-light btn--sm">
+            Restaurar datos demo
+          </button>
+
+          <a
+            id="web-whatsapp-cta"
+            class="btn btn--primary btn--sm"
+            data-whatsapp-link
+            data-whatsapp-message="Hola TALVEN, probé el Sistema de Gestión Web y quiero evaluar cómo adaptarlo a mi negocio."
+            href="#"
+          >
+            Quiero este sistema
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Espacio de trabajo administrativo -->
+    <div class="workspace-shell">
+      <aside class="workspace-sidebar" aria-label="Módulos del sistema">
+        <div>
+          <div class="workspace-brand">
+            <p class="workspace-brand__kicker">Panel administrativo</p>
+            <h1 id="web-business-name" class="workspace-brand__title">Ferretería Técnica del Sur</h1>
+            <p id="web-rubro-label" class="workspace-brand__rubro">Ferretería y Construcción</p>
+          </div>
+
+          <nav class="workspace-nav" aria-label="Navegación de módulos">
+            <button type="button" class="workspace-nav__btn is-active" data-module="resumen" aria-current="page">
+              <span>Resumen y Reportes</span>
+              <span id="nav-count-resumen" class="workspace-nav__count">0</span>
+            </button>
+            <button type="button" class="workspace-nav__btn" data-module="stock">
+              <span>Stock e Inventario</span>
+              <span id="nav-count-stock" class="workspace-nav__count">0</span>
+            </button>
+            <button type="button" class="workspace-nav__btn" data-module="ventas">
+              <span>Ventas y Movimientos</span>
+              <span id="nav-count-ventas" class="workspace-nav__count">0</span>
+            </button>
+            <button type="button" class="workspace-nav__btn" data-module="contactos">
+              <span>Clientes y Proveedores</span>
+              <span id="nav-count-contactos" class="workspace-nav__count">0</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="workspace-sidebar__foot">
+          <span class="workspace-sidebar__tag">Entorno interactivo local</span>
+          <p>
+            Los cambios que hagas en inventario, ventas o contactos quedan guardados automáticamente en tu navegador.
+          </p>
+          <p id="web-unit-note">Unidad base del rubro: unidad</p>
+        </div>
+      </aside>
+
+      <main id="workspace-main" class="workspace-main" tabindex="-1">
+        <!-- Renderizado dinámico por js/demos/gestionWeb.js -->
+      </main>
+    </div>
+
+    <!-- Contenedor de modales accesibles -->
+    <div id="web-modal-root" hidden></div>
+
+    <!-- Notificación emergente -->
+    <div id="web-toast" class="demo-toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="../js/demos/gestionWeb.js"></script>
+  </body>
+</html>
