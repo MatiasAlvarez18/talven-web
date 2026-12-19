@@ -9,20 +9,18 @@ const WHATSAPP_ICON_SVG = `
 `;
 
 /**
- * Renderiza la banda de resumen y los bloques detallados de cada pilar de servicio,
- * habilitando filtrado sin pérdida de contexto.
+ * Renderiza la banda de resumen y los bloques completos de cada pilar de servicio.
  *
  * Precondiciones:
- * - Existen los contenedores `[data-overview-strip]`, `[data-services-filter]` y `[data-services-list]`.
+ * - Existen los contenedores `[data-overview-strip]` y `[data-services-list]`.
  * - `SERVICE_PILLARS` contiene al menos un pilar válido.
  *
  * Postcondiciones:
- * - El DOM presenta todos los pilares definidos en `SERVICE_PILLARS` con sus capacidades y enlaces de WhatsApp.
- * - Los botones de filtro muestran todos los pilares o aíslan el pilar elegido actualizando `aria-pressed`.
+ * - El DOM presenta todos los pilares definidos en `SERVICE_PILLARS` con sus capacidades,
+ *   acceso al entorno de prueba correspondiente y enlace contextual de WhatsApp.
  */
 export function initServicesShowcase() {
   const overviewRoot = document.querySelector('[data-overview-strip]');
-  const filterRoot = document.querySelector('[data-services-filter]');
   const listRoot = document.querySelector('[data-services-list]');
 
   if (overviewRoot) {
@@ -46,32 +44,7 @@ export function initServicesShowcase() {
     ).join('');
   }
 
-  if (!filterRoot || !listRoot) return;
-
-  const filterButtons = [
-    { id: 'all', code: '00', label: 'Todos los pilares' },
-    ...SERVICE_PILLARS.map((pillar, index) => ({
-      id: pillar.id,
-      code: `0${index + 1}`,
-      label: pillar.navLabel
-    }))
-  ];
-
-  filterRoot.innerHTML = filterButtons
-    .map(
-      (btn, idx) => `
-        <button
-          type="button"
-          class="services-nav__btn${idx === 0 ? ' is-active' : ''}"
-          data-pillar-filter="${btn.id}"
-          aria-pressed="${idx === 0 ? 'true' : 'false'}"
-        >
-          <span class="services-nav__code">${btn.code}</span>
-          <span>${btn.label}</span>
-        </button>
-      `
-    )
-    .join('');
+  if (!listRoot) return;
 
   listRoot.innerHTML = SERVICE_PILLARS.map((pillar) => {
     const whatsappHref = buildWhatsAppUrl(pillar.whatsappMessage);
@@ -137,32 +110,4 @@ export function initServicesShowcase() {
       </article>
     `;
   }).join('');
-
-  const applyFilter = (targetId) => {
-    listRoot.classList.toggle('is-filtered', targetId !== 'all');
-
-    filterRoot.querySelectorAll('[data-pillar-filter]').forEach((button) => {
-      const isSelected = button.getAttribute('data-pillar-filter') === targetId;
-      button.classList.toggle('is-active', isSelected);
-      button.setAttribute('aria-pressed', String(isSelected));
-    });
-
-    listRoot.querySelectorAll('[data-pillar-card]').forEach((card) => {
-      const matches = targetId === 'all' || card.getAttribute('data-pillar-card') === targetId;
-      card.hidden = !matches;
-    });
-  };
-
-  filterRoot.addEventListener('click', (event) => {
-    const btn = event.target.closest('[data-pillar-filter]');
-    if (!btn) return;
-    applyFilter(btn.getAttribute('data-pillar-filter'));
-  });
-
-  // Si un enlace interno apunta a un pilar oculto por filtro, restaura la vista completa antes de navegar.
-  document.addEventListener('click', (event) => {
-    const anchor = event.target.closest('a[href^="#pilar-"]');
-    if (!anchor) return;
-    applyFilter('all');
-  });
 }
