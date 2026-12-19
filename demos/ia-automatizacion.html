@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Suite de Automatización con IA — Entorno de prueba TALVEN</title>
+    <meta
+      name="description"
+      content="Simulador interactivo de asistente comercial por WhatsApp con inspector en vivo y flujos de trabajo automatizados desarrollados por TALVEN."
+    />
+    <meta name="theme-color" content="#0D2630" />
+
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="../css/tokens.css" />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/layout.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/demos.css" />
+
+    <style>
+      /* Estilos específicos y acotados para la Suite de Automatización con IA */
+      .ia-banner {
+        background-color: var(--color-petrol-900);
+        color: var(--color-paper-100);
+        border-bottom: 1px solid var(--hairline-on-dark-strong);
+        padding-block: 1.75rem 0;
+      }
+
+      .ia-banner__top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1.25rem 2rem;
+        padding-bottom: 1.5rem;
+      }
+
+      .ia-banner__title {
+        margin-top: 0.65rem;
+        font-size: var(--text-2xl);
+        color: var(--color-paper-100);
+      }
+
+      .ia-banner__lead {
+        margin-top: 0.45rem;
+        max-width: 66ch;
+        font-size: var(--text-sm);
+        color: var(--color-ink-300);
+      }
+
+      .ia-banner__metrics {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.25rem;
+        padding: 0.75rem 1rem;
+        background-color: var(--color-petrol-950);
+        border: 1px solid var(--hairline-on-dark);
+      }
+
+      .ia-mini-stat {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        min-width: 112px;
+      }
+
+      .ia-mini-stat__label {
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--color-ink-300);
+      }
+
+      .ia-mini-stat__value {
+        font-family: var(--font-display);
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--color-sand-400);
+      }
+
+      .ia-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        border-top: 1px solid var(--hairline-on-dark);
+        padding-top: 0.85rem;
+      }
+
+      .ia-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.78rem 1.2rem;
+        background: transparent;
+        border: 1px solid transparent;
+        border-bottom: 2px solid transparent;
+        color: var(--color-ink-300);
+        font-size: var(--text-sm);
+        font-weight: 500;
+        cursor: pointer;
+        transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+      }
+
+      .ia-tab:hover {
+        color: var(--color-paper-100);
+        background-color: rgba(244, 241, 234, 0.05);
+      }
+
+      .ia-tab.is-active {
+        color: var(--color-paper-100);
+        background-color: var(--color-petrol-800);
+        border-color: var(--hairline-on-dark-strong);
+        border-bottom-color: var(--color-sand-400);
+      }
+
+      .ia-tab__num {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        color: var(--color-sand-400);
+      }
+
+      .ia-stage {
+        padding-block: 1.75rem 3.5rem;
+      }
+
+      /* Pestaña 1: Chat WhatsApp + Inspector */
+      .ia-chat-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        gap: 1.5rem;
+        align-items: start;
+      }
+
+      .wa-shell {
+        background-color: var(--color-paper-50);
+        border: 1px solid var(--hairline-on-light-strong);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .wa-head {
+        background-color: var(--color-petrol-900);
+        color: var(--color-paper-100);
+        padding: 0.95rem 1.15rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        border-bottom: 1px solid var(--hairline-on-dark);
+      }
+
+      .wa-head__identity {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        min-width: 0;
+      }
+
+      .wa-avatar {
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--color-petrol-800);
+        border: 1px solid var(--color-sand-400);
+        color: var(--color-sand-400);
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        font-weight: 500;
+      }
+
+      .wa-head__title {
+        font-size: 0.95rem;
+        color: var(--color-paper-100);
+      }
+
+      .wa-head__status {
+        margin-top: 0.2rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        color: var(--color-ink-300);
+      }
+
+      .wa-status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background-color: #8bc4a6;
+        flex-shrink: 0;
+      }
+
+      .wa-catalog-drawer {
+        background-color: var(--color-paper-200);
+        border-bottom: 1px solid var(--hairline-on-light-strong);
+        padding: 0.9rem 1.1rem;
+      }
+
+      .wa-catalog-drawer .data-table th,
+      .wa-catalog-drawer .data-table td {
+        padding: 0.45rem 0.55rem;
+        font-size: 0.78rem;
+      }
+
+      .wa-messages {
+        height: 410px;
+        overflow-y: auto;
+        padding: 1.15rem;
+        background-color: #ede9df;
+        background-image: radial-gradient(rgba(13, 38, 48, 0.06) 1px, transparent 1px);
+        background-size: 16px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+      }
+
+      .wa-bubble {
+        max-width: 86%;
+        padding: 0.78rem 0.95rem;
+        border-radius: var(--radius-sm);
+        font-size: var(--text-sm);
+        line-height: 1.52;
+        white-space: pre-line;
+      }
+
+      .wa-bubble--assistant {
+        align-self: flex-start;
+        background-color: #ffffff;
+        color: var(--color-ink-900);
+        border: 1px solid var(--hairline-on-light-strong);
+      }
+
+      .wa-bubble--user {
+        align-self: flex-end;
+        background-color: var(--color-petrol-900);
+        color: var(--color-paper-100);
+        border: 1px solid var(--color-petrol-700);
+      }
+
+      .wa-bubble--escalated {
+        border-left: 3px solid #9e4538;
+      }
+
+      .wa-bubble__sender {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 0.35rem;
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-ink-500);
+      }
+
+      .wa-bubble--user .wa-bubble__sender {
+        color: var(--color-sand-400);
+      }
+
+      .wa-bubble__meta {
+        margin-top: 0.45rem;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.4rem;
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        color: var(--color-ink-500);
+      }
+
+      .wa-bubble--user .wa-bubble__meta {
+        color: var(--color-ink-300);
+      }
+
+      .wa-typing {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.55rem 0.85rem;
+        background-color: #ffffff;
+        border: 1px solid var(--hairline-on-light-strong);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--color-ink-500);
+      }
+
+      .wa-prompts {
+        padding: 0.85rem 1.1rem;
+        background-color: var(--color-paper-100);
+        border-top: 1px solid var(--hairline-on-light);
+        border-bottom: 1px solid var(--hairline-on-light);
+      }
+
+      .wa-prompts__label {
+        font-family: var(--font-mono);
+        font-size: 0.67rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--color-ink-500);
+        margin-bottom: 0.55rem;
+      }
+
+      .wa-prompts__list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+      }
+
+      .wa-prompt-btn {
+        background-color: var(--color-paper-50);
+        border: 1px solid var(--hairline-on-light-strong);
+        border-radius: var(--radius-xs);
+        padding: 0.38rem 0.68rem;
+        font-size: 0.78rem;
+        color: var(--color-ink-900);
+        text-align: left;
+        cursor: pointer;
+        transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+      }
+
+      .wa-prompt-btn:hover {
+        background-color: var(--color-petrol-900);
+        color: var(--color-paper-100);
+        border-color: var(--color-petrol-900);
+      }
+
+      .wa-composer {
+        display: flex;
+        gap: 0.6rem;
+        padding: 0.9rem 1.1rem;
+        background-color: var(--color-paper-50);
+      }
+
+      .wa-composer .field__input {
+        flex: 1;
+      }
+
+      /* Inspector en vivo */
+      .ia-inspector-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+      }
+
+      .inspector-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+      }
+
+      .inspector-cell {
+        padding: 0.8rem 0.9rem;
+        background-color: var(--color-paper-100);
+        border: 1px solid var(--hairline-on-light);
+      }
+
+      .inspector-cell__label {
+        font-family: var(--font-mono);
+        font-size: 0.66rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-ink-500);
+      }
+
+      .inspector-cell__value {
+        margin-top: 0.35rem;
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: var(--color-ink-900);
+      }
+
+      .inspector-cell__sub {
+        margin-top: 0.2rem;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        color: var(--color-ink-500);
+      }
+
+      .confidence-track {
+        margin-top: 0.45rem;
+        height: 5px;
+        width: 100%;
+        background-color: var(--color-paper-300);
+        overflow: hidden;
+      }
+
+      .confidence-fill {
+        height: 100%;
+        background-color: var(--color-petrol-900);
+        transition: width 320ms var(--ease-architectural);
+      }
+
+      .entity-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin-top: 0.45rem;
+      }
+
+      .entity-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.28rem 0.58rem;
+        background-color: var(--color-paper-200);
+        border: 1px solid var(--hairline-on-light-strong);
+        font-size: 0.76rem;
+      }
+
+      .entity-chip__key {
+        font-family: var(--font-mono);
+        font-size: 0.67rem;
+        text-transform: uppercase;
+        color: var(--color-ink-500);
+      }
+
+      .json-preview {
+        margin: 0.85rem 0 0;
+        padding: 0.85rem 0.95rem;
+        background-color: var(--color-petrol-950);
+        color: var(--color-sand-300);
+        border: 1px solid var(--hairline-on-dark-strong);
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        line-height: 1.5;
+        overflow-x: auto;
+        max-height: 210px;
+      }
+
+      .empty-note {
+        padding: 1.1rem;
+        background-color: var(--color-paper-100);
+        border: 1px dashed var(--hairline-on-light-strong);
+        font-size: var(--text-sm);
+        color: var(--color-ink-500);
+        text-align: center;
+      }
+
+      /* Pestaña 2: Simulador de flujos */
+      .wf-selector {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .wf-template-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 0.65rem;
+        padding: 1.15rem 1.2rem;
+        background-color: var(--color-paper-50);
+        border: 1px solid var(--hairline-on-light-strong);
+        border-top: 3px solid transparent;
+        text-align: left;
+        cursor: pointer;
+        transition: border-color var(--transition-fast), background-color var(--transition-fast);
+      }
+
+      .wf-template-card:hover {
+        border-color: var(--color-petrol-900);
+      }
+
+      .wf-template-card.is-active {
+        background-color: #ffffff;
+        border-color: var(--color-petrol-900);
+        border-top-color: var(--color-sand-500);
+      }
+
+      .wf-template-card__kicker {
+        font-family: var(--font-mono);
+        font-size: 0.67rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--color-ink-500);
+      }
+
+      .wf-template-card__title {
+        font-family: var(--font-display);
+        font-size: 0.98rem;
+        font-weight: 600;
+        color: var(--color-ink-900);
+      }
+
+      .wf-template-card__desc {
+        font-size: 0.8125rem;
+        color: var(--color-ink-700);
+      }
+
+      .wf-template-card__saving {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--color-petrol-700);
+      }
+
+      .wf-workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+        gap: 1.5rem;
+        align-items: start;
+      }
+
+      .wf-pipeline {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .wf-node-wrap {
+        position: relative;
+        padding-bottom: 1rem;
+      }
+
+      .wf-node-wrap:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        left: 24px;
+        bottom: 0;
+        width: 2px;
+        height: 1rem;
+        background-color: var(--hairline-on-light-strong);
+      }
+
+      .wf-node {
+        background-color: var(--color-paper-50);
+        border: 1px solid var(--hairline-on-light-strong);
+        padding: 1rem 1.1rem;
+        transition: border-color var(--transition-fast), background-color var(--transition-fast);
+      }
+
+      .wf-node.is-running {
+        border-color: var(--color-sand-500);
+        background-color: #fbf7ee;
+      }
+
+      .wf-node.is-done {
+        border-color: #6b9a80;
+        background-color: #ffffff;
+      }
+
+      .wf-node.is-skipped {
+        opacity: 0.7;
+        background-color: var(--color-paper-200);
+      }
+
+      .wf-node__head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.65rem;
+      }
+
+      .wf-node__title-group {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+      }
+
+      .wf-node__step {
+        width: 28px;
+        height: 28px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--color-petrol-900);
+        color: var(--color-sand-400);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+      }
+
+      .wf-node.is-skipped .wf-node__step {
+        background-color: var(--color-ink-500);
+        color: var(--color-paper-100);
+      }
+
+      .wf-node__title {
+        font-size: 0.94rem;
+        color: var(--color-ink-900);
+      }
+
+      .wf-node__desc {
+        margin-top: 0.15rem;
+        font-size: 0.78rem;
+        color: var(--color-ink-500);
+      }
+
+      .wf-node__controls {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .wf-node__ms {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        color: var(--color-ink-500);
+      }
+
+      .wf-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        color: var(--color-ink-700);
+        cursor: pointer;
+        padding: 0.22rem 0.5rem;
+        border: 1px solid var(--hairline-on-light-strong);
+        background-color: var(--color-paper-100);
+      }
+
+      .wf-toggle input {
+        accent-color: var(--color-petrol-900);
+        cursor: pointer;
+      }
+
+      .wf-impact-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+        margin-top: 0.75rem;
+      }
+
+      @media (max-width: 1040px) {
+        .ia-chat-layout,
+        .wf-workspace,
+        .wf-selector {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .inspector-grid,
+        .wf-impact-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .wa-composer {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
+      <symbol id="icon-whatsapp" viewBox="0 0 24 24">
+        <path
+          d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M9.5 9.2c.2-.4.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.5-.1.7l-.5.6c.5.9 1.3 1.7 2.2 2.2l.6-.5c.2-.2.5-.2.7-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.1.6-.5.8-.6.3-1.4.4-2.4.1-1.9-.6-3.9-2.6-4.5-4.5-.3-1-.2-1.8.1-2.4Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="icon-check-double" viewBox="0 0 20 14">
+        <path
+          d="M1.5 7.5 5 11l6.5-8M7.5 7.5 11 11l7.5-8"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+    </svg>
+
+    <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+
+    <!-- Barra superior de entorno de prueba -->
+    <header class="demo-topbar">
+      <div class="container demo-topbar__inner">
+        <div class="demo-topbar__left">
+          <a class="demo-back" href="index.html">Volver a pruebas</a>
+          <a class="demo-back" href="../index.html">Sitio TALVEN</a>
+          <span class="demo-badge">ENTORNO INTERACTIVO // IA Y AUTOMATIZACIÓN</span>
+        </div>
+        <div class="demo-topbar__actions">
+          <a
+            class="btn btn--primary btn--sm"
+            href="https://wa.me/5491124683812"
+            data-whatsapp-link
+            data-whatsapp-message="Hola equipo de TALVEN, probé la Suite de Automatización con IA y quiero evaluar cómo automatizar procesos en mi negocio."
+          >
+            <svg class="btn__icon" aria-hidden="true">
+              <use href="#icon-whatsapp"></use>
+            </svg>
+            <span>Automatizar mi negocio</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Encabezado de la suite y pestañas -->
+    <section class="ia-banner">
+      <div class="container">
+        <div class="ia-banner__top">
+          <div>
+            <span class="eyebrow">SUITE DE AUTOMATIZACIÓN APLICADA</span>
+            <h1 class="ia-banner__title">Suite de Automatización con IA</h1>
+            <p class="ia-banner__lead">
+              Probá en tiempo real cómo un asistente comercial conectado a tu catálogo resuelve consultas de
+              WhatsApp, captura oportunidades en CRM y ejecuta flujos de trabajo internos paso a paso.
+            </p>
+          </div>
+          <div class="ia-banner__metrics" aria-label="Resumen de actividad de la sesión">
+            <div class="ia-mini-stat">
+              <span class="ia-mini-stat__label">Consultas chat</span>
+              <span class="ia-mini-stat__value" id="stat-queries">0</span>
+            </div>
+            <div class="ia-mini-stat">
+              <span class="ia-mini-stat__label">Registros CRM</span>
+              <span class="ia-mini-stat__value" id="stat-records">0</span>
+            </div>
+            <div class="ia-mini-stat">
+              <span class="ia-mini-stat__label">Flujos corridos</span>
+              <span class="ia-mini-stat__value" id="stat-workflows">0</span>
+            </div>
+          </div>
+        </div>
+
+        <nav class="ia-tabs" role="tablist" aria-label="Módulos de la Suite de Automatización">
+          <button
+            type="button"
+            class="ia-tab is-active"
+            role="tab"
+            id="tab-btn-whatsapp"
+            aria-selected="true"
+            aria-controls="panel-whatsapp"
+            data-tab-target="whatsapp"
+          >
+            <span class="ia-tab__num">01</span>
+            <span>Asistente de WhatsApp e Inspector en Vivo</span>
+          </button>
+          <button
+            type="button"
+            class="ia-tab"
+            role="tab"
+            id="tab-btn-workflows"
+            aria-selected="false"
+            aria-controls="panel-workflows"
+            data-tab-target="workflows"
+          >
+            <span class="ia-tab__num">02</span>
+            <span>Simulador de Flujos de Trabajo Automatizados</span>
+          </button>
+        </nav>
+      </div>
+    </section>
+
+    <main id="contenido-principal" class="ia-stage">
+      <div class="container">
+        <!-- PESTAÑA 1: ASISTENTE DE WHATSAPP E INSPECTOR EN VIVO -->
+        <section
+          id="panel-whatsapp"
+          role="tabpanel"
+          aria-labelledby="tab-btn-whatsapp"
+          data-tab-panel="whatsapp"
+        >
+          <div class="ia-chat-layout">
+            <!-- Columna izquierda: Simulador de WhatsApp Business -->
+            <div class="wa-shell">
+              <div class="wa-head">
+                <div class="wa-head__identity">
+                  <span class="wa-avatar" aria-hidden="true">FT</span>
+                  <div>
+                    <h2 class="wa-head__title">Asistente Comercial — Ferretería / Distribuidora Demo</h2>
+                    <div class="wa-head__status">
+                      <span class="wa-status-dot" aria-hidden="true"></span>
+                      <span>En línea · Catálogo y CRM sincronizados</span>
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn--ghost-light btn--sm"
+                  id="btn-toggle-catalog"
+                  aria-expanded="false"
+                  aria-controls="wa-catalog-drawer"
+                >
+                  Ver catálogo
+                </button>
+              </div>
+
+              <!-- Catálogo interno de referencia para probar consultas libres -->
+              <div id="wa-catalog-drawer" class="wa-catalog-drawer" hidden>
+                <div class="toolbar-row" style="margin-bottom: 0.55rem">
+                  <span class="field__label">Catálogo interno conectado al asistente</span>
+                  <span class="field__label">Probá consultar por cualquiera de estos artículos</span>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>SKU</th>
+                        <th>Artículo</th>
+                        <th>Stock</th>
+                        <th>Precio unit.</th>
+                      </tr>
+                    </thead>
+                    <tbody id="catalog-table-body"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Hilo de mensajes -->
+              <div class="wa-messages" id="wa-messages" aria-live="polite" aria-label="Conversación simulada"></div>
+
+              <!-- 5 consultas rápidas de prueba -->
+              <div class="wa-prompts">
+                <div class="wa-prompts__label">Consultas de prueba en un clic</div>
+                <div class="wa-prompts__list" id="wa-quick-prompts"></div>
+              </div>
+
+              <!-- Entrada libre de mensajes -->
+              <form class="wa-composer" id="wa-composer-form" autocomplete="off">
+                <label class="sr-only" for="wa-input">Escribí tu consulta comercial</label>
+                <input
+                  id="wa-input"
+                  class="field__input"
+                  type="text"
+                  placeholder="Escribí cualquier consulta (ej: Quiero 6 cajas de tornillos o Cuánto sale la amoladora)"
+                  required
+                />
+                <button type="submit" class="btn btn--dark btn--sm" id="wa-send-btn">Enviar</button>
+              </form>
+            </div>
+
+            <!-- Columna derecha: Inspector en vivo + Registro CRM / Tickets -->
+            <div class="ia-inspector-stack">
+              <div class="panel-box">
+                <div class="panel-box__head">
+                  <div>
+                    <h2 class="panel-box__title">Inspector de Proceso en Vivo</h2>
+                    <p class="workspace-header__sub">
+                      Clasificación semántica, extracción de entidades y decisión operativa del último mensaje.
+                    </p>
+                  </div>
+                  <span class="pill-status pill-status--warn" id="inspector-mode-pill">En espera</span>
+                </div>
+
+                <div class="inspector-grid">
+                  <div class="inspector-cell">
+                    <div class="inspector-cell__label">Intención detectada</div>
+                    <div class="inspector-cell__value" id="insp-intent">Sin consultas aún</div>
+                    <div class="inspector-cell__sub" id="insp-intent-code">codigo: pendiente</div>
+                  </div>
+
+                  <div class="inspector-cell">
+                    <div class="inspector-cell__label">Confianza estimada</div>
+                    <div class="inspector-cell__value" id="insp-confidence">--</div>
+                    <div class="confidence-track" aria-hidden="true">
+                      <div class="confidence-fill" id="insp-confidence-bar" style="width: 0%"></div>
+                    </div>
+                  </div>
+
+                  <div class="inspector-cell">
+                    <div class="inspector-cell__label">Acción disparada</div>
+                    <div class="inspector-cell__value" id="insp-action">Esperando entrada</div>
+                    <div class="inspector-cell__sub" id="insp-escalation">Escalamiento: no requerido</div>
+                  </div>
+
+                  <div class="inspector-cell">
+                    <div class="inspector-cell__label">Latencia simulada</div>
+                    <div class="inspector-cell__value" id="insp-latency">--</div>
+                    <div class="inspector-cell__sub" id="insp-timestamp">Sin marca horaria</div>
+                  </div>
+                </div>
+
+                <div style="margin-top: 0.9rem">
+                  <div class="field__label">Entidades extraídas</div>
+                  <div class="entity-list" id="insp-entities">
+                    <span class="entity-chip">
+                      <span class="entity-chip__key">Estado</span>
+                      <span>Enviá un mensaje para inspeccionar entidades</span>
+                    </span>
+                  </div>
+                </div>
+
+                <pre class="json-preview" id="insp-json" aria-label="Salida estructurada del clasificador">{
+  "estado": "esperando_mensaje",
+  "motor": "talven-nlp-comercial-v1"
+}</pre>
+              </div>
+
+              <!-- Registro automático de oportunidades y tickets -->
+              <div class="panel-box">
+                <div class="panel-box__head">
+                  <div>
+                    <h2 class="panel-box__title">Registro automático de oportunidades y tickets</h2>
+                    <p class="workspace-header__sub">
+                      Persistencia local automática de cotizaciones, consultas comerciales y derivaciones.
+                    </p>
+                  </div>
+                  <div class="toolbar-group">
+                    <button type="button" class="action-link" id="btn-export-log-csv">Exportar CSV</button>
+                    <button type="button" class="action-link" id="btn-export-log-json">Exportar JSON</button>
+                    <button type="button" class="action-link" id="btn-export-log-pdf">Exportar PDF</button>
+                    <button type="button" class="action-link action-link--danger" id="btn-reset-chat">
+                      Reiniciar conversación
+                    </button>
+                  </div>
+                </div>
+
+                <div id="crm-log-empty" class="empty-note">
+                  Todavía no hay registros en esta sesión. Probá cualquiera de las consultas rápidas o escribí tu
+                  propio mensaje para generar oportunidades y tickets automáticamente.
+                </div>
+
+                <div class="table-wrap" id="crm-log-table-wrap" hidden>
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Código</th>
+                        <th>Tipo</th>
+                        <th>Detalle capturado</th>
+                        <th>Monto est.</th>
+                        <th>Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody id="crm-log-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PESTAÑA 2: SIMULADOR DE FLUJOS DE TRABAJO AUTOMATIZADOS -->
+        <section
+          id="panel-workflows"
+          role="tabpanel"
+          aria-labelledby="tab-btn-workflows"
+          data-tab-panel="workflows"
+          hidden
+        >
+          <!-- Selector de 3 plantillas de flujos -->
+          <div class="wf-selector" id="wf-template-selector" role="group" aria-label="Plantillas de flujo"></div>
+
+          <div class="wf-workspace">
+            <!-- Columna izquierda: Payload editable + ejecución + métricas de ahorro -->
+            <div class="ia-inspector-stack">
+              <div class="panel-box">
+                <div class="panel-box__head">
+                  <div>
+                    <h2 class="panel-box__title" id="wf-editor-title">Entrada disparadora del flujo</h2>
+                    <p class="workspace-header__sub" id="wf-editor-subtitle">
+                      Editá los datos de entrada para comprobar cómo cambia la transformación de cada nodo.
+                    </p>
+                  </div>
+                  <button type="button" class="action-link" id="btn-wf-alt-sample">
+                    Cargar ejemplo alternativo
+                  </button>
+                </div>
+
+                <div class="field-grid">
+                  <div class="field">
+                    <label class="field__label" for="wf-field-primary" id="wf-label-primary">Origen</label>
+                    <input id="wf-field-primary" class="field__input" type="text" />
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="wf-field-secondary" id="wf-label-secondary">Parámetro</label>
+                    <select id="wf-field-secondary" class="field__select"></select>
+                  </div>
+                  <div class="field field--full">
+                    <label class="field__label" for="wf-field-payload" id="wf-label-payload">
+                      Contenido de entrada (texto crudo o registro)
+                    </label>
+                    <textarea id="wf-field-payload" class="field__textarea" rows="5"></textarea>
+                  </div>
+                </div>
+
+                <div class="toolbar-row" style="margin-top: 1rem">
+                  <button type="button" class="btn btn--dark" id="btn-wf-run">
+                    Ejecutar flujo paso a paso
+                  </button>
+                  <button type="button" class="action-link" id="btn-wf-reset">
+                    Limpiar ejecución
+                  </button>
+                </div>
+              </div>
+
+              <!-- Resumen de ahorro operativo y exportación -->
+              <div class="panel-box">
+                <div class="panel-box__head">
+                  <div>
+                    <h2 class="panel-box__title">Impacto operativo y reporte de ejecución</h2>
+                    <p class="workspace-header__sub">
+                      Estimación de horas administrativas ahorradas y exportación completa del resultado.
+                    </p>
+                  </div>
+                  <div class="toolbar-group">
+                    <button type="button" class="action-link" id="btn-wf-export-json">Exportar JSON</button>
+                    <button type="button" class="action-link" id="btn-wf-export-pdf">Exportar PDF</button>
+                  </div>
+                </div>
+
+                <div class="wf-impact-grid">
+                  <div class="inspector-cell">
+                    <div class="inspector-cell__label">Ahorro semanal estimado</div>
+                    <div class="inspector-cell__value" id="wf-hours-week">--</div>
+                    <div class="inspector-cell__sub" id="wf-hours-basis">Base operativa promedio</div>
+                  </div>
+                  <div class="inspector-cell">
+                    <div class="inspector-cell__label">Proyección mensual</div>
+                    <div class="inspector-cell__value" id="wf-hours-month">--</div>
+                    <div class="inspector-cell__sub">Equivalente en horas liberadas</div>
+                  </div>
+                  <div class="inspector-cell">
+                    <div class="inspector-cell__label">Estado última corrida</div>
+                    <div class="inspector-cell__value" id="wf-run-status">Sin ejecutar</div>
+                    <div class="inspector-cell__sub" id="wf-run-nodes">Nodos activos: --</div>
+                  </div>
+                  <div class="inspector-cell">
+                    <div class="inspector-cell__label">Tiempo total del flujo</div>
+                    <div class="inspector-cell__value" id="wf-run-duration">--</div>
+                    <div class="inspector-cell__sub" id="wf-run-timestamp">Ejecutá el flujo para medir</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Columna derecha: Pipeline visual de nodos conectados -->
+            <div class="panel-box">
+              <div class="panel-box__head">
+                <div>
+                  <h2 class="panel-box__title">Pipeline de automatización en ejecución</h2>
+                  <p class="workspace-header__sub">
+                    Activá o desactivá los nodos opcionales antes de ejecutar para simular reglas de tu negocio.
+                  </p>
+                </div>
+                <span class="pill-status pill-status--warn" id="wf-pipeline-badge">En espera</span>
+              </div>
+
+              <div class="wf-pipeline" id="wf-pipeline-list" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Notificación emergente sobria -->
+    <div id="demo-toast" class="demo-toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="../js/demos/iaSuite.js"></script>
+  </body>
+</html>
