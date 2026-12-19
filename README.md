@@ -45,13 +45,13 @@ talven-web/
     └── demos/
         ├── hub.js               # Filtros del portal demos/index.html
         ├── storage.js           # Persistencia local y reinicio seguro de demos
-        ├── presets.js           # Rubros adaptables (Ferretería, Indumentaria, Distribuidora)
-        ├── dataTransfer.js      # Importación CSV/JSON y exportación CSV, Excel, JSON y PDF nativo
+        ├── presets.js           # 6 rubros adaptables (Ferretería, Indumentaria, Distribuidora, Gastronomía, Repuestos, Perfumería)
+        ├── dataTransfer.js      # Importación CSV/JSON y exportación CSV, Excel, JSON y PDF nativo (Gestión)
         ├── gestionWeb.js        # Lógica del Sistema de Gestión Web
         ├── gestionApp.js        # Lógica de la Aplicación de Gestión Operativa
-        ├── webCatalogo.js       # Lógica del catálogo interactivo Casa Sur
-        ├── webInstitucional.js  # Lógica del sitio institucional Estudio Vera
-        └── iaSuite.js           # Clasificador de WhatsApp y motor de flujos automatizados
+        ├── webCatalogo.js       # Catálogo web adaptable a 4 rubros con identidad visual propia
+        ├── webInstitucional.js  # Sitio institucional adaptable a 4 rubros profesionales con turnos
+        └── iaSuite.js           # Asistente de WhatsApp y automatización de tareas en lenguaje claro
 ```
 
 ## Cómo actualizar información rápidamente
