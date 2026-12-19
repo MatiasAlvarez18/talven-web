@@ -13,6 +13,8 @@ export const SERVICE_PILLARS = Object.freeze([
     closingNote:
       'Ordená la información. Mejorá el control. Contanos cómo gestionás tu comercio y evaluamos una solución.',
     ctaLabel: 'Consultar por gestión a medida',
+    demoHref: 'demos/gestion-web.html',
+    demoLabel: 'Probar sistema en vivo',
     whatsappMessage:
       'Hola TALVEN, me interesa evaluar un sistema de gestión a medida (stock, ventas, clientes o reportes) para mi negocio.',
     image: {
@@ -56,6 +58,8 @@ export const SERVICE_PILLARS = Object.freeze([
     closingNote:
       'Una presencia digital a la altura de tu negocio. Hablemos de qué necesitás mostrar y a quién querés llegar.',
     ctaLabel: 'Consultar por desarrollo web',
+    demoHref: 'demos/web-catalogo.html',
+    demoLabel: 'Probar demo web',
     whatsappMessage:
       'Hola TALVEN, quiero consultar por el desarrollo de un sitio web o catálogo digital para mi negocio.',
     image: {
@@ -99,6 +103,8 @@ export const SERVICE_PILLARS = Object.freeze([
     closingNote:
       'Menos tareas manuales. Procesos más claros. Identifiquemos qué tareas de tu negocio se pueden automatizar.',
     ctaLabel: 'Consultar por automatización',
+    demoHref: 'demos/ia-automatizacion.html',
+    demoLabel: 'Probar automatización IA',
     whatsappMessage:
       'Hola TALVEN, quiero identificar qué tareas repetitivas o integraciones podemos automatizar en mi negocio.',
     image: {
