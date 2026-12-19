@@ -1,18 +1,18 @@
 /**
- * Lógica interactiva de la Suite de Automatización con IA — TALVEN.
- * Incluye clasificador NLP determinístico para WhatsApp Business, registro persistente en CRM/Tickets
- * y simulador paso a paso de flujos operativos automatizados con exportación JSON, CSV y PDF.
+ * Lógica interactiva del simulador de Asistente de WhatsApp y Tareas Automáticas — TALVEN.
+ * Diseñado en lenguaje claro de negocio para demostrar atención automática por WhatsApp
+ * y automatización paso a paso de tareas repetitivas sin código ni tecnicismos.
  */
 
 import { hydrateStaticWhatsAppLinks } from '../utils/whatsapp.js';
 import { loadDemoState, saveDemoState, resetDemoState } from './storage.js';
-import { exportToCsv, exportToJson, exportToPdf } from './dataTransfer.js';
+import { exportToCsv } from './dataTransfer.js';
 import { formatARS } from './presets.js';
 
-const STORAGE_KEY = 'ia_suite_v1';
+const STORAGE_KEY = 'ia_suite_v2';
 
 const INITIAL_GREETING =
-  'Hola, bienvenido al canal comercial de Ferretería Técnica del Sur. Soy el asistente automático conectado al stock y lista de precios. Podés consultarme disponibilidad, pedir un presupuesto con cantidades, consultar horarios y envíos, informar un inconveniente con un pedido o coordinar una reunión comercial.';
+  'Hola, bienvenido al WhatsApp de Ferretería Técnica del Sur. Soy el asistente automático del negocio. Podés consultarme stock y precios, pedirme un presupuesto por cantidad, preguntar horarios y envíos, avisarme si tuviste un problema con un pedido o coordinar una reunión con un vendedor.';
 
 const QUICK_PROMPTS = Object.freeze([
   'Hola, tenés stock de taladro percutor y cuánto sale?',
@@ -24,7 +24,6 @@ const QUICK_PROMPTS = Object.freeze([
 
 const CATALOG = Object.freeze([
   {
-    sku: 'FER-001',
     nombre: 'Taladro percutor 750W',
     unidad: 'unidad',
     unidadPlural: 'unidades',
@@ -32,10 +31,9 @@ const CATALOG = Object.freeze([
     stock: 14,
     minimo: 5,
     proveedor: 'Herramientas Andinas S.A.',
-    keywords: ['taladro', 'percutor', '750w', 'agujereadora', 'fer-001']
+    keywords: ['taladro', 'percutor', '750w', 'agujereadora']
   },
   {
-    sku: 'FER-002',
     nombre: 'Amoladora angular 115mm',
     unidad: 'unidad',
     unidadPlural: 'unidades',
@@ -43,10 +41,9 @@ const CATALOG = Object.freeze([
     stock: 3,
     minimo: 6,
     proveedor: 'Herramientas Andinas S.A.',
-    keywords: ['amoladora', 'angular', 'moladora', 'fer-002']
+    keywords: ['amoladora', 'angular', 'moladora']
   },
   {
-    sku: 'ELE-014',
     nombre: 'Cable unipolar 2.5mm (rollo 100m)',
     unidad: 'rollo',
     unidadPlural: 'rollos',
@@ -54,10 +51,9 @@ const CATALOG = Object.freeze([
     stock: 22,
     minimo: 10,
     proveedor: 'ElectroNorte Distribuidora',
-    keywords: ['cable', 'unipolar', '2.5mm', '2,5mm', '2.5', 'rollo', 'rollos', 'ele-014']
+    keywords: ['cable', 'unipolar', '2.5mm', '2,5mm', '2.5', 'rollo', 'rollos']
   },
   {
-    sku: 'ELE-022',
     nombre: 'Llave térmica bipolar 20A',
     unidad: 'unidad',
     unidadPlural: 'unidades',
@@ -65,10 +61,9 @@ const CATALOG = Object.freeze([
     stock: 4,
     minimo: 12,
     proveedor: 'ElectroNorte Distribuidora',
-    keywords: ['termica', 'bipolar', '20a', 'disyuntor', 'llave termica', 'ele-022']
+    keywords: ['termica', 'bipolar', '20a', 'disyuntor', 'llave termica']
   },
   {
-    sku: 'FIJ-008',
     nombre: 'Caja tornillos autoperforantes x500',
     unidad: 'caja',
     unidadPlural: 'cajas',
@@ -76,10 +71,9 @@ const CATALOG = Object.freeze([
     stock: 38,
     minimo: 15,
     proveedor: 'Metalmecánica Litoral',
-    keywords: ['tornillo', 'tornillos', 'autoperforante', 'autoperforantes', 'fijacion', 'fij-008']
+    keywords: ['tornillo', 'tornillos', 'autoperforante', 'autoperforantes', 'fijacion']
   },
   {
-    sku: 'PIN-031',
     nombre: 'Látex interior lavable 20L blanco',
     unidad: 'balde',
     unidadPlural: 'baldes',
@@ -87,10 +81,9 @@ const CATALOG = Object.freeze([
     stock: 9,
     minimo: 6,
     proveedor: 'Pinturas del Plata',
-    keywords: ['latex', 'pintura', 'lavable', '20l', 'balde', 'pin-031']
+    keywords: ['latex', 'pintura', 'lavable', '20l', 'balde']
   },
   {
-    sku: 'PLO-019',
     nombre: 'Llave esférica bronce 3/4',
     unidad: 'unidad',
     unidadPlural: 'unidades',
@@ -98,10 +91,9 @@ const CATALOG = Object.freeze([
     stock: 2,
     minimo: 8,
     proveedor: 'Sanitarios Roca Sur',
-    keywords: ['esferica', 'bronce', '3/4', 'plomeria', 'valvula', 'plo-019']
+    keywords: ['esferica', 'bronce', '3/4', 'plomeria', 'valvula']
   },
   {
-    sku: 'DIS-040',
     nombre: 'Disco de corte metal 115mm (pack x10)',
     unidad: 'pack',
     unidadPlural: 'packs',
@@ -109,18 +101,9 @@ const CATALOG = Object.freeze([
     stock: 27,
     minimo: 10,
     proveedor: 'Herramientas Andinas S.A.',
-    keywords: ['disco', 'discos', 'corte', 'metal', 'dis-040']
+    keywords: ['disco', 'discos', 'corte', 'metal']
   }
 ]);
-
-const INTENT_LABELS = Object.freeze({
-  consulta_stock: 'Consulta de stock y precio',
-  pedido_presupuesto: 'Solicitud de presupuesto',
-  info_comercial: 'Información comercial y envíos',
-  reclamo_derivacion: 'Reclamo / Derivación prioritaria',
-  agenda_reunion: 'Coordinación de reunión comercial',
-  consulta_general: 'Consulta comercial general'
-});
 
 const SPANISH_NUMBERS = Object.freeze({
   un: 1,
@@ -142,211 +125,224 @@ const SPANISH_NUMBERS = Object.freeze({
   cincuenta: 50
 });
 
-const WORKFLOW_TEMPLATES = Object.freeze([
+const WORKFLOW_SCENARIOS = Object.freeze([
   {
-    id: 'leads_web',
-    code: 'FLUJO 01',
-    title: 'Calificación de consultas web -> CRM -> Aviso WhatsApp',
-    shortDesc: 'Clasifica consultas entrantes, calcula prioridad comercial, crea la oportunidad en CRM y avisa al vendedor.',
+    id: 'consultas_web',
+    kicker: 'VENTAS Y SEGUIMIENTO',
+    title: 'Consulta desde la web -> Seguimiento y aviso por WhatsApp',
+    shortDesc:
+      'Recibe el mensaje de un interesado, detecta si es urgente o compra grande, lo agenda para seguimiento y avisa al vendedor.',
     weeklyHoursSaved: 6.5,
-    hoursBasis: 'Base: 45 consultas web semanales (~8,5 min/consulta)',
-    primaryLabel: 'Nombre / Empresa',
-    secondaryLabel: 'Canal de origen',
-    secondaryOptions: ['Formulario web', 'Campaña de búsqueda', 'Correo comercial'],
-    payloadLabel: 'Mensaje recibido del potencial cliente',
+    hoursBasis: 'Calculado sobre unas 45 consultas web por semana que hoy se responden y cargan a mano.',
+    primaryLabel: 'Cliente o empresa',
+    secondaryLabel: 'Por dónde llegó la consulta',
+    secondaryOptions: ['Formulario de la web', 'Aviso en Google', 'Correo de ventas'],
+    detailLabel: 'Consulta recibida',
     samples: [
       {
         primary: 'Constructora Delta S.R.L.',
-        secondary: 'Formulario web',
-        payload:
-          'Hola, somos una constructora de Zona Norte. Necesitamos cotizar 40 rollos de cable 2.5mm y 10 taladros percutores con entrega urgente antes del viernes. Contacto: compras@deltaconstructora.com.ar / Tel 11 5842-9910.'
+        secondary: 'Formulario de la web',
+        detail:
+          'Hola, somos una constructora de Zona Norte. Necesitamos presupuesto por 40 rollos de cable 2.5mm y 10 taladros percutores con entrega urgente antes del viernes. Contacto: compras@deltaconstructora.com.ar / Tel 11 5842-9910.'
       },
       {
         primary: 'Estudio Arq. Méndez y Asoc.',
-        secondary: 'Campaña de búsqueda',
-        payload:
-          'Buen día, queremos abrir cuenta corriente mayorista para compras mensuales de pintura látex 20L y fijaciones para tres obras en CABA. Nos pueden llamar hoy a la tarde al 11 4390-2214?'
+        secondary: 'Aviso en Google',
+        detail:
+          'Buen día, queremos abrir cuenta corriente para compras mensuales de pintura látex 20L y tornillos para tres obras en CABA. Nos pueden llamar hoy a la tarde al 11 4390-2214?'
       },
       {
         primary: 'Martín Pereyra',
-        secondary: 'Correo comercial',
-        payload:
-          'Quisiera consultar lista de precios actualizada y horarios de retiro en sucursal para comprar 2 amoladoras angulares la semana próxima.'
+        secondary: 'Correo de ventas',
+        detail:
+          'Quisiera consultar precios y horarios de retiro por el local para comprar 2 amoladoras angulares la semana que viene. Mi celular es 11 6112-4409.'
       }
     ],
-    nodes: [
+    steps: [
       {
-        id: 'ingest',
-        title: 'Recepción y normalización',
-        desc: 'Captura el webhook del formulario, limpia espacios y estandariza datos de contacto.',
+        id: 'receive',
+        title: 'Recibe y ordena la consulta',
+        desc: 'Toma el mensaje apenas llega y separa el nombre, teléfono y correo del cliente.',
         optional: false,
-        delayMs: 360
+        delayMs: 380
       },
       {
-        id: 'classify',
-        title: 'Clasificación y scoring IA',
-        desc: 'Evalúa intención, urgencia, volumen estimado y asigna puntaje comercial (0-100).',
+        id: 'evaluate',
+        title: 'Evalúa qué pide y qué tan urgente es',
+        desc: 'Detecta si es un pedido grande, si pide entrega urgente y estima el valor aproximado.',
         optional: false,
         delayMs: 520
       },
       {
-        id: 'crm',
-        title: 'Alta automática en CRM',
-        desc: 'Crea la ficha de oportunidad, asigna ejecutivo responsable y fija SLA de respuesta.',
+        id: 'followup',
+        title: 'Agenda el seguimiento para tu equipo',
+        desc: 'Deja el contacto guardado con responsable asignado para que nadie se olvide de responder.',
         optional: false,
-        delayMs: 410
+        delayMs: 420
       },
       {
         id: 'email',
-        title: 'Enviar copia por correo',
-        desc: 'Remite ficha resumida a gerencia comercial con el historial del canal.',
+        title: 'Enviar también resumen por correo',
+        desc: 'Manda una copia prolija de la consulta a la casilla de ventas o gerencia.',
         optional: true,
+        toggleLabel: 'Activar correo',
         delayMs: 320
       },
       {
         id: 'whatsapp',
-        title: 'Notificar por WhatsApp',
-        desc: 'Dispara alerta al celular del vendedor asignado con enlace directo de contacto.',
+        title: 'Avisar por WhatsApp al encargado',
+        desc: 'Envía un mensaje directo al celular del vendedor con el teléfono del cliente listo para llamar.',
         optional: true,
-        delayMs: 340
+        toggleLabel: 'Activar WhatsApp',
+        delayMs: 360
       }
     ]
   },
   {
-    id: 'comprobantes',
-    code: 'FLUJO 02',
-    title: 'Lectura de comprobante / pedido -> Carga en Gestión -> Alerta de vencimiento',
-    shortDesc: 'Extrae datos fiscales y montos desde comprobantes recibidos, los impacta en Gestión y programa avisos de pago.',
+    id: 'facturas_comprobantes',
+    kicker: 'ADMINISTRACIÓN Y PAGOS',
+    title: 'Comprobante o factura recibida -> Carga administrativa y recordatorio de pago',
+    shortDesc:
+      'Lee los datos principales de una factura o remito, evita cargas duplicadas y agenda un recordatorio antes de que venza.',
     weeklyHoursSaved: 9.0,
-    hoursBasis: 'Base: 60 comprobantes y órdenes semanales (~9 min/doc)',
-    primaryLabel: 'Proveedor / Emisor',
+    hoursBasis: 'Calculado sobre unos 60 comprobantes por semana que hoy se tipean uno por uno.',
+    primaryLabel: 'Proveedor',
     secondaryLabel: 'Tipo de comprobante',
     secondaryOptions: ['Factura A', 'Orden de compra', 'Remito valorizado'],
-    payloadLabel: 'Texto extraído o pegado del comprobante',
+    detailLabel: 'Detalle del comprobante recibido',
     samples: [
       {
         primary: 'ElectroNorte Distribuidora',
         secondary: 'Factura A',
-        payload:
-          'Factura A Nro 0004-00018422 | CUIT 30-71458920-4 | Emisión: 19/12/2026 | Vencimiento: 29/12/2026 | Detalle: 20 rollos cable unipolar 2.5mm + 15 llaves térmicas 20A | Subtotal: $ 1.177.685 | IVA 21%: $ 247.315 | Total: $ 1.425.000'
+        detail:
+          'Factura A Nro 0004-00018422 | CUIT 30-71458920-4 | Fecha: 19/12/2026 | Vencimiento: 29/12/2026 | Detalle: 20 rollos cable unipolar 2.5mm + 15 llaves térmicas 20A | Total: $ 1.425.000'
       },
       {
         primary: 'Obras Civiles Berazategui SRL',
         secondary: 'Orden de compra',
-        payload:
-          'OC Nro 0009-00004118 | CUIT 30-70981234-9 | Emisión: 19/12/2026 | Vencimiento: 24/12/2026 | Detalle: 8 baldes látex lavable 20L + 12 cajas tornillos autoperforantes | Total: $ 850.800 | Condición: Cuenta corriente 15 días'
+        detail:
+          'Orden Nro 0009-00004118 | CUIT 30-70981234-9 | Fecha: 19/12/2026 | Vencimiento: 24/12/2026 | Detalle: 8 baldes látex lavable 20L + 12 cajas tornillos autoperforantes | Total: $ 850.800 | Cuenta corriente 15 días'
       },
       {
         primary: 'Herramientas Andinas S.A.',
         secondary: 'Remito valorizado',
-        payload:
+        detail:
           'Remito R Nro 0002-00009310 | CUIT 30-68224110-2 | Fecha: 19/12/2026 | Vencimiento: 05/01/2027 | Detalle: 6 taladros percutores 750W + 5 amoladoras 115mm | Total: $ 972.000'
       }
     ],
-    nodes: [
+    steps: [
       {
-        id: 'ingest',
-        title: 'Ingesta de comprobante',
-        desc: 'Recibe el texto o adjunto desde casilla dedicada y verifica integridad documental.',
+        id: 'receive',
+        title: 'Recibe el comprobante del proveedor',
+        desc: 'Toma el documento enviado por correo o foto y verifica que esté legible.',
         optional: false,
-        delayMs: 340
+        delayMs: 360
       },
       {
-        id: 'extract',
-        title: 'Extracción estructurada (OCR + IA)',
-        desc: 'Identifica número de comprobante, CUIT, fecha de vencimiento e importe total.',
+        id: 'read',
+        title: 'Lee número, CUIT, vencimiento y total',
+        desc: 'Extrae los datos importantes sin que nadie tenga que copiarlos a mano.',
         optional: false,
-        delayMs: 560
+        delayMs: 540
       },
       {
-        id: 'erp',
-        title: 'Validación y carga en Gestión',
-        desc: 'Controla duplicados por número y CUIT, y registra el movimiento en cuentas a pagar/cobrar.',
+        id: 'register',
+        title: 'Carga el movimiento en administración',
+        desc: 'Controla que esa factura no esté repetida y la suma a tus pagos pendientes.',
         optional: false,
         delayMs: 430
       },
       {
         id: 'email',
-        title: 'Enviar copia por correo',
-        desc: 'Reenvía respaldo estructurado al estudio contable y carpeta mensual de administración.',
+        title: 'Enviar también resumen por correo',
+        desc: 'Reenvía el comprobante ordenado al contador y lo guarda en la carpeta del mes.',
         optional: true,
-        delayMs: 310
+        toggleLabel: 'Activar correo',
+        delayMs: 320
       },
       {
         id: 'whatsapp',
-        title: 'Notificar por WhatsApp',
-        desc: 'Agenda alerta automática 48 hs antes del vencimiento para tesorería.',
+        title: 'Avisar por WhatsApp al encargado',
+        desc: 'Agenda un recordatorio automático 48 hs antes del vencimiento para evitar intereses.',
         optional: true,
-        delayMs: 350
+        toggleLabel: 'Activar recordatorio',
+        delayMs: 360
       }
     ]
   },
   {
-    id: 'reposicion_stock',
-    code: 'FLUJO 03',
-    title: 'Detección de stock bajo mínimo -> Cálculo de reposición -> Orden al proveedor',
-    shortDesc: 'Audita niveles de inventario, calcula lotes óptimos de compra y emite órdenes agrupadas por proveedor.',
+    id: 'stock_minimo',
+    kicker: 'STOCK Y COMPRAS',
+    title: 'Stock por debajo del mínimo -> Borrador de pedido al proveedor',
+    shortDesc:
+      'Revisa qué productos se están quedando sin mercadería, calcula cuánto conviene reponer y arma el pedido separado por proveedor.',
     weeklyHoursSaved: 5.5,
-    hoursBasis: 'Base: control diario de inventario y armado de órdenes',
-    primaryLabel: 'Depósito / Sucursal',
-    secondaryLabel: 'Política de reposición',
-    secondaryOptions: ['Cobertura 15 días (x2 mínimo)', 'Cobertura 30 días (x3 mínimo)', 'Reposición exacta al mínimo'],
-    payloadLabel: 'Lectura de artículos (SKU | Nombre | Stock | Min | Costo | Proveedor)',
+    hoursBasis: 'Calculado sobre el control diario de faltantes y el armado semanal de pedidos a proveedores.',
+    primaryLabel: 'Depósito o sucursal',
+    secondaryLabel: 'Cuánto stock querés cubrir',
+    secondaryOptions: [
+      'Cubrir 15 días (el doble del mínimo)',
+      'Cubrir 30 días (el triple del mínimo)',
+      'Reponer justo hasta el mínimo'
+    ],
+    detailLabel: 'Productos con stock para revisar (podés cambiar números o nombres)',
     samples: [
       {
         primary: 'Depósito Central — Avellaneda',
-        secondary: 'Cobertura 15 días (x2 mínimo)',
-        payload:
-          'FER-002 | Amoladora angular 115mm | Stock: 3 | Min: 6 | Costo: 49500 | Prov: Herramientas Andinas S.A.\nELE-022 | Llave térmica bipolar 20A | Stock: 4 | Min: 12 | Costo: 7200 | Prov: ElectroNorte Distribuidora\nPLO-019 | Llave esférica bronce 3/4 | Stock: 2 | Min: 8 | Costo: 10200 | Prov: Sanitarios Roca Sur'
+        secondary: 'Cubrir 15 días (el doble del mínimo)',
+        detail:
+          'Amoladora angular 115mm — Quedan: 3 | Mínimo: 6 | Costo: $ 49.500 | Proveedor: Herramientas Andinas S.A.\nLlave térmica bipolar 20A — Quedan: 4 | Mínimo: 12 | Costo: $ 7.200 | Proveedor: ElectroNorte Distribuidora\nLlave esférica bronce 3/4 — Quedan: 2 | Mínimo: 8 | Costo: $ 10.200 | Proveedor: Sanitarios Roca Sur'
       },
       {
         primary: 'Sucursal Zona Norte — Munro',
-        secondary: 'Cobertura 30 días (x3 mínimo)',
-        payload:
-          'PIN-031 | Látex interior lavable 20L blanco | Stock: 3 | Min: 6 | Costo: 56000 | Prov: Pinturas del Plata\nELE-014 | Cable unipolar 2.5mm rollo 100m | Stock: 5 | Min: 10 | Costo: 43000 | Prov: ElectroNorte Distribuidora\nFER-001 | Taladro percutor 750W | Stock: 14 | Min: 5 | Costo: 64000 | Prov: Herramientas Andinas S.A.'
+        secondary: 'Cubrir 30 días (el triple del mínimo)',
+        detail:
+          'Látex interior lavable 20L blanco — Quedan: 3 | Mínimo: 6 | Costo: $ 56.000 | Proveedor: Pinturas del Plata\nCable unipolar 2.5mm (rollo 100m) — Quedan: 5 | Mínimo: 10 | Costo: $ 43.000 | Proveedor: ElectroNorte Distribuidora\nTaladro percutor 750W — Quedan: 14 | Mínimo: 5 | Costo: $ 64.000 | Proveedor: Herramientas Andinas S.A.'
       },
       {
-        primary: 'Centro de Distribución Mayorista',
-        secondary: 'Reposición exacta al mínimo',
-        payload:
-          'ALM-014 | Yerba mate 500g pack x10 | Stock: 9 | Min: 18 | Costo: 20400 | Prov: Cooperativa Misionera\nLIM-205 | Detergente concentrado 5L bidón x4 | Stock: 6 | Min: 12 | Costo: 22800 | Prov: Química Oeste SRL\nDES-408 | Bandeja térmica 103 bolsa x200 | Stock: 4 | Min: 15 | Costo: 12700 | Prov: Envases Sur S.A.'
+        primary: 'Depósito Mayorista Sur',
+        secondary: 'Reponer justo hasta el mínimo',
+        detail:
+          'Yerba mate 500g (pack x10) — Quedan: 9 | Mínimo: 18 | Costo: $ 20.400 | Proveedor: Cooperativa Misionera\nDetergente concentrado 5L (bidón x4) — Quedan: 6 | Mínimo: 12 | Costo: $ 22.800 | Proveedor: Química Oeste SRL\nBandeja térmica 103 (bolsa x200) — Quedan: 4 | Mínimo: 15 | Costo: $ 12.700 | Proveedor: Envases Sur S.A.'
       }
     ],
-    nodes: [
+    steps: [
       {
         id: 'scan',
-        title: 'Escaneo de inventario',
-        desc: 'Procesa el corte actual de existencias y separa artículos por debajo del stock mínimo.',
+        title: 'Revisa los productos con poco stock',
+        desc: 'Separa únicamente los artículos que bajaron del mínimo para no comprar de más.',
         optional: false,
-        delayMs: 370
+        delayMs: 380
       },
       {
         id: 'calc',
-        title: 'Cálculo de reposición',
-        desc: 'Aplica la política de cobertura seleccionada y estima inversión neta por artículo.',
+        title: 'Calcula cuánto conviene pedir',
+        desc: 'Aplica la cobertura que elegiste y suma el costo estimado de reposición.',
         optional: false,
-        delayMs: 490
+        delayMs: 500
       },
       {
-        id: 'order',
-        title: 'Generación de orden al proveedor',
-        desc: 'Agrupa ítems críticos por proveedor y emite órdenes de compra en borrador aprobado.',
+        id: 'draft',
+        title: 'Prepara borrador de pedido por proveedor',
+        desc: 'Agrupa los productos faltantes según cada proveedor para enviarlos en un clic.',
         optional: false,
         delayMs: 440
       },
       {
         id: 'email',
-        title: 'Enviar copia por correo',
-        desc: 'Despacha el detalle de cada orden de compra a las casillas de los proveedores.',
+        title: 'Enviar también resumen por correo',
+        desc: 'Deja listo y enviado el detalle del pedido a la casilla de compras o del proveedor.',
         optional: true,
+        toggleLabel: 'Activar correo',
         delayMs: 320
       },
       {
         id: 'whatsapp',
-        title: 'Notificar por WhatsApp',
-        desc: 'Envía resumen ejecutivo al encargado de compras con monto total a autorizar.',
+        title: 'Avisar por WhatsApp al encargado',
+        desc: 'Manda el resumen al responsable de compras con el monto total para que lo autorice.',
         optional: true,
-        delayMs: 340
+        toggleLabel: 'Activar WhatsApp',
+        delayMs: 360
       }
     ]
   }
@@ -365,15 +361,12 @@ function createDefaultState() {
       }
     ],
     records: [],
-    lastInspection: null,
+    lastSummary: null,
     counters: {
-      quote: 310,
-      ticket: 1043,
-      lead: 520,
       workflowRuns: 0
     },
     workflow: {
-      selectedId: 'leads_web',
+      selectedId: 'consultas_web',
       sampleIndex: 0,
       toggles: {
         email: true,
@@ -416,17 +409,6 @@ function formatCurrentTime() {
   return now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
 }
 
-function formatIsoStamp() {
-  const now = new Date();
-  return now.toLocaleString('es-AR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-}
-
 function showToast(message) {
   const el = document.getElementById('demo-toast');
   if (!el) return;
@@ -446,18 +428,42 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/**
+ * Resta una cantidad de días a una fecha argentina en formato DD/MM/AAAA.
+ *
+ * Precondiciones:
+ * - `arDateStr` es una cadena con formato `DD/MM/AAAA` y `days` es un entero positivo.
+ *
+ * Postcondiciones:
+ * - Devuelve la fecha resultante en formato `DD/MM/AAAA` o `null` si el texto no es una fecha válida.
+ */
+function subtractDaysFromArDate(arDateStr, days) {
+  const match = String(arDateStr || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!match) return null;
+  const day = Number.parseInt(match[1], 10);
+  const month = Number.parseInt(match[2], 10) - 1;
+  const year = Number.parseInt(match[3], 10);
+  const date = new Date(year, month, day);
+  if (Number.isNaN(date.getTime())) return null;
+  date.setDate(date.getDate() - days);
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const yyyy = date.getFullYear();
+  return `${dd}/${mm}/${yyyy}`;
+}
+
 /* ==========================================================================
- * Motor NLP determinístico para el Asistente de WhatsApp (Pestaña 1)
+ * Interpretación de mensajes del Asistente de WhatsApp (Pestaña 1)
  * ========================================================================== */
 
 /**
- * Busca el producto del catálogo con mayor coincidencia sobre el texto normalizado.
+ * Busca el producto de la lista de precios con mayor coincidencia sobre el texto normalizado.
  *
  * Precondiciones:
  * - `normalized` es una cadena en minúsculas sin tildes.
  *
  * Postcondiciones:
- * - Devuelve el objeto de producto con mayor puntaje de coincidencia o `null` si no hay coincidencias.
+ * - Devuelve el producto encontrado o `null` si ningún término coincide.
  */
 function matchCatalogProduct(normalized) {
   let bestProduct = null;
@@ -481,13 +487,13 @@ function matchCatalogProduct(normalized) {
 }
 
 /**
- * Extrae una cantidad entera solicitada ignorando especificaciones técnicas y números de pedido.
+ * Extrae una cantidad entera solicitada ignorando medidas técnicas y números de pedido.
  *
  * Precondiciones:
- * - `rawText` es el mensaje original ingresado por el usuario.
+ * - `rawText` es el mensaje original escrito por el cliente.
  *
  * Postcondiciones:
- * - Devuelve un entero positivo (entre 1 y 9999) o `null` si no se especificó una cantidad.
+ * - Devuelve un entero positivo (1 a 9999) o `null` si no se mencionó ninguna cantidad.
  */
 function extractRequestedQuantity(rawText) {
   const cleaned = normalizeText(rawText)
@@ -547,21 +553,25 @@ function extractRequestedQuantity(rawText) {
 }
 
 /**
- * Clasifica un mensaje comercial en español argentino, extrae entidades y resuelve respuesta y registro CRM.
+ * Interpreta un mensaje de cliente en español argentino y genera la respuesta de WhatsApp
+ * junto con una explicación en lenguaje cotidiano para el dueño del negocio.
  *
  * Precondiciones:
  * - `rawText` es una cadena no vacía enviada desde el simulador de chat.
  *
  * Postcondiciones:
- * - Devuelve `{ intent, intentLabel, confidence, action, escalated, latencyMs, entities, replyText, crmRecord, technicalPayload }`.
+ * - Devuelve un objeto con título claro del pedido, datos detectados, 3 pasos resueltos,
+ *   estado de derivación, texto de respuesta y fila para el historial guardado.
  */
-function classifyCustomerMessage(rawText) {
+function analyzeCustomerMessage(rawText) {
   const text = String(rawText || '').trim();
   const norm = normalizeText(text);
 
   const product = matchCatalogProduct(norm);
   const quantity = extractRequestedQuantity(text);
-  const orderMatch = text.match(/#\s*([A-Za-z0-9-]{3,12})|pedido\s*(?:n[°ºo.]?|num(?:ero)?)?\s*#?\s*([0-9]{3,8})/i);
+  const orderMatch = text.match(
+    /#\s*([A-Za-z0-9-]{3,12})|pedido\s*(?:n[°ºo.]?|num(?:ero)?)?\s*#?\s*([0-9]{3,8})/i
+  );
   const orderNumber = orderMatch ? `#${(orderMatch[1] || orderMatch[2]).toUpperCase()}` : null;
   const emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
   const phoneMatch = text.match(/\b(?:\+?54\s*9?\s*)?11[\s-]?\d{4}[\s-]?\d{4}\b/);
@@ -633,7 +643,8 @@ function classifyCustomerMessage(rawText) {
         'valor',
         'cuesta',
         'sale',
-        'catalogo'
+        'catalogo',
+        'lista'
       ]) *
         2 +
       (product && !quantity ? 3 : 0),
@@ -669,397 +680,436 @@ function classifyCustomerMessage(rawText) {
     }
   });
 
-  // Regla de prioridad: reclamos y escalamiento humano siempre prevalecen si hay señales fuertes.
+  // Regla de prioridad: ante reclamos o pedidos de hablar con una persona, se deriva siempre.
   if (scores.reclamo_derivacion >= 4) {
     intent = 'reclamo_derivacion';
-    topScore = scores.reclamo_derivacion;
   }
 
-  const confidence =
-    intent === 'consulta_general'
-      ? 68
-      : Math.min(98, Math.round(76 + Math.min(topScore, 10) * 2.1));
-
-  const latencyMs = 310 + ((text.length * 17) % 340);
-  const entities = {};
+  const detectedItems = [];
   if (product) {
-    entities.producto = product.nombre;
-    entities.sku = product.sku;
+    detectedItems.push({ label: 'Producto', value: product.nombre });
   }
   if (quantity && (product || intent === 'pedido_presupuesto')) {
-    entities.cantidad = quantity;
+    const unitLabel = product
+      ? quantity === 1
+        ? product.unidad
+        : product.unidadPlural
+      : quantity === 1
+        ? 'unidad'
+        : 'unidades';
+    detectedItems.push({ label: 'Cantidad', value: `${quantity} ${unitLabel}` });
   }
-  if (orderNumber) entities.pedido = orderNumber;
-  if (emailMatch) entities.correo = emailMatch[0];
-  if (phoneMatch) entities.telefono = phoneMatch[0];
+  if (orderNumber) {
+    detectedItems.push({ label: 'Pedido', value: orderNumber });
+  }
+  if (phoneMatch) {
+    detectedItems.push({ label: 'Teléfono', value: phoneMatch[0] });
+  }
+  if (emailMatch) {
+    detectedItems.push({ label: 'Correo', value: emailMatch[0] });
+  }
 
-  let action = 'Respuesta informativa';
+  const timeNow = formatCurrentTime();
+  const simulatedWaitMs = 380 + ((text.length * 13) % 260);
+
+  let requestTitle = 'Consulta general';
+  let requestDesc = 'El cliente escribió una consulta abierta buscando orientación.';
+  let steps = [];
   let escalated = false;
+  let handoffLabel = 'Resuelto automáticamente';
+  let handoffNote = 'El asistente respondió al instante sin interrumpir a nadie de tu equipo.';
   let replyText = '';
-  let crmRecord = null;
-  let quoteSummary = null;
+  let savedRecord = null;
 
   if (intent === 'reclamo_derivacion') {
-    action = 'Derivación a operador';
     escalated = true;
-    state.counters.ticket += 1;
-    const ticketId = `TKT-${state.counters.ticket}`;
-    entities.prioridad = 'Alta';
-    entities.ticket = ticketId;
+    requestTitle = 'Reclamo que requiere atención personal';
+    requestDesc = orderNumber
+      ? `El cliente informó un inconveniente con el pedido ${orderNumber} y necesita una solución rápida.`
+      : 'El cliente informó un problema o pidió hablar directamente con una persona.';
+    detectedItems.push({ label: 'Prioridad', value: 'Alta (atención urgente)' });
 
-    const orderRef = orderNumber ? ` asociado al pedido ${orderNumber}` : '';
+    const orderRef = orderNumber ? ` con el pedido ${orderNumber}` : '';
     replyText =
-      `Lamentamos el inconveniente${orderRef}. Ya generamos el ticket prioritario ${ticketId} y derivamos tu caso al equipo de Postventa.\n\n` +
-      `Un operador se va a comunicar con vos en los próximos 15 minutos con el detalle del despacho para resolverlo hoy mismo.`;
+      `Lamentamos mucho el inconveniente${orderRef}. Ya dejé tu reclamo marcado como prioritario y avisé a una persona de nuestro equipo de atención.\n\n` +
+      `En menos de 15 minutos se van a comunicar con vos por este mismo WhatsApp para resolverlo hoy mismo.`;
 
-    crmRecord = {
-      code: ticketId,
-      time: formatCurrentTime(),
-      type: 'Ticket Postventa',
-      intent,
-      detail: orderNumber ? `Reclamo pedido ${orderNumber}: ${text.slice(0, 65)}` : `Derivación manual: ${text.slice(0, 68)}`,
-      amount: 0,
-      status: 'Derivado a operador',
+    steps = [
+      'Detectó que se trata de un reclamo que conviene atender personalmente.',
+      orderNumber
+        ? `Registró el número de pedido ${orderNumber} junto con el detalle del mensaje.`
+        : 'Registró el motivo del reclamo para que no se pierda ningún dato.',
+      'Avisó a un responsable de tu equipo para que tome el caso de inmediato.'
+    ];
+
+    handoffLabel = 'Derivado a una persona de tu equipo';
+    handoffNote = 'Cuando hay un reclamo, el asistente no intenta taparlo: avisa rápido a tu equipo para cuidar al cliente.';
+
+    savedRecord = {
+      time: timeNow,
+      motivo: 'Reclamo de pedido',
+      resumen: orderNumber ? `Pedido ${orderNumber}: ${text.slice(0, 58)}` : text.slice(0, 68),
+      estado: 'Derivado a equipo',
       statusTone: 'danger'
     };
   } else if (intent === 'pedido_presupuesto') {
-    action = product && quantity ? 'Cálculo de cotización' : 'Registro en CRM';
-    state.counters.quote += 1;
-    const quoteId = `PRE-${state.counters.quote}`;
-    entities.cotizacion = quoteId;
+    requestTitle = 'Pedido de presupuesto por cantidad';
 
     if (product && quantity) {
       const subtotal = product.precio * quantity;
       const hasDiscount = quantity >= 10 || subtotal >= 500000;
       const discount = hasDiscount ? Math.round(subtotal * 0.05) : 0;
       const total = subtotal - discount;
+      const unitWord = quantity === 1 ? product.unidad : product.unidadPlural;
+
+      detectedItems.push({ label: 'Total presupuestado', value: formatARS(total) });
+      if (hasDiscount) {
+        detectedItems.push({ label: 'Descuento aplicado', value: '5% por volumen' });
+      }
+
       const stockStatus =
         quantity <= product.stock
-          ? `Stock inmediato disponible (${product.stock} en depósito).`
-          : `Disponemos de ${product.stock} para entrega inmediata y el saldo restante (${quantity - product.stock}) ingresa en 48 hs hábiles.`;
+          ? `Tenemos stock inmediato (${product.stock} ${product.unidadPlural} disponibles hoy).`
+          : `Tenemos ${product.stock} ${product.unidadPlural} para entrega hoy y las ${quantity - product.stock} restantes ingresan en 48 hs hábiles.`;
 
-      entities.monto_estimado = formatARS(total);
-      if (hasDiscount) entities.bonificacion = '5% por volumen';
+      requestDesc = `Pidió cotizar ${quantity} ${unitWord} de ${product.nombre}.`;
 
-      quoteSummary = {
-        codigo: quoteId,
-        sku: product.sku,
-        cantidad: quantity,
-        precio_unitario: product.precio,
-        descuento: discount,
-        total
-      };
-
-      const unitWord = quantity === 1 ? product.unidad : product.unidadPlural;
       replyText =
-        `Presupuesto preliminar ${quoteId}:\n` +
-        `- Artículo: ${product.nombre} (${product.sku})\n` +
+        `Te paso el presupuesto estimado:\n` +
+        `- Producto: ${product.nombre}\n` +
         `- Cantidad: ${quantity} ${unitWord} x ${formatARS(product.precio)}\n` +
-        (hasDiscount ? `- Bonificación volumen (5%): -${formatARS(discount)}\n` : '') +
+        (hasDiscount ? `- Descuento por volumen (5%): -${formatARS(discount)}\n` : '') +
         `- Total estimado: ${formatARS(total)}\n\n` +
-        `${stockStatus} Si me confirmás razón social o CUIT, te emitimos la proforma formal para transferencia o cuenta corriente.`;
+        `${stockStatus} Si me confirmás a nombre de quién facturamos, te lo dejamos reservado.`;
 
-      crmRecord = {
-        code: quoteId,
-        time: formatCurrentTime(),
-        type: 'Cotización',
-        intent,
-        detail: `${quantity} x ${product.nombre}`,
-        amount: total,
-        status: 'Cotizado',
+      steps = [
+        `Consultó tu lista de precios y stock actual para ${product.nombre}.`,
+        hasDiscount
+          ? `Calculó el presupuesto con 5% de descuento por volumen (total ${formatARS(total)}).`
+          : `Calculó el total por ${quantity} ${unitWord} según tu precio de lista (${formatARS(total)}).`,
+        'Dejó el presupuesto guardado en tu registro para que puedas hacer seguimiento.'
+      ];
+
+      handoffNote = 'El cliente ya tiene el precio en mano. Solo intervenís si confirma la compra o pide condiciones especiales.';
+
+      savedRecord = {
+        time: timeNow,
+        motivo: 'Presupuesto',
+        resumen: `${quantity} ${unitWord} de ${product.nombre} (${formatARS(total)})`,
+        estado: 'Presupuestado',
         statusTone: 'ok'
       };
     } else if (product) {
-      entities.precio_unitario = formatARS(product.precio);
-      replyText =
-        `Para cotizarte ${product.nombre} (${product.sku}), el precio unitario de lista es ${formatARS(product.precio)} y actualmente contamos con ${product.stock} ${product.unidadPlural} en stock.\n\n` +
-        `Indicame cuántas unidades necesitás y si requerís envío para calcular el total y la bonificación por volumen.`;
+      detectedItems.push({ label: 'Precio vigente', value: formatARS(product.precio) });
+      requestDesc = `Quiere un presupuesto de ${product.nombre}, pero todavía no indicó cuántas unidades necesita.`;
 
-      crmRecord = {
-        code: quoteId,
-        time: formatCurrentTime(),
-        type: 'Oportunidad',
-        intent,
-        detail: `Solicitud de cotización sin cantidad: ${product.nombre}`,
-        amount: product.precio,
-        status: 'En seguimiento',
+      replyText =
+        `El precio de lista de ${product.nombre} es ${formatARS(product.precio)} y hoy tenemos ${product.stock} ${product.unidadPlural} disponibles.\n\n` +
+        `Decime cuántas unidades necesitás y si es para retirar o con envío, así te calculo el total en el momento.`;
+
+      steps = [
+        `Buscó ${product.nombre} en tu lista de precios y confirmó el stock real.`,
+        'Le informó el valor unitario y le preguntó la cantidad para cerrar el cálculo.',
+        'Dejó la consulta anotada como pendiente de cantidad.'
+      ];
+
+      handoffNote = 'Apenas el cliente responda cuántas unidades quiere, el asistente calcula el total solo.';
+
+      savedRecord = {
+        time: timeNow,
+        motivo: 'Presupuesto',
+        resumen: `Pidió cotizar ${product.nombre} (falta indicar cantidad)`,
+        estado: 'En seguimiento',
         statusTone: 'warn'
       };
     } else {
-      replyText =
-        `Con gusto te armamos el presupuesto (${quoteId}). Indicame qué artículo y cantidad necesitás — por ejemplo: "10 rollos de cable 2.5mm" o "4 taladros percutores" — y te calculo el total en el acto.`;
+      requestDesc = 'Pidió un presupuesto sin indicar todavía qué producto ni cuántas unidades busca.';
+      detectedItems.push({ label: 'Tema', value: 'Solicitud de presupuesto' });
 
-      crmRecord = {
-        code: quoteId,
-        time: formatCurrentTime(),
-        type: 'Oportunidad',
-        intent,
-        detail: `Pedido de presupuesto general: ${text.slice(0, 65)}`,
-        amount: 0,
-        status: 'Pendiente detalle',
+      replyText =
+        `Con gusto te paso el presupuesto en el momento. Decime qué producto y qué cantidad necesitás — por ejemplo: "15 rollos de cable 2.5mm" o "4 taladros percutores" — y te calculo el total enseguida.`;
+
+      steps = [
+        'Identificó que el cliente quiere cotizar una compra.',
+        'Le pidió de forma clara el producto y la cantidad para poder calcular el precio.',
+        'Guardó el pedido de presupuesto en tu listado de consultas.'
+      ];
+
+      handoffNote = 'El asistente guía al cliente para juntar los datos antes de molestar a un vendedor.';
+
+      savedRecord = {
+        time: timeNow,
+        motivo: 'Presupuesto',
+        resumen: text.slice(0, 68),
+        estado: 'Pendiente detalle',
         statusTone: 'warn'
       };
     }
   } else if (intent === 'consulta_stock') {
-    action = 'Consulta de stock';
-    state.counters.lead += 1;
-    const leadId = `CRM-${state.counters.lead}`;
+    requestTitle = 'Consulta de stock y precio';
 
     if (product) {
-      const levelNote =
+      detectedItems.push({ label: 'Stock actual', value: `${product.stock} ${product.unidadPlural}` });
+      detectedItems.push({ label: 'Precio vigente', value: formatARS(product.precio) });
+      requestDesc = `Preguntó si hay stock y cuánto sale ${product.nombre}.`;
+
+      const availabilityLine =
         product.stock <= product.minimo
-          ? `Últimas ${product.stock} ${product.unidadPlural} disponibles (stock ajustado).`
+          ? `Nos quedan las últimas ${product.stock} ${product.unidadPlural} disponibles para retirar hoy.`
           : `Sí, tenemos ${product.stock} ${product.unidadPlural} en stock para entrega inmediata.`;
-      entities.stock_actual = `${product.stock} ${product.unidadPlural}`;
-      entities.precio_unitario = formatARS(product.precio);
 
       replyText =
-        `${levelNote}\n\n` +
-        `- Artículo: ${product.nombre} (${product.sku})\n` +
-        `- Precio de lista: ${formatARS(product.precio)}\n\n` +
-        `Si querés que te reserve unidades o arme un presupuesto por cantidad, decime cuántas necesitás.`;
+        `${availabilityLine}\n\n` +
+        `- Producto: ${product.nombre}\n` +
+        `- Precio unitario: ${formatARS(product.precio)}\n\n` +
+        `Si querés que te reserve unidades o te pase precio por cantidad, decime cuántas necesitás.`;
 
-      crmRecord = {
-        code: leadId,
-        time: formatCurrentTime(),
-        type: 'Consulta stock',
-        intent,
-        detail: `${product.nombre} (${product.sku})`,
-        amount: product.precio,
-        status: 'Respondido',
+      steps = [
+        `Consultó tu lista de precios y stock actual para ${product.nombre}.`,
+        `Confirmó ${product.stock} ${product.unidadPlural} disponibles a ${formatARS(product.precio)} cada una.`,
+        'Respondió en segundos y dejó la consulta registrada en tu listado.'
+      ];
+
+      handoffNote = 'Consulta resuelta al instante. Si el cliente pide reservar, podés seguirlo desde tu WhatsApp.';
+
+      savedRecord = {
+        time: timeNow,
+        motivo: 'Stock y precio',
+        resumen: `${product.nombre} — ${formatARS(product.precio)}`,
+        estado: 'Respondido',
         statusTone: 'ok'
       };
     } else {
-      replyText =
-        `Consulté nuestro catálogo conectado (herramientas eléctricas, cableado, llaves térmicas, fijaciones, pinturería y plomería). Decime el nombre del artículo o SKU — podés abrir "Ver catálogo" arriba — y te confirmo stock y precio al instante.`;
+      detectedItems.push({ label: 'Tema', value: 'Consulta de lista de precios' });
+      requestDesc = 'Preguntó por disponibilidad o precios sin nombrar un producto puntual.';
 
-      crmRecord = {
-        code: leadId,
-        time: formatCurrentTime(),
-        type: 'Consulta stock',
-        intent,
-        detail: `Consulta sin SKU exacto: ${text.slice(0, 65)}`,
-        amount: 0,
-        status: 'Respondido',
+      replyText =
+        `Trabajamos herramientas eléctricas, cableado, llaves térmicas, fijaciones, pintura y plomería. Decime qué producto estás buscando — podés ver nuestra lista arriba — y te confirmo stock y precio al instante.`;
+
+      steps = [
+        'Identificó una consulta general sobre productos y precios.',
+        'Le mostró los rubros disponibles para que indique el artículo que busca.',
+        'Guardó la consulta en tu historial del día.'
+      ];
+
+      savedRecord = {
+        time: timeNow,
+        motivo: 'Stock y precio',
+        resumen: text.slice(0, 68),
+        estado: 'Respondido',
         statusTone: 'ok'
       };
     }
   } else if (intent === 'agenda_reunion') {
-    action = 'Registro en CRM';
-    state.counters.lead += 1;
-    const leadId = `CRM-${state.counters.lead}`;
-    entities.motivo = 'Reunión comercial / cuenta empresas';
-    entities.lead_crm = leadId;
+    requestTitle = 'Coordinar reunión';
+    requestDesc = 'El cliente quiere conversar con un vendedor o abrir cuenta comercial.';
+    detectedItems.push({ label: 'Motivo', value: 'Reunión comercial o compras frecuentes' });
 
     replyText =
-      `Registramos tu solicitud comercial bajo la referencia ${leadId}. Podemos coordinar una reunión breve (20 minutos) por videollamada o presencial:\n` +
-      `- Opción A: Mañana a las 10:00 hs\n` +
-      `- Opción B: Mañana a las 15:30 hs\n\n` +
-      `Decime qué franja te queda mejor y el nombre de tu empresa para enviarte la confirmación.`;
+      `Perfecto, podemos coordinar una charla breve de 20 minutos por videollamada o en el local:\n` +
+      `- Opción 1: Mañana a las 10:00 hs\n` +
+      `- Opción 2: Mañana a las 15:30 hs\n\n` +
+      `Decime qué horario te queda cómodo y tu nombre o empresa para dejarte confirmada la reunión.`;
 
-    crmRecord = {
-      code: leadId,
-      time: formatCurrentTime(),
-      type: 'Reunión comercial',
-      intent,
-      detail: `Solicitud de agenda comercial: ${text.slice(0, 64)}`,
-      amount: 0,
-      status: 'Agendar',
+    steps = [
+      'Detectó interés en hablar con un vendedor o acordar compras frecuentes.',
+      'Ofreció dos horarios disponibles para evitar idas y vueltas por mensaje.',
+      'Dejó el contacto agendado para que tu equipo confirme la reunión.'
+    ];
+
+    handoffNote = 'El asistente ya propuso horarios; tu vendedor solo confirma el que elija el cliente.';
+
+    savedRecord = {
+      time: timeNow,
+      motivo: 'Reunión comercial',
+      resumen: 'Solicitó coordinar reunión comercial',
+      estado: 'Por confirmar',
       statusTone: 'warn'
     };
   } else if (intent === 'info_comercial') {
-    action = 'Respuesta informativa';
-    state.counters.lead += 1;
-    const leadId = `CRM-${state.counters.lead}`;
-    entities.tema = 'Horarios, envíos y medios de pago';
+    requestTitle = 'Horarios y envíos';
+    requestDesc = 'Preguntó por horarios de atención, entregas o formas de pago del negocio.';
+    detectedItems.push({ label: 'Tema', value: 'Horarios, envíos y medios de pago' });
 
     replyText =
-      `Estos son nuestros horarios y condiciones de entrega:\n` +
-      `- Atención en depósito y WhatsApp: Lunes a Viernes de 8:30 a 18:00 hs | Sábados de 9:00 a 13:00 hs.\n` +
-      `- Envíos: Entrega en el día en CABA y GBA para pedidos confirmados antes de las 13:00 hs. Despachos al interior por expreso en 24-48 hs.\n` +
-      `- Pagos: Transferencia bancaria, débito, crédito y cuenta corriente habilitada para empresas.\n\n` +
-      `Si necesitás cotizar un envío, indicame tu localidad y los artículos.`;
+      `Te paso nuestros horarios y condiciones:\n` +
+      `- Atención en local y WhatsApp: Lunes a Viernes de 8:30 a 18:00 hs y Sábados de 9:00 a 13:00 hs.\n` +
+      `- Envíos: Entregamos en el día en CABA y GBA si confirmás antes de las 13:00 hs. Al interior despachamos por expreso en 24 a 48 hs.\n` +
+      `- Pagos: Transferencia, débito, crédito y cuenta corriente para empresas.\n\n` +
+      `Si querés saber el costo de envío, decime tu localidad y qué productos necesitás.`;
 
-    crmRecord = {
-      code: leadId,
-      time: formatCurrentTime(),
-      type: 'Info comercial',
-      intent,
-      detail: 'Consulta sobre horarios, envíos o medios de pago',
-      amount: 0,
-      status: 'Respondido',
+    steps = [
+      'Reconoció una pregunta frecuente sobre horarios, envíos y pagos.',
+      'Respondió con la información oficial de tu negocio al instante.',
+      'Dejó asentada la consulta sin ocupar tiempo de tu mostrador.'
+    ];
+
+    savedRecord = {
+      time: timeNow,
+      motivo: 'Horarios y envíos',
+      resumen: 'Consultó horarios de atención, entregas o pagos',
+      estado: 'Respondido',
       statusTone: 'ok'
     };
   } else {
-    action = 'Respuesta informativa';
-    state.counters.lead += 1;
-    const leadId = `CRM-${state.counters.lead}`;
-    entities.resolucion = 'Guía inicial / disponible escalamiento';
-
+    detectedItems.push({ label: 'Tema', value: 'Consulta abierta' });
     replyText =
-      `Recibí tu consulta ("${text.slice(0, 70)}"). Para ayudarte más rápido podés escribirme:\n` +
-      `- Un artículo para ver stock y precio (ej: "tenés taladro percutor?")\n` +
-      `- Cantidad y producto para presupuestar al instante (ej: "15 rollos de cable 2.5mm")\n` +
-      `- "Hablar con un operador" si preferís atención humana directa.`;
+      `Recibí tu mensaje. Para responderte más rápido podés escribirme:\n` +
+      `- El nombre de un producto para ver stock y precio (por ejemplo: "tenés taladro percutor?").\n` +
+      `- Producto y cantidad para pasarte un presupuesto en el acto (por ejemplo: "15 rollos de cable 2.5mm").\n` +
+      `- "Hablar con una persona" si preferís que te atienda alguien del equipo.`;
 
-    crmRecord = {
-      code: leadId,
-      time: formatCurrentTime(),
-      type: 'Consulta general',
-      intent,
-      detail: text.slice(0, 72),
-      amount: 0,
-      status: 'Respondido',
+    steps = [
+      'Recibió el mensaje y dio una respuesta inmediata para que el cliente no quede esperando.',
+      'Le ofreció opciones claras para pedir precios, presupuestos o atención personal.',
+      'Guardó el mensaje en tu registro de consultas.'
+    ];
+
+    savedRecord = {
+      time: timeNow,
+      motivo: 'Consulta general',
+      resumen: text.slice(0, 68),
+      estado: 'Respondido',
       statusTone: 'ok'
     };
   }
 
-  const technicalPayload = {
-    motor: 'talven-nlp-comercial-v1',
-    marca_horaria: formatIsoStamp(),
-    intencion: intent,
-    confianza: Number((confidence / 100).toFixed(2)),
-    accion: action,
-    derivacion_humana: escalated,
-    latencia_ms: latencyMs,
-    entidades: entities,
-    ...(quoteSummary ? { cotizacion: quoteSummary } : {})
-  };
-
   return {
-    intent,
-    intentLabel: INTENT_LABELS[intent],
-    confidence,
-    action,
+    requestTitle,
+    requestDesc,
+    detectedItems,
+    steps,
     escalated,
-    latencyMs,
-    timestamp: formatCurrentTime(),
-    entities,
+    handoffLabel,
+    handoffNote,
     replyText,
-    crmRecord,
-    technicalPayload
+    savedRecord,
+    simulatedWaitMs
   };
 }
 
 /* ==========================================================================
- * Motor de transformación real para el Simulador de Flujos (Pestaña 2)
+ * Simulación en lenguaje claro de tareas repetitivas (Pestaña 2)
  * ========================================================================== */
 
 /**
- * Ejecuta la transformación de datos de un nodo específico según la plantilla y el payload editado.
+ * Ejecuta un paso concreto de la automatización seleccionada y devuelve un resumen en español cotidiano.
  *
  * Precondiciones:
- * - `templateId` corresponde a una plantilla válida de `WORKFLOW_TEMPLATES`.
- * - `nodeId` es el identificador del paso actual y `input` contiene `{ primary, secondary, payload }`.
+ * - `scenarioId` pertenece a `WORKFLOW_SCENARIOS`, `stepId` pertenece a sus pasos y `input` contiene `{ primary, secondary, detail }`.
  *
  * Postcondiciones:
- * - Devuelve un objeto JSON estructurado que representa la salida real de ese nodo y actualiza `context`.
+ * - Actualiza `context` con los datos calculados y devuelve `{ headline, items, quote? }` listo para mostrar sin código.
  */
-function executeWorkflowNode(templateId, nodeId, input, context) {
-  const rawPayload = String(input.payload || '').trim();
-  const normPayload = normalizeText(rawPayload);
+function executeScenarioStep(scenarioId, stepId, input, context) {
+  const rawDetail = String(input.detail || '').trim();
+  const normDetail = normalizeText(rawDetail);
+  const primaryName = input.primary || 'Sin especificar';
 
-  if (templateId === 'leads_web') {
-    if (nodeId === 'ingest') {
-      const email = (rawPayload.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/) || [null])[0];
-      const phone = (rawPayload.match(/\b(?:\+?54\s*9?\s*)?11[\s-]?\d{4}[\s-]?\d{4}\b/) || [null])[0];
-      context.email = email || 'sin-correo-detectado';
-      context.phone = phone || 'sin-telefono-detectado';
+  if (scenarioId === 'consultas_web') {
+    if (stepId === 'receive') {
+      const email = (rawDetail.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/) || [null])[0];
+      const phone = (rawDetail.match(/\b(?:\+?54\s*9?\s*)?11[\s-]?\d{4}[\s-]?\d{4}\b/) || [null])[0];
+      context.email = email || 'No informó correo';
+      context.phone = phone || 'No informó teléfono';
       return {
-        evento: 'webhook.consulta_web',
-        origen: input.secondary,
-        remitente: input.primary || 'Sin razón social',
-        contacto_detectado: { correo: context.email, telefono: context.phone },
-        longitud_mensaje: rawPayload.length,
-        estado_validacion: 'payload_normalizado'
+        headline: 'Consulta recibida y datos de contacto ordenados:',
+        items: [
+          `Cliente: ${primaryName} (llegó por ${input.secondary}).`,
+          `Teléfono detectado: ${context.phone}.`,
+          `Correo detectado: ${context.email}.`
+        ]
       };
     }
 
-    if (nodeId === 'classify') {
-      const urgent = /urgente|hoy|viernes|inmediat|obra|mayorista/.test(normPayload);
-      const corporate = /s\.?r\.?l|s\.?a\.?|constructora|estudio|empresa|cuenta corriente|mayorista/.test(normPayload);
-      const product = matchCatalogProduct(normPayload);
-      const qty = extractRequestedQuantity(rawPayload);
-      const score = Math.min(99, 52 + (urgent ? 20 : 0) + (corporate ? 16 : 0) + (qty && qty >= 10 ? 11 : 5));
-      const priority = score >= 82 ? 'Alta' : score >= 68 ? 'Media' : 'Normal';
+    if (stepId === 'evaluate') {
+      const urgent = /urgente|hoy|viernes|inmediat|obra|mayorista/.test(normDetail);
+      const corporate = /s\.?r\.?l|s\.?a\.?|constructora|estudio|empresa|cuenta corriente|mayorista/.test(
+        normDetail
+      );
+      const product = matchCatalogProduct(normDetail);
+      const qty = extractRequestedQuantity(rawDetail);
 
-      context.score = score;
-      context.priority = priority;
-      context.productName = product ? product.nombre : 'Consulta multiproducto';
-      context.estimatedTicket = product && qty ? formatARS(product.precio * qty) : 'A relevar';
+      context.urgent = urgent;
+      context.corporate = corporate;
+      context.priorityText = urgent || (corporate && qty && qty >= 10)
+        ? 'Alta — conviene responder hoy mismo'
+        : corporate
+          ? 'Media — cliente empresa'
+          : 'Normal — consulta habitual';
+      context.productSummary = product
+        ? qty
+          ? `${qty} ${qty === 1 ? product.unidad : product.unidadPlural} de ${product.nombre}`
+          : product.nombre
+        : 'Varios productos o consulta comercial';
+      context.estimatedAmount = product && qty ? formatARS(product.precio * qty) : 'A definir con el cliente';
 
       return {
-        intencion: corporate ? 'cotizacion_corporativa' : 'consulta_comercial',
-        perfil_cliente: corporate ? 'Empresa / B2B' : 'Consumidor / Minorista',
-        urgencia_detectada: urgent ? 'Alta' : 'Estándar',
-        articulo_principal: context.productName,
-        volumen_estimado: context.estimatedTicket,
-        puntaje_ia: score,
-        prioridad: priority
+        headline: 'Clasificación automática del pedido:',
+        items: [
+          `Tipo de cliente: ${corporate ? 'Empresa o compra por volumen' : 'Cliente particular'}.`,
+          `Prioridad sugerida: ${context.priorityText}.`,
+          `Qué está buscando: ${context.productSummary} (monto estimado: ${context.estimatedAmount}).`
+        ]
       };
     }
 
-    if (nodeId === 'crm') {
-      const leadId = `LEAD-${Math.floor(4100 + Math.random() * 800)}`;
-      const owner = context.priority === 'Alta' ? 'Ejecutivo Cuentas Empresas' : 'Mesa Comercial General';
-      const sla = context.priority === 'Alta' ? '15 minutos' : '2 horas hábiles';
-      context.leadId = leadId;
+    if (stepId === 'followup') {
+      const owner = context.urgent || context.corporate ? 'Vendedor de cuentas empresas' : 'Atención comercial general';
+      const targetTime = context.urgent ? 'dentro de los próximos 15 minutos' : 'en las próximas 2 horas';
       context.owner = owner;
       return {
-        registro_crm: leadId,
-        empresa: input.primary || 'Sin especificar',
-        etapa_inicial: 'Calificado por IA',
-        responsable_asignado: owner,
-        sla_primera_respuesta: sla,
-        prioridad: context.priority
+        headline: 'Seguimiento agendado en tu tablero de ventas:',
+        items: [
+          `Responsable asignado: ${owner}.`,
+          `Sugerencia de respuesta: contactar ${targetTime}.`,
+          `Estado inicial: Pendiente de primer contacto con ${primaryName}.`
+        ]
       };
     }
 
-    if (nodeId === 'email') {
+    if (stepId === 'email') {
       return {
-        accion: 'correo_enviado',
-        destinatario: 'comercial@empresa-demo.com.ar',
-        asunto: `[${context.priority}] Nuevo lead ${context.leadId} - ${input.primary}`,
-        adjunto_ficha: true,
-        estado_entrega: 'aceptado_smtp'
+        headline: 'Resumen enviado por correo al equipo de ventas:',
+        items: [
+          `Asunto: Nueva consulta de ${primaryName} (${context.priorityText}).`,
+          `Incluye el texto original del cliente y los datos de contacto listos para responder.`
+        ]
       };
     }
 
-    if (nodeId === 'whatsapp') {
-      return {
-        accion: 'aviso_whatsapp_enviado',
-        destinatario: context.owner,
-        mensaje: `Nuevo lead ${context.leadId} (${input.primary}) | Prioridad ${context.priority} | Score ${context.score}/100 | Contacto: ${context.phone}`,
-        estado_api: 'entregado'
-      };
-    }
+    return {
+      headline: 'Se preparó este aviso por WhatsApp para el vendedor:',
+      items: [`Destinatario: ${context.owner || 'Encargado de ventas'}.`],
+      quote: `Hola, entró una consulta de ${primaryName} por ${context.productSummary}. Prioridad: ${context.priorityText}. Teléfono: ${context.phone}.`
+    };
   }
 
-  if (templateId === 'comprobantes') {
-    if (nodeId === 'ingest') {
-      context.docType = input.secondary;
+  if (scenarioId === 'facturas_comprobantes') {
+    if (stepId === 'receive') {
       return {
-        canal: 'casilla-comprobantes@empresa-demo.com.ar',
-        emisor_declarado: input.primary || 'Emisor sin identificar',
-        tipo_documento: input.secondary,
-        caracteres_analizados: rawPayload.length,
-        estado: 'listo_para_extraccion'
+        headline: 'Comprobante recibido correctamente:',
+        items: [
+          `Proveedor indicado: ${primaryName}.`,
+          `Tipo de documento: ${input.secondary}.`,
+          'El texto está completo y listo para extraer los importes y fechas.'
+        ]
       };
     }
 
-    if (nodeId === 'extract') {
-      const cuit = (rawPayload.match(/\b\d{2}-\d{8}-\d\b/) || ['30-00000000-0'])[0];
-      const compNum = (rawPayload.match(/\b\d{4}-\d{8}\b/) || ['0001-00000000'])[0];
-      const dueMatch = rawPayload.match(/vencimiento\s*[:\-]?\s*(\d{2}\/\d{2}\/\d{4})/i);
-      const allDates = rawPayload.match(/\b\d{2}\/\d{2}\/\d{4}\b/g) || [];
+    if (stepId === 'read') {
+      const cuit = (rawDetail.match(/\b\d{2}-\d{8}-\d\b/) || ['No figura en el texto'])[0];
+      const compNum = (rawDetail.match(/\b\d{4}-\d{8}\b/) || ['Sin numeración'])[0];
+      const dueMatch = rawDetail.match(/vencimiento\s*[:\-]?\s*(\d{2}\/\d{2}\/\d{4})/i);
+      const allDates = rawDetail.match(/\b\d{2}\/\d{2}\/\d{4}\b/g) || [];
       const dueDate = dueMatch ? dueMatch[1] : allDates[1] || allDates[0] || '30/12/2026';
-      const totalMatch = rawPayload.match(/total\s*[:\-]?\s*\$\s*([\d.,]+)/i);
-      const anyMoney = rawPayload.match(/\$\s*([\d.,]+)/g) || [];
+      const totalMatch = rawDetail.match(/total\s*[:\-]?\s*\$\s*([\d.,]+)/i);
+      const anyMoney = rawDetail.match(/\$\s*([\d.,]+)/g) || [];
       const totalRaw = totalMatch
         ? `$ ${totalMatch[1]}`
         : anyMoney.length > 0
           ? anyMoney[anyMoney.length - 1]
-          : '$ 0';
+          : 'Sin monto detectado';
 
       context.cuit = cuit;
       context.compNum = compNum;
@@ -1067,156 +1117,196 @@ function executeWorkflowNode(templateId, nodeId, input, context) {
       context.totalRaw = totalRaw;
 
       return {
-        tipo: input.secondary,
-        numero_comprobante: compNum,
-        cuit_emisor: cuit,
-        razon_social: input.primary || 'Sin especificar',
-        fecha_vencimiento: dueDate,
-        importe_total: totalRaw,
-        confianza_extraccion: 0.96
+        headline: 'Datos principales detectados sin tipear nada:',
+        items: [
+          `Comprobante: ${input.secondary} Nro ${compNum} (CUIT ${cuit}).`,
+          `Importe total detectado: ${totalRaw}.`,
+          `Fecha de vencimiento: ${dueDate}.`
+        ]
       };
     }
 
-    if (nodeId === 'erp') {
-      const entryId = `COMP-${Math.floor(7200 + Math.random() * 700)}`;
-      context.entryId = entryId;
+    if (stepId === 'register') {
       return {
-        asiento_gestion: entryId,
-        control_duplicados: 'sin_duplicados',
-        comprobante: `${input.secondary} ${context.compNum}`,
-        cuit: context.cuit,
-        importe_imputado: context.totalRaw,
-        estado_cuenta: 'Pendiente de vencimiento'
+        headline: 'Cargado en cuentas por pagar de administración:',
+        items: [
+          `Control automático: no existe otra carga con el número ${context.compNum} para ${primaryName}.`,
+          `Se sumó a tus pagos pendientes por ${context.totalRaw} con vencimiento el ${context.dueDate}.`
+        ]
       };
     }
 
-    if (nodeId === 'email') {
+    if (stepId === 'email') {
       return {
-        accion: 'respaldo_contable_enviado',
-        destinatario: 'administracion@empresa-demo.com.ar',
-        asunto: `Comprobante registrado ${context.entryId} - ${input.primary} (${context.totalRaw})`,
-        carpeta_archivo: '2026/12/Comprobantes-Imputados'
+        headline: 'Copia ordenada enviada por correo a administración:',
+        items: [
+          `Enviado a la casilla de administración y estudio contable.`,
+          `Archivado en la carpeta mensual bajo "${primaryName} - ${input.secondary} ${context.compNum}".`
+        ]
       };
     }
 
-    if (nodeId === 'whatsapp') {
-      return {
-        accion: 'alerta_vencimiento_programada',
-        canal: 'WhatsApp Tesorería',
-        fecha_vencimiento: context.dueDate,
-        aviso_previo: '48 hs antes del vencimiento',
-        resumen: `${input.secondary} ${context.compNum} (${input.primary}) por ${context.totalRaw}`
-      };
-    }
+    const reminderDate = subtractDaysFromArDate(context.dueDate, 2);
+    const reminderLine = reminderDate
+      ? `Recordatorio agendado para el ${reminderDate} (48 hs antes del vencimiento del ${context.dueDate}).`
+      : `Recordatorio agendado 48 hs antes del vencimiento (${context.dueDate}).`;
+
+    return {
+      headline: 'Aviso de vencimiento programado por WhatsApp:',
+      items: [reminderLine],
+      quote: `Recordatorio de pago: vence el ${context.dueDate} la ${input.secondary} ${context.compNum} de ${primaryName} por ${context.totalRaw}.`
+    };
   }
 
-  // Plantilla 3: reposicion_stock
-  if (nodeId === 'scan') {
-    const lines = rawPayload.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  // Escenario 3: stock_minimo
+  if (stepId === 'scan') {
+    const lines = rawDetail
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+
     const parsedItems = lines.map((line, index) => {
-      const parts = line.split('|').map((p) => p.trim());
-      const sku = parts[0] || `SKU-00${index + 1}`;
-      const nombre = parts[1] || `Artículo ${index + 1}`;
-      const stockVal = Number((line.match(/stock\s*:\s*(\d+)/i) || [0, 0])[1]);
-      const minVal = Number((line.match(/min(?:imo)?\s*:\s*(\d+)/i) || [0, 5])[1]);
-      const costVal = Number((line.match(/costo\s*:\s*(\d+)/i) || [0, 15000])[1]);
-      const provVal = (line.match(/prov(?:eedor)?\s*:\s*([^|]+)$/i) || [null, 'Proveedor General'])[1].trim();
-      return { sku, nombre, stock: stockVal, minimo: minVal, costo: costVal, proveedor: provVal };
+      const namePart = line.split(/[—|]/)[0].trim();
+      const nombre = namePart || `Producto ${index + 1}`;
+      const stockMatch = line.match(/(?:quedan|stock)\s*:\s*(\d+)/i);
+      const minMatch = line.match(/m[ií]n(?:imo)?\s*:\s*(\d+)/i);
+      const costMatch = line.match(/costo\s*:\s*\$?\s*([\d.,]+)/i);
+      const provMatch = line.match(/prov(?:eedor)?\s*:\s*([^|]+)$/i);
+
+      const stockVal = stockMatch ? Number.parseInt(stockMatch[1], 10) : 0;
+      const minVal = minMatch ? Number.parseInt(minMatch[1], 10) : 5;
+      const rawCost = costMatch ? costMatch[1].replace(/\./g, '').replace(',', '.') : '15000';
+      const costVal = Math.round(Number.parseFloat(rawCost) || 15000);
+      const provVal = provMatch ? provMatch[1].trim() : 'Proveedor habitual';
+
+      return { nombre, stock: stockVal, minimo: minVal, costo: costVal, proveedor: provVal };
     });
 
     const critical = parsedItems.filter((item) => item.stock < item.minimo);
     context.parsedCount = parsedItems.length;
     context.criticalItems = critical;
 
+    if (critical.length === 0) {
+      return {
+        headline: `Revisión completada en ${primaryName}:`,
+        items: [
+          `Se controlaron ${parsedItems.length} productos y todos están por encima del mínimo.`,
+          'No hace falta generar ningún pedido de reposición por ahora.'
+        ]
+      };
+    }
+
     return {
-      deposito: input.primary || 'Depósito Central',
-      articulos_evaluados: parsedItems.length,
-      articulos_bajo_minimo: critical.length,
-      criticos: critical.map((item) => ({
-        sku: item.sku,
-        nombre: item.nombre,
-        stock_actual: item.stock,
-        minimo: item.minimo
-      }))
+      headline: `Se encontraron ${critical.length} productos por debajo del stock mínimo en ${primaryName}:`,
+      items: critical.map(
+        (item) => `${item.nombre}: quedan ${item.stock} (el mínimo definido es ${item.minimo}).`
+      )
     };
   }
 
-  if (nodeId === 'calc') {
-    const multiplier = input.secondary.includes('x3') ? 3 : input.secondary.includes('x2') ? 2 : 1;
+  if (stepId === 'calc') {
+    const multiplier = input.secondary.includes('triple')
+      ? 3
+      : input.secondary.includes('doble')
+        ? 2
+        : 1;
+
     const plan = (context.criticalItems || []).map((item) => {
       const target = item.minimo * multiplier;
       const qtyToOrder = Math.max(1, target - item.stock);
       return {
-        sku: item.sku,
         nombre: item.nombre,
         proveedor: item.proveedor,
-        cantidad_a_pedir: qtyToOrder,
-        costo_unitario: item.costo,
-        subtotal_estimado: qtyToOrder * item.costo
+        cantidad: qtyToOrder,
+        costo: item.costo,
+        subtotal: qtyToOrder * item.costo
       };
     });
 
-    const totalCost = plan.reduce((acc, row) => acc + row.subtotal_estimado, 0);
-    context.replenishmentPlan = plan;
+    const totalCost = plan.reduce((acc, row) => acc + row.subtotal, 0);
+    const totalUnits = plan.reduce((acc, row) => acc + row.cantidad, 0);
+    context.plan = plan;
     context.totalCost = totalCost;
+    context.totalUnits = totalUnits;
+
+    if (plan.length === 0) {
+      return {
+        headline: 'Sin reposición pendiente:',
+        items: ['Todos los productos revisados tienen stock suficiente según el criterio elegido.']
+      };
+    }
 
     return {
-      politica_aplicada: input.secondary,
-      total_unidades_a_reponer: plan.reduce((acc, row) => acc + row.cantidad_a_pedir, 0),
-      inversion_estimada: formatARS(totalCost),
-      detalle_calculo: plan.map((p) => ({
-        sku: p.sku,
-        pedir: p.cantidad_a_pedir,
-        subtotal: formatARS(p.subtotal_estimado)
-      }))
+      headline: `Cantidades sugeridas (${input.secondary.toLowerCase()}):`,
+      items: [
+        ...plan.map((p) => `Pedir ${p.cantidad} de ${p.nombre} (estimado: ${formatARS(p.subtotal)}).`),
+        `Total estimado de compra: ${formatARS(totalCost)} (${totalUnits} unidades en total).`
+      ]
     };
   }
 
-  if (nodeId === 'order') {
+  if (stepId === 'draft') {
     const bySupplier = {};
-    (context.replenishmentPlan || []).forEach((item) => {
+    (context.plan || []).forEach((item) => {
       if (!bySupplier[item.proveedor]) {
-        bySupplier[item.proveedor] = { items: 0, total: 0 };
+        bySupplier[item.proveedor] = { lines: [], total: 0 };
       }
-      bySupplier[item.proveedor].items += 1;
-      bySupplier[item.proveedor].total += item.subtotal_estimado;
+      bySupplier[item.proveedor].lines.push(`${item.cantidad} x ${item.nombre}`);
+      bySupplier[item.proveedor].total += item.subtotal;
     });
 
-    const orders = Object.entries(bySupplier).map(([prov, info], idx) => ({
-      orden_compra: `OC-2026-${810 + idx}`,
+    const drafts = Object.entries(bySupplier).map(([prov, info]) => ({
       proveedor: prov,
-      renglones: info.items,
-      total: formatARS(info.total),
-      estado: 'Borrador aprobado'
+      detalle: info.lines.join(', '),
+      total: info.total
     }));
+    context.drafts = drafts;
 
-    context.orders = orders;
+    if (drafts.length === 0) {
+      return {
+        headline: 'No se crearon borradores de pedido:',
+        items: ['Como no hay faltantes críticos, no se preparó ningún pedido al proveedor.']
+      };
+    }
+
     return {
-      ordenes_generadas: orders.length,
-      monto_total_comprometido: formatARS(context.totalCost || 0),
-      ordenes: orders
+      headline: `Se armaron ${drafts.length} borradores de pedido separados por proveedor:`,
+      items: drafts.map(
+        (d) => `${d.proveedor}: ${d.detalle} — estimado ${formatARS(d.total)}.`
+      )
     };
   }
 
-  if (nodeId === 'email') {
+  if (stepId === 'email') {
+    const count = (context.drafts || []).length;
+    if (count === 0) {
+      return {
+        headline: 'Sin correos para enviar:',
+        items: ['No había borradores pendientes para despachar.']
+      };
+    }
     return {
-      accion: 'ordenes_enviadas_por_correo',
-      proveedores_notificados: (context.orders || []).map((o) => o.proveedor),
-      cantidad_correos: (context.orders || []).length,
-      estado: 'enviado_con_pdf_adjunto'
+      headline: 'Resumen de borradores enviado por correo:',
+      items: [
+        `Se prepararon ${count} correos listos para los proveedores: ${(context.drafts || []).map((d) => d.proveedor).join(', ')}.`,
+        'Quedaron con copia a tu casilla de compras para que puedas revisarlos antes de confirmar.'
+      ]
     };
   }
 
+  const draftCount = (context.drafts || []).length;
   return {
-    accion: 'resumen_whatsapp_compras',
-    destinatario: 'Responsable de Compras',
-    mensaje: `Se emitieron ${(context.orders || []).length} órdenes de reposición para ${input.primary} por un total estimado de ${formatARS(context.totalCost || 0)}.`,
-    estado: 'notificado'
+    headline: 'Se preparó este aviso por WhatsApp para el encargado de compras:',
+    items: ['Destinatario: Encargado de compras.'],
+    quote:
+      draftCount > 0
+        ? `Hola, en ${primaryName} hay ${context.criticalItems.length} productos bajo mínimo. Dejé listos ${draftCount} borradores de pedido a proveedores por un total estimado de ${formatARS(context.totalCost || 0)} para tu aprobación.`
+        : `Hola, se revisó el stock de ${primaryName} y hoy no hay faltantes por debajo del mínimo.`
   };
 }
 
 /* ==========================================================================
- * Renderizado de interfaz — Pestaña 1 (WhatsApp + Inspector + Registro)
+ * Renderizado de interfaz — Pestaña 1 (WhatsApp + Explicación + Guardadas)
  * ========================================================================== */
 
 function renderHeaderStats() {
@@ -1232,7 +1322,6 @@ function renderCatalogReference() {
   tbody.innerHTML = CATALOG.map(
     (item) => `
       <tr>
-        <td><code>${escapeHtml(item.sku)}</code></td>
         <td>${escapeHtml(item.nombre)}</td>
         <td>${item.stock} ${escapeHtml(item.unidadPlural)}</td>
         <td>${escapeHtml(formatARS(item.precio))}</td>
@@ -1271,8 +1360,8 @@ function renderChatMessages() {
       const senderLabel = isUser
         ? 'Cliente (Vos)'
         : msg.escalated
-          ? 'Asistente IA — Derivado a Operador'
-          : 'Asistente Comercial IA';
+          ? 'Asistente — Aviso enviado a tu equipo'
+          : 'Asistente de WhatsApp';
 
       const tickIcon = isUser
         ? '<svg width="14" height="10" aria-hidden="true"><use href="#icon-check-double"></use></svg>'
@@ -1296,88 +1385,94 @@ function renderChatMessages() {
   if (isSendingChat) {
     const typingEl = document.createElement('div');
     typingEl.className = 'wa-typing';
-    typingEl.textContent = 'Analizando intención y consultando catálogo...';
+    typingEl.textContent = 'Revisando tu lista de precios y preparando la respuesta...';
     container.appendChild(typingEl);
   }
 
   container.scrollTop = container.scrollHeight;
 }
 
-function renderInspector() {
-  const insp = state.lastInspection;
-  const pill = document.getElementById('inspector-mode-pill');
-  const intentEl = document.getElementById('insp-intent');
-  const intentCodeEl = document.getElementById('insp-intent-code');
-  const confEl = document.getElementById('insp-confidence');
-  const confBar = document.getElementById('insp-confidence-bar');
-  const actionEl = document.getElementById('insp-action');
-  const escEl = document.getElementById('insp-escalation');
-  const latencyEl = document.getElementById('insp-latency');
-  const timeEl = document.getElementById('insp-timestamp');
-  const entitiesEl = document.getElementById('insp-entities');
-  const jsonEl = document.getElementById('insp-json');
+function renderBehindTheScenes() {
+  const summary = state.lastSummary;
+  const statusPill = document.getElementById('behind-status-pill');
+  const titleEl = document.getElementById('behind-request-title');
+  const descEl = document.getElementById('behind-request-desc');
+  const pillsEl = document.getElementById('behind-detected-pills');
+  const stepsEl = document.getElementById('behind-steps-list');
+  const handoffNoteEl = document.getElementById('behind-handoff-note');
+  const handoffPillEl = document.getElementById('behind-handoff-pill');
 
-  if (!insp) {
-    pill.className = 'pill-status pill-status--warn';
-    pill.textContent = 'En espera';
-    intentEl.textContent = 'Sin consultas aún';
-    intentCodeEl.textContent = 'codigo: pendiente';
-    confEl.textContent = '--';
-    confBar.style.width = '0%';
-    actionEl.textContent = 'Esperando entrada';
-    escEl.textContent = 'Escalamiento: no requerido';
-    latencyEl.textContent = '--';
-    timeEl.textContent = 'Sin marca horaria';
-    entitiesEl.innerHTML =
-      '<span class="entity-chip"><span class="entity-chip__key">Estado</span><span>Enviá un mensaje para inspeccionar entidades</span></span>';
-    jsonEl.textContent = JSON.stringify(
-      { estado: 'esperando_mensaje', motor: 'talven-nlp-comercial-v1' },
-      null,
-      2
-    );
+  if (!summary) {
+    statusPill.className = 'pill-status pill-status--warn';
+    statusPill.textContent = 'Esperando mensaje';
+    titleEl.textContent = 'Todavía no enviaste ningún mensaje';
+    descEl.textContent =
+      'Tocá una de las consultas de prueba o escribí tu propio mensaje en el chat para ver qué detecta y resuelve el asistente.';
+    pillsEl.innerHTML = '<span class="detected-pill">Todavía sin datos para mostrar</span>';
+    stepsEl.innerHTML = `
+      <li class="behind-steps__item">
+        <span class="behind-steps__num">1</span>
+        <span>Lee el mensaje del cliente apenas llega a tu WhatsApp.</span>
+      </li>
+      <li class="behind-steps__item">
+        <span class="behind-steps__num">2</span>
+        <span>Busca stock, precios o condiciones en la información de tu negocio.</span>
+      </li>
+      <li class="behind-steps__item">
+        <span class="behind-steps__num">3</span>
+        <span>Responde en segundos y deja la consulta guardada para tu seguimiento.</span>
+      </li>
+    `;
+    handoffNoteEl.textContent =
+      'Enviá una consulta para ver si el asistente la cierra solo o avisa a una persona de tu equipo.';
+    handoffPillEl.className = 'pill-status pill-status--warn';
+    handoffPillEl.textContent = 'En espera';
     return;
   }
 
-  pill.className = insp.escalated
-    ? 'pill-status pill-status--danger'
-    : 'pill-status pill-status--ok';
-  pill.textContent = insp.escalated ? 'Derivación humana' : 'Resuelto automático';
+  const toneClass = summary.escalated ? 'pill-status--danger' : 'pill-status--ok';
+  statusPill.className = `pill-status ${toneClass}`;
+  statusPill.textContent = summary.escalated ? 'Derivado a equipo' : 'Resuelto solo';
 
-  intentEl.textContent = insp.intentLabel;
-  intentCodeEl.textContent = `codigo: ${insp.intent}`;
-  confEl.textContent = `${insp.confidence}%`;
-  confBar.style.width = `${insp.confidence}%`;
-  actionEl.textContent = insp.action;
-  escEl.textContent = insp.escalated
-    ? 'Escalamiento: ticket prioritario asignado'
-    : 'Escalamiento: no requerido';
-  latencyEl.textContent = `${insp.latencyMs} ms`;
-  timeEl.textContent = `Procesado a las ${insp.timestamp}`;
+  titleEl.textContent = summary.requestTitle;
+  descEl.textContent = summary.requestDesc;
 
-  const entries = Object.entries(insp.entities || {});
-  if (entries.length === 0) {
-    entitiesEl.innerHTML =
-      '<span class="entity-chip"><span class="entity-chip__key">Entidades</span><span>Sin entidades estructuradas</span></span>';
+  const detected = summary.detectedItems || [];
+  if (detected.length === 0) {
+    pillsEl.innerHTML = '<span class="detected-pill">Consulta libre sin datos puntuales</span>';
   } else {
-    entitiesEl.innerHTML = entries
+    pillsEl.innerHTML = detected
       .map(
-        ([k, v]) => `
-          <span class="entity-chip">
-            <span class="entity-chip__key">${escapeHtml(k)}</span>
-            <span>${escapeHtml(v)}</span>
+        (item) => `
+          <span class="detected-pill">
+            <span class="detected-pill__key">${escapeHtml(item.label)}:</span>
+            <span>${escapeHtml(item.value)}</span>
           </span>
         `
       )
       .join('');
   }
 
-  jsonEl.textContent = JSON.stringify(insp.technicalPayload, null, 2);
+  stepsEl.innerHTML = (summary.steps || [])
+    .map(
+      (stepText, idx) => `
+        <li class="behind-steps__item">
+          <span class="behind-steps__num">${idx + 1}</span>
+          <span>${escapeHtml(stepText)}</span>
+        </li>
+      `
+    )
+    .join('');
+
+  handoffNoteEl.textContent = summary.handoffNote;
+  handoffPillEl.className = `pill-status ${toneClass}`;
+  handoffPillEl.textContent = summary.handoffLabel;
 }
 
-function renderCrmLog() {
-  const emptyEl = document.getElementById('crm-log-empty');
-  const wrapEl = document.getElementById('crm-log-table-wrap');
-  const tbody = document.getElementById('crm-log-tbody');
+function renderSavedConsultations() {
+  const emptyEl = document.getElementById('saved-log-empty');
+  const wrapEl = document.getElementById('saved-log-table-wrap');
+  const tbody = document.getElementById('saved-log-tbody');
 
   if (!state.records.length) {
     emptyEl.hidden = false;
@@ -1398,11 +1493,10 @@ function renderCrmLog() {
             : 'pill-status--ok';
       return `
         <tr>
-          <td><code>${escapeHtml(rec.code)}</code></td>
-          <td>${escapeHtml(rec.type)}</td>
-          <td>${escapeHtml(rec.detail)}</td>
-          <td>${rec.amount > 0 ? escapeHtml(formatARS(rec.amount)) : '--'}</td>
-          <td><span class="pill-status ${toneClass}">${escapeHtml(rec.status)}</span></td>
+          <td>${escapeHtml(rec.time)}</td>
+          <td>${escapeHtml(rec.motivo)}</td>
+          <td>${escapeHtml(rec.resumen)}</td>
+          <td><span class="pill-status ${toneClass}">${escapeHtml(rec.estado)}</span></td>
         </tr>
       `;
     })
@@ -1410,14 +1504,15 @@ function renderCrmLog() {
 }
 
 /**
- * Envía un mensaje del usuario en el simulador de chat, anima latencia y actualiza Inspector y registro CRM.
+ * Procesa un mensaje enviado en el simulador de WhatsApp, muestra la respuesta
+ * y actualiza la explicación y el listado de consultas guardadas.
  *
  * Precondiciones:
- * - `rawMessage` es una cadena no vacía y no hay otra consulta en proceso.
+ * - `rawMessage` es una cadena no vacía y no hay otro envío en curso.
  *
  * Postcondiciones:
- * - Agrega el mensaje del usuario y la respuesta del asistente al historial, registra la oportunidad o ticket
- *   en `state.records` y persiste el estado en `localStorage`.
+ * - Agrega el mensaje del cliente y la respuesta del asistente al historial, guarda el registro
+ *   en `state.records` y persiste los cambios en el navegador.
  */
 async function handleSendMessage(rawMessage) {
   const clean = String(rawMessage || '').trim();
@@ -1434,8 +1529,8 @@ async function handleSendMessage(rawMessage) {
   renderChatMessages();
   renderHeaderStats();
 
-  const analysis = classifyCustomerMessage(clean);
-  await sleep(analysis.latencyMs);
+  const analysis = analyzeCustomerMessage(clean);
+  await sleep(analysis.simulatedWaitMs);
 
   state.chatMessages.push({
     id: `msg-${Date.now()}-a`,
@@ -1445,209 +1540,271 @@ async function handleSendMessage(rawMessage) {
     escalated: analysis.escalated
   });
 
-  state.lastInspection = analysis;
-  if (analysis.crmRecord) {
-    state.records.unshift(analysis.crmRecord);
+  state.lastSummary = analysis;
+  if (analysis.savedRecord) {
+    state.records.unshift(analysis.savedRecord);
   }
 
   isSendingChat = false;
   persistState();
   renderChatMessages();
-  renderInspector();
-  renderCrmLog();
+  renderBehindTheScenes();
+  renderSavedConsultations();
   renderHeaderStats();
 }
 
+/**
+ * Descarga las consultas guardadas en una planilla CSV compatible con Excel.
+ *
+ * Precondiciones:
+ * - Existe al menos una consulta guardada en `state.records`.
+ *
+ * Postcondiciones:
+ * - Inicia la descarga del archivo `.csv` o muestra un aviso si el listado está vacío.
+ */
+function exportSavedConsultationsCsv() {
+  if (!state.records.length) {
+    showToast('Probá al menos una consulta en el chat antes de descargar la planilla.');
+    return;
+  }
+
+  const stamp = new Date().toISOString().slice(0, 10);
+  const columns = [
+    { key: 'time', label: 'Hora' },
+    { key: 'motivo', label: 'Motivo' },
+    { key: 'resumen', label: 'Resumen' },
+    { key: 'estado', label: 'Estado' }
+  ];
+
+  exportToCsv(state.records, columns, `consultas-whatsapp-talven-${stamp}`);
+  showToast('Planilla CSV descargada con tus consultas guardadas.');
+}
+
 /* ==========================================================================
- * Renderizado y ejecución — Pestaña 2 (Simulador de Flujos Automatizados)
+ * Renderizado y ejecución — Pestaña 2 (Automatización de tareas repetitivas)
  * ========================================================================== */
 
-function getActiveWorkflowTemplate() {
+function getActiveScenario() {
   return (
-    WORKFLOW_TEMPLATES.find((tpl) => tpl.id === state.workflow.selectedId) || WORKFLOW_TEMPLATES[0]
+    WORKFLOW_SCENARIOS.find((sc) => sc.id === state.workflow.selectedId) || WORKFLOW_SCENARIOS[0]
   );
 }
 
-function renderWorkflowSelector() {
-  const container = document.getElementById('wf-template-selector');
+function renderScenarioSelector() {
+  const container = document.getElementById('wf-scenario-selector');
   if (!container) return;
   const activeId = state.workflow.selectedId;
 
-  container.innerHTML = WORKFLOW_TEMPLATES.map((tpl) => {
-    const isActive = tpl.id === activeId;
+  container.innerHTML = WORKFLOW_SCENARIOS.map((sc) => {
+    const isActive = sc.id === activeId;
     return `
       <button
         type="button"
         class="wf-template-card ${isActive ? 'is-active' : ''}"
-        data-wf-select="${tpl.id}"
+        data-wf-select="${sc.id}"
         aria-pressed="${isActive ? 'true' : 'false'}"
       >
         <div>
-          <div class="wf-template-card__kicker">${escapeHtml(tpl.code)}</div>
-          <div class="wf-template-card__title">${escapeHtml(tpl.title)}</div>
-          <p class="wf-template-card__desc">${escapeHtml(tpl.shortDesc)}</p>
+          <div class="wf-template-card__kicker">${escapeHtml(sc.kicker)}</div>
+          <div class="wf-template-card__title">${escapeHtml(sc.title)}</div>
+          <p class="wf-template-card__desc">${escapeHtml(sc.shortDesc)}</p>
         </div>
         <div class="wf-template-card__saving">
-          Ahorro estimado: ${tpl.weeklyHoursSaved.toFixed(1).replace('.', ',')} hs / semana
+          Ahorro estimado: ${sc.weeklyHoursSaved.toFixed(1).replace('.', ',')} hs por semana
         </div>
       </button>
     `;
   }).join('');
 }
 
-function populateWorkflowInputs(sampleIdx = state.workflow.sampleIndex) {
-  const tpl = getActiveWorkflowTemplate();
-  const safeIdx = sampleIdx % tpl.samples.length;
+function populateScenarioInputs(sampleIdx = state.workflow.sampleIndex) {
+  const sc = getActiveScenario();
+  const safeIdx = sampleIdx % sc.samples.length;
   state.workflow.sampleIndex = safeIdx;
-  const sample = tpl.samples[safeIdx];
+  const sample = sc.samples[safeIdx];
 
-  document.getElementById('wf-label-primary').textContent = tpl.primaryLabel;
-  document.getElementById('wf-label-secondary').textContent = tpl.secondaryLabel;
-  document.getElementById('wf-label-payload').textContent = tpl.payloadLabel;
+  document.getElementById('wf-label-primary').textContent = sc.primaryLabel;
+  document.getElementById('wf-label-secondary').textContent = sc.secondaryLabel;
+  document.getElementById('wf-label-detail').textContent = sc.detailLabel;
 
   const primaryInput = document.getElementById('wf-field-primary');
   const secondarySelect = document.getElementById('wf-field-secondary');
-  const payloadInput = document.getElementById('wf-field-payload');
+  const detailInput = document.getElementById('wf-field-detail');
 
   primaryInput.value = sample.primary;
-  secondarySelect.innerHTML = tpl.secondaryOptions
+  secondarySelect.innerHTML = sc.secondaryOptions
     .map((opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`)
     .join('');
   secondarySelect.value = sample.secondary;
-  payloadInput.value = sample.payload;
+  detailInput.value = sample.detail;
 
-  updateWorkflowImpactSummary();
+  updateSavingsBox();
 }
 
-function updateWorkflowImpactSummary() {
-  const tpl = getActiveWorkflowTemplate();
+function updateSavingsBox() {
+  const sc = getActiveScenario();
   const lastRun =
-    state.workflow.lastRun && state.workflow.lastRun.templateId === tpl.id
+    state.workflow.lastRun && state.workflow.lastRun.scenarioId === sc.id
       ? state.workflow.lastRun
       : null;
 
-  const activeNodes = tpl.nodes.filter(
-    (node) => !node.optional || state.workflow.toggles[node.id] !== false
+  const activeSteps = sc.steps.filter(
+    (step) => !step.optional || state.workflow.toggles[step.id] !== false
   ).length;
 
-  document.getElementById('wf-hours-week').textContent =
-    `${tpl.weeklyHoursSaved.toFixed(1).replace('.', ',')} hs`;
-  document.getElementById('wf-hours-basis').textContent = tpl.hoursBasis;
-  document.getElementById('wf-hours-month').textContent =
-    `${(tpl.weeklyHoursSaved * 4.3).toFixed(0)} hs / mes`;
-  document.getElementById('wf-run-nodes').textContent =
-    `Nodos activos: ${activeNodes} de ${tpl.nodes.length}`;
+  const monthlyHours = Math.round(sc.weeklyHoursSaved * 4.3);
+  const workDays = (monthlyHours / 8).toFixed(1).replace('.', ',');
 
-  if (!lastRun) {
-    document.getElementById('wf-run-status').textContent = 'Sin ejecutar';
-    document.getElementById('wf-run-duration').textContent = '--';
-    document.getElementById('wf-run-timestamp').textContent = 'Ejecutá el flujo para medir';
+  document.getElementById('wf-hours-week').textContent =
+    `${sc.weeklyHoursSaved.toFixed(1).replace('.', ',')} horas`;
+  document.getElementById('wf-hours-basis').textContent = sc.hoursBasis;
+  document.getElementById('wf-hours-month').textContent = `${monthlyHours} hs / mes`;
+  document.getElementById('wf-days-month').textContent =
+    `Equivale a unas ${workDays} jornadas laborales libres por mes.`;
+  document.getElementById('wf-run-steps').textContent =
+    `Pasos activos: ${activeSteps} de ${sc.steps.length}`;
+
+  if (isRunningWorkflow) {
+    document.getElementById('wf-run-status').textContent = 'En proceso';
+    document.getElementById('wf-run-time').textContent = 'Probando...';
+    document.getElementById('wf-run-note').textContent = 'Ejecutando cada paso en orden.';
     return;
   }
 
-  document.getElementById('wf-run-status').textContent = 'Completado';
-  document.getElementById('wf-run-duration').textContent = `${lastRun.totalMs} ms`;
-  document.getElementById('wf-run-timestamp').textContent = `Última corrida: ${lastRun.executedAt}`;
+  if (!lastRun) {
+    document.getElementById('wf-run-status').textContent = 'Sin probar';
+    document.getElementById('wf-run-time').textContent = '--';
+    document.getElementById('wf-run-note').textContent = 'Tocá "Probar automatización" para verlo.';
+    return;
+  }
+
+  document.getElementById('wf-run-status').textContent = 'Listo';
+  document.getElementById('wf-run-time').textContent = lastRun.executedTime;
+  document.getElementById('wf-run-note').textContent = 'Resultado visible paso a paso a la derecha.';
 }
 
-function renderWorkflowPipeline(stepStates = null) {
-  const tpl = getActiveWorkflowTemplate();
+function renderOutcomeMarkup(stepState) {
+  if (!stepState.outcome) return '';
+
+  if (stepState.status === 'disabled') {
+    return `
+      <div class="wf-outcome wf-outcome--muted">
+        ${escapeHtml(stepState.outcome.headline)}
+      </div>
+    `;
+  }
+
+  const itemsMarkup =
+    stepState.outcome.items && stepState.outcome.items.length
+      ? `<ul class="wf-outcome__list">${stepState.outcome.items
+          .map((line) => `<li>${escapeHtml(line)}</li>`)
+          .join('')}</ul>`
+      : '';
+
+  const quoteMarkup = stepState.outcome.quote
+    ? `<div class="wf-outcome__quote">${escapeHtml(stepState.outcome.quote)}</div>`
+    : '';
+
+  return `
+    <div class="wf-outcome">
+      <div class="wf-outcome__headline">${escapeHtml(stepState.outcome.headline)}</div>
+      ${itemsMarkup}
+      ${quoteMarkup}
+    </div>
+  `;
+}
+
+function renderScenarioPipeline(stepStates = null) {
+  const sc = getActiveScenario();
   const listEl = document.getElementById('wf-pipeline-list');
   const badgeEl = document.getElementById('wf-pipeline-badge');
   if (!listEl) return;
 
   const lastRun =
-    !stepStates && state.workflow.lastRun && state.workflow.lastRun.templateId === tpl.id
+    !stepStates && state.workflow.lastRun && state.workflow.lastRun.scenarioId === sc.id
       ? state.workflow.lastRun
       : null;
 
   const resolvedStates =
     stepStates ||
-    tpl.nodes.map((node) => {
+    sc.steps.map((step) => {
       if (lastRun) {
-        const savedStep = lastRun.steps.find((s) => s.id === node.id);
-        if (savedStep) return savedStep;
+        const saved = lastRun.steps.find((s) => s.id === step.id);
+        if (saved) return saved;
       }
-      const isEnabled = !node.optional || state.workflow.toggles[node.id] !== false;
+      const isEnabled = !step.optional || state.workflow.toggles[step.id] !== false;
       return {
-        id: node.id,
-        status: isEnabled ? 'waiting' : 'disabled',
-        durationMs: null,
-        output: null
+        id: step.id,
+        status: isEnabled ? 'pending' : 'disabled',
+        outcome: null
       };
     });
 
   if (isRunningWorkflow) {
     badgeEl.className = 'pill-status pill-status--warn';
-    badgeEl.textContent = 'Ejecutando';
+    badgeEl.textContent = 'En proceso';
   } else if (resolvedStates.some((s) => s.status === 'done')) {
     badgeEl.className = 'pill-status pill-status--ok';
-    badgeEl.textContent = 'Completado';
+    badgeEl.textContent = 'Listo';
   } else {
     badgeEl.className = 'pill-status pill-status--warn';
-    badgeEl.textContent = 'En espera';
+    badgeEl.textContent = 'Pendiente';
   }
 
-  listEl.innerHTML = tpl.nodes
-    .map((node, index) => {
-      const st = resolvedStates[index] || { status: 'waiting', durationMs: null, output: null };
-      const isChecked = !node.optional || state.workflow.toggles[node.id] !== false;
+  listEl.innerHTML = sc.steps
+    .map((step, index) => {
+      const st = resolvedStates[index] || { status: 'pending', outcome: null };
+      const isChecked = !step.optional || state.workflow.toggles[step.id] !== false;
 
-      let nodeClass = 'wf-node';
+      let stepClass = 'wf-step';
       let pillClass = 'pill-status pill-status--warn';
-      let pillText = 'En espera';
+      let pillText = 'Pendiente';
 
       if (st.status === 'running') {
-        nodeClass += ' is-running';
+        stepClass += ' is-running';
         pillClass = 'pill-status pill-status--warn';
-        pillText = 'Ejecutando';
+        pillText = 'En proceso';
       } else if (st.status === 'done') {
-        nodeClass += ' is-done';
+        stepClass += ' is-done';
         pillClass = 'pill-status pill-status--ok';
-        pillText = 'Completado';
-      } else if (st.status === 'skipped' || (!isChecked && st.status === 'disabled')) {
-        nodeClass += ' is-skipped';
+        pillText = 'Listo';
+      } else if (st.status === 'disabled' || !isChecked) {
+        stepClass += ' is-disabled';
         pillClass = 'pill-status pill-status--warn';
-        pillText = st.status === 'skipped' ? 'Omitido' : 'Desactivado';
+        pillText = 'Desactivado';
       }
 
-      const toggleMarkup = node.optional
+      const toggleMarkup = step.optional
         ? `
           <label class="wf-toggle">
             <input
               type="checkbox"
-              data-wf-toggle="${node.id}"
+              data-wf-toggle="${step.id}"
               ${isChecked ? 'checked' : ''}
               ${isRunningWorkflow ? 'disabled' : ''}
             />
-            <span>Opcional</span>
+            <span>${escapeHtml(step.toggleLabel || 'Opcional')}</span>
           </label>
         `
         : '';
 
-      const outputMarkup =
-        st.output !== null
-          ? `<pre class="json-preview">${escapeHtml(JSON.stringify(st.output, null, 2))}</pre>`
-          : '';
-
       return `
-        <div class="wf-node-wrap">
-          <article class="${nodeClass}">
-            <div class="wf-node__head">
-              <div class="wf-node__title-group">
-                <span class="wf-node__step">0${index + 1}</span>
+        <div class="wf-step-wrap">
+          <article class="${stepClass}">
+            <div class="wf-step__head">
+              <div class="wf-step__title-group">
+                <span class="wf-step__num">0${index + 1}</span>
                 <div>
-                  <h3 class="wf-node__title">${escapeHtml(node.title)}</h3>
-                  <p class="wf-node__desc">${escapeHtml(node.desc)}</p>
+                  <h3 class="wf-step__title">${escapeHtml(step.title)}</h3>
+                  <p class="wf-step__desc">${escapeHtml(step.desc)}</p>
                 </div>
               </div>
-              <div class="wf-node__controls">
+              <div class="wf-step__controls">
                 ${toggleMarkup}
-                ${st.durationMs !== null ? `<span class="wf-node__ms">${st.durationMs} ms</span>` : ''}
                 <span class="${pillClass}">${pillText}</span>
               </div>
             </div>
-            ${outputMarkup}
+            ${renderOutcomeMarkup(st)}
           </article>
         </div>
       `;
@@ -1656,27 +1813,27 @@ function renderWorkflowPipeline(stepStates = null) {
 }
 
 /**
- * Ejecuta secuencialmente los nodos de la plantilla seleccionada con animación de estados y salidas JSON reales.
+ * Ejecuta secuencialmente los pasos del escenario elegido mostrando resultados en lenguaje cotidiano.
  *
  * Precondiciones:
- * - Existe una plantilla seleccionada y no hay otra ejecución activa simultáneamente.
+ * - Existe un escenario activo, el campo de detalle no está vacío y no hay otra prueba corriendo.
  *
  * Postcondiciones:
- * - Actualiza cada nodo de `En espera` a `Ejecutando` y luego a `Completado` o `Omitido`.
- * - Guarda el reporte completo en `state.workflow.lastRun` para exportación JSON o PDF.
+ * - Recorre cada paso actualizando su estado (`Pendiente` -> `En proceso` -> `Listo` o `Desactivado`),
+ *   guarda el último resultado en `state.workflow.lastRun` y actualiza los indicadores.
  */
-async function runSelectedWorkflow() {
+async function runSelectedScenario() {
   if (isRunningWorkflow) return;
 
-  const tpl = getActiveWorkflowTemplate();
+  const sc = getActiveScenario();
   const input = {
     primary: document.getElementById('wf-field-primary').value.trim(),
     secondary: document.getElementById('wf-field-secondary').value,
-    payload: document.getElementById('wf-field-payload').value.trim()
+    detail: document.getElementById('wf-field-detail').value.trim()
   };
 
-  if (!input.payload) {
-    showToast('Ingresá un contenido de entrada antes de ejecutar el flujo.');
+  if (!input.detail) {
+    showToast('Escribí o cargá un ejemplo antes de probar la automatización.');
     return;
   }
 
@@ -1686,186 +1843,70 @@ async function runSelectedWorkflow() {
 
   const runBtn = document.getElementById('btn-wf-run');
   runBtn.disabled = true;
-  runBtn.textContent = 'Ejecutando flujo...';
+  runBtn.textContent = 'Probando paso a paso...';
 
-  const stepStates = tpl.nodes.map((node) => ({
-    id: node.id,
-    title: node.title,
-    optional: node.optional,
-    status: 'waiting',
-    durationMs: null,
-    output: null
-  }));
+  const stepStates = sc.steps.map((step) => {
+    const isEnabled = !step.optional || state.workflow.toggles[step.id] !== false;
+    return {
+      id: step.id,
+      status: isEnabled ? 'pending' : 'disabled',
+      outcome: null
+    };
+  });
 
-  renderWorkflowPipeline(stepStates);
+  renderScenarioPipeline(stepStates);
+  updateSavingsBox();
 
   const context = {};
-  let totalMs = 0;
 
-  for (let i = 0; i < tpl.nodes.length; i += 1) {
+  for (let i = 0; i < sc.steps.length; i += 1) {
     if (currentToken !== workflowRunToken) return;
 
-    const node = tpl.nodes[i];
-    const isEnabled = !node.optional || state.workflow.toggles[node.id] !== false;
+    const step = sc.steps[i];
+    const isEnabled = !step.optional || state.workflow.toggles[step.id] !== false;
 
     if (!isEnabled) {
-      stepStates[i].status = 'skipped';
-      stepStates[i].durationMs = 0;
-      stepStates[i].output = {
-        estado: 'nodo_omitido_por_configuracion',
-        motivo: 'El usuario desactivó este nodo opcional antes de ejecutar.'
+      stepStates[i].status = 'disabled';
+      stepStates[i].outcome = {
+        headline: 'Paso desactivado para esta prueba. Podés prenderlo cuando quieras volver a probar.'
       };
-      renderWorkflowPipeline(stepStates);
+      renderScenarioPipeline(stepStates);
       await sleep(160);
       continue;
     }
 
     stepStates[i].status = 'running';
-    renderWorkflowPipeline(stepStates);
+    renderScenarioPipeline(stepStates);
 
-    const actualDelay = node.delayMs + ((i * 47 + input.payload.length * 3) % 120);
-    await sleep(actualDelay);
+    await sleep(step.delayMs);
     if (currentToken !== workflowRunToken) return;
 
-    const output = executeWorkflowNode(tpl.id, node.id, input, context);
-    totalMs += actualDelay;
+    stepStates[i].outcome = executeScenarioStep(sc.id, step.id, input, context);
     stepStates[i].status = 'done';
-    stepStates[i].durationMs = actualDelay;
-    stepStates[i].output = output;
-    renderWorkflowPipeline(stepStates);
+    renderScenarioPipeline(stepStates);
   }
 
   state.workflow.lastRun = {
-    templateId: tpl.id,
-    templateTitle: tpl.title,
-    executedAt: formatIsoStamp(),
-    weeklyHoursSaved: tpl.weeklyHoursSaved,
-    totalMs,
-    input,
+    scenarioId: sc.id,
+    executedTime: formatCurrentTime(),
     steps: stepStates
   };
   state.counters.workflowRuns = (state.counters.workflowRuns || 0) + 1;
 
   isRunningWorkflow = false;
   runBtn.disabled = false;
-  runBtn.textContent = 'Ejecutar flujo paso a paso';
+  runBtn.textContent = 'Probar automatización';
 
   persistState();
-  renderWorkflowPipeline(stepStates);
-  updateWorkflowImpactSummary();
+  renderScenarioPipeline(stepStates);
+  updateSavingsBox();
   renderHeaderStats();
-  showToast(`Flujo completado en ${totalMs} ms.`);
+  showToast('Automatización completada. Revisá el resultado de cada paso.');
 }
 
 /* ==========================================================================
- * Exportaciones (CSV, JSON y PDF) y navegación de pestañas
+ * Navegación de pestañas e inicialización
  * ========================================================================== */
-
-function exportChatLog(format) {
-  if (!state.records.length) {
-    showToast('Enviá al menos una consulta en el chat antes de exportar registros.');
-    return;
-  }
-
-  const stamp = new Date().toISOString().slice(0, 10);
-  if (format === 'json') {
-    exportToJson(
-      {
-        entorno: 'Suite de Automatizacion con IA - TALVEN',
-        exportado: formatIsoStamp(),
-        total_registros: state.records.length,
-        registros: state.records
-      },
-      `talven-ia-registros-${stamp}`
-    );
-    showToast('Archivo JSON de registros descargado.');
-    return;
-  }
-
-  const columns = [
-    { key: 'code', label: 'Codigo', widthRatio: 0.9 },
-    { key: 'time', label: 'Hora', widthRatio: 0.65 },
-    { key: 'type', label: 'Tipo', widthRatio: 1.1 },
-    { key: 'detail', label: 'Detalle capturado', widthRatio: 2.2 },
-    {
-      key: 'amount',
-      label: 'Monto est.',
-      widthRatio: 1.0,
-      format: (val) => (val > 0 ? formatARS(val) : '-')
-    },
-    { key: 'status', label: 'Estado', widthRatio: 1.15 }
-  ];
-
-  if (format === 'csv') {
-    exportToCsv(state.records, columns, `talven-ia-registros-${stamp}`);
-    showToast('Archivo CSV de registros descargado.');
-    return;
-  }
-
-  const totalQuoted = state.records.reduce((acc, rec) => acc + (rec.amount || 0), 0);
-  const escalatedCount = state.records.filter((rec) => rec.statusTone === 'danger').length;
-  exportToPdf({
-    title: 'TALVEN - Registro Automatico de Oportunidades y Tickets',
-    subtitle: `Asistente Comercial WhatsApp | Exportado: ${formatIsoStamp()}`,
-    rows: state.records,
-    columns,
-    filename: `talven-ia-registros-${stamp}`,
-    summaryLines: [
-      `Total de interacciones registradas: ${state.records.length}`,
-      `Derivaciones prioritarias a operador: ${escalatedCount}`,
-      `Volumen estimado en cotizaciones/consultas: ${formatARS(totalQuoted)}`
-    ]
-  });
-  showToast('Reporte PDF de registros descargado.');
-}
-
-function exportWorkflowReport(format) {
-  const tpl = getActiveWorkflowTemplate();
-  const run =
-    state.workflow.lastRun && state.workflow.lastRun.templateId === tpl.id
-      ? state.workflow.lastRun
-      : null;
-
-  if (!run) {
-    showToast('Ejecutá el flujo paso a paso antes de exportar el reporte.');
-    return;
-  }
-
-  const stamp = new Date().toISOString().slice(0, 10);
-  if (format === 'json') {
-    exportToJson(run, `talven-flujo-${tpl.id}-${stamp}`);
-    showToast('Reporte JSON del flujo descargado.');
-    return;
-  }
-
-  const rows = run.steps.map((step, idx) => ({
-    paso: `0${idx + 1}`,
-    nodo: step.title,
-    estado: step.status === 'done' ? 'Completado' : 'Omitido',
-    duracion: `${step.durationMs ?? 0} ms`,
-    resumen: JSON.stringify(step.output || {})
-  }));
-
-  exportToPdf({
-    title: 'TALVEN - Reporte de Ejecucion de Flujo Automatizado',
-    subtitle: `${tpl.title} | Ejecutado: ${run.executedAt}`,
-    rows,
-    columns: [
-      { key: 'paso', label: 'Paso', widthRatio: 0.45 },
-      { key: 'nodo', label: 'Nodo del flujo', widthRatio: 1.55 },
-      { key: 'estado', label: 'Estado', widthRatio: 0.85 },
-      { key: 'duracion', label: 'Tiempo', widthRatio: 0.7 },
-      { key: 'resumen', label: 'Salida generada (JSON)', widthRatio: 2.65 }
-    ],
-    filename: `talven-flujo-${tpl.id}-${stamp}`,
-    summaryLines: [
-      `Origen: ${run.input.primary} | Parametro: ${run.input.secondary}`,
-      `Tiempo total de ejecucion: ${run.totalMs} ms`,
-      `Ahorro operativo estimado: ${tpl.weeklyHoursSaved.toFixed(1)} hs/semana (${(tpl.weeklyHoursSaved * 4.3).toFixed(0)} hs/mes)`
-    ]
-  });
-  showToast('Reporte PDF del flujo descargado.');
-}
 
 function switchTab(tabId) {
   state.activeTab = tabId === 'workflows' ? 'workflows' : 'whatsapp';
@@ -1883,18 +1924,14 @@ function switchTab(tabId) {
   });
 }
 
-/* ==========================================================================
- * Inicialización y enlace de eventos
- * ========================================================================== */
-
 /**
- * Inicializa ambos módulos de la Suite de Automatización con IA y enlaza todos los controles del DOM.
+ * Inicializa ambas pestañas del simulador, restaura el estado guardado y conecta los botones.
  *
  * Precondiciones:
- * - El documento `demos/ia-automatizacion.html` está cargado con todos sus nodos objetivo.
+ * - El documento `demos/ia-automatizacion.html` está cargado con todos sus elementos.
  *
  * Postcondiciones:
- * - Hidrata enlaces de WhatsApp, restaura el estado persistido y deja operativos el chat y el simulador de flujos.
+ * - Hidrata los enlaces de WhatsApp, renderiza chat, historial y escenarios de tareas repetitivas.
  */
 function initIaSuite() {
   hydrateStaticWhatsAppLinks();
@@ -1902,33 +1939,35 @@ function initIaSuite() {
   renderCatalogReference();
   renderQuickPrompts();
   renderChatMessages();
-  renderInspector();
-  renderCrmLog();
+  renderBehindTheScenes();
+  renderSavedConsultations();
 
-  renderWorkflowSelector();
-  populateWorkflowInputs(state.workflow.sampleIndex || 0);
-  renderWorkflowPipeline();
+  renderScenarioSelector();
+  populateScenarioInputs(state.workflow.sampleIndex || 0);
+  renderScenarioPipeline();
   renderHeaderStats();
   switchTab(state.activeTab || 'whatsapp');
 
-  // Navegación entre pestañas
+  // Cambio entre pestañas
   document.querySelectorAll('[data-tab-target]').forEach((btn) => {
     btn.addEventListener('click', () => {
       switchTab(btn.getAttribute('data-tab-target'));
     });
   });
 
-  // Toggle catálogo interno de referencia
+  // Mostrar / ocultar lista de precios que conoce el asistente
   const catalogBtn = document.getElementById('btn-toggle-catalog');
   const catalogDrawer = document.getElementById('wa-catalog-drawer');
   catalogBtn.addEventListener('click', () => {
     const willOpen = catalogDrawer.hidden;
     catalogDrawer.hidden = !willOpen;
     catalogBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-    catalogBtn.textContent = willOpen ? 'Ocultar catálogo' : 'Ver catálogo';
+    catalogBtn.textContent = willOpen
+      ? 'Ocultar lista de precios'
+      : 'Ver lista de precios que conoce el asistente';
   });
 
-  // Consultas rápidas en 1 clic
+  // 5 mensajes de prueba en un clic
   document.getElementById('wa-quick-prompts').addEventListener('click', (event) => {
     const btn = event.target.closest('[data-quick-prompt]');
     if (!btn) return;
@@ -1938,7 +1977,7 @@ function initIaSuite() {
     }
   });
 
-  // Entrada libre del chat
+  // Campo libre del chat
   const composerForm = document.getElementById('wa-composer-form');
   const chatInput = document.getElementById('wa-input');
   composerForm.addEventListener('submit', (event) => {
@@ -1949,10 +1988,8 @@ function initIaSuite() {
     handleSendMessage(text);
   });
 
-  // Exportación y reinicio del registro CRM / Tickets
-  document.getElementById('btn-export-log-csv').addEventListener('click', () => exportChatLog('csv'));
-  document.getElementById('btn-export-log-json').addEventListener('click', () => exportChatLog('json'));
-  document.getElementById('btn-export-log-pdf').addEventListener('click', () => exportChatLog('pdf'));
+  // Descargar planilla CSV y reiniciar chat
+  document.getElementById('btn-export-log-csv').addEventListener('click', exportSavedConsultationsCsv);
   document.getElementById('btn-reset-chat').addEventListener('click', () => {
     if (isSendingChat) return;
     const preservedTab = state.activeTab;
@@ -1964,14 +2001,14 @@ function initIaSuite() {
     state.counters.workflowRuns = preservedRuns;
     persistState();
     renderChatMessages();
-    renderInspector();
-    renderCrmLog();
+    renderBehindTheScenes();
+    renderSavedConsultations();
     renderHeaderStats();
-    showToast('Conversación y registro de oportunidades reiniciados.');
+    showToast('Chat y consultas guardadas reiniciados.');
   });
 
-  // Selector de plantillas de flujo
-  document.getElementById('wf-template-selector').addEventListener('click', (event) => {
+  // Selector de escenarios cotidianos
+  document.getElementById('wf-scenario-selector').addEventListener('click', (event) => {
     const card = event.target.closest('[data-wf-select]');
     if (!card) return;
     const nextId = card.getAttribute('data-wf-select');
@@ -1981,60 +2018,56 @@ function initIaSuite() {
     isRunningWorkflow = false;
     const runBtn = document.getElementById('btn-wf-run');
     runBtn.disabled = false;
-    runBtn.textContent = 'Ejecutar flujo paso a paso';
+    runBtn.textContent = 'Probar automatización';
 
     state.workflow.selectedId = nextId;
     state.workflow.sampleIndex = 0;
     persistState();
-    renderWorkflowSelector();
-    populateWorkflowInputs(0);
-    renderWorkflowPipeline();
+    renderScenarioSelector();
+    populateScenarioInputs(0);
+    renderScenarioPipeline();
   });
 
-  // Cargar ejemplo alternativo
+  // Cargar otro ejemplo
   document.getElementById('btn-wf-alt-sample').addEventListener('click', () => {
-    const tpl = getActiveWorkflowTemplate();
-    const nextIdx = ((state.workflow.sampleIndex || 0) + 1) % tpl.samples.length;
-    populateWorkflowInputs(nextIdx);
+    const sc = getActiveScenario();
+    const nextIdx = ((state.workflow.sampleIndex || 0) + 1) % sc.samples.length;
+    populateScenarioInputs(nextIdx);
     persistState();
-    showToast(`Ejemplo alternativo ${nextIdx + 1} de ${tpl.samples.length} cargado.`);
+    showToast(`Ejemplo ${nextIdx + 1} de ${sc.samples.length} cargado.`);
   });
 
-  // Toggles de nodos opcionales
+  // Prender o apagar pasos opcionales
   document.getElementById('wf-pipeline-list').addEventListener('change', (event) => {
     const checkbox = event.target.closest('[data-wf-toggle]');
     if (!checkbox || isRunningWorkflow) return;
-    const nodeId = checkbox.getAttribute('data-wf-toggle');
-    state.workflow.toggles[nodeId] = checkbox.checked;
-    if (state.workflow.lastRun && state.workflow.lastRun.templateId === state.workflow.selectedId) {
+    const stepId = checkbox.getAttribute('data-wf-toggle');
+    state.workflow.toggles[stepId] = checkbox.checked;
+    if (state.workflow.lastRun && state.workflow.lastRun.scenarioId === state.workflow.selectedId) {
       state.workflow.lastRun = null;
     }
     persistState();
-    renderWorkflowPipeline();
-    updateWorkflowImpactSummary();
+    renderScenarioPipeline();
+    updateSavingsBox();
   });
 
-  // Ejecución y reinicio de flujo
-  document.getElementById('btn-wf-run').addEventListener('click', runSelectedWorkflow);
+  // Probar automatización y limpiar resultado
+  document.getElementById('btn-wf-run').addEventListener('click', runSelectedScenario);
   document.getElementById('btn-wf-reset').addEventListener('click', () => {
     workflowRunToken += 1;
     isRunningWorkflow = false;
     const runBtn = document.getElementById('btn-wf-run');
     runBtn.disabled = false;
-    runBtn.textContent = 'Ejecutar flujo paso a paso';
+    runBtn.textContent = 'Probar automatización';
 
-    if (state.workflow.lastRun && state.workflow.lastRun.templateId === state.workflow.selectedId) {
+    if (state.workflow.lastRun && state.workflow.lastRun.scenarioId === state.workflow.selectedId) {
       state.workflow.lastRun = null;
       persistState();
     }
-    renderWorkflowPipeline();
-    updateWorkflowImpactSummary();
-    showToast('Estado del pipeline restablecido.');
+    renderScenarioPipeline();
+    updateSavingsBox();
+    showToast('Resultado limpiado. Podés volver a probar cuando quieras.');
   });
-
-  // Exportación del reporte de flujo
-  document.getElementById('btn-wf-export-json').addEventListener('click', () => exportWorkflowReport('json'));
-  document.getElementById('btn-wf-export-pdf').addEventListener('click', () => exportWorkflowReport('pdf'));
 }
 
 document.addEventListener('DOMContentLoaded', initIaSuite);
