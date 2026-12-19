@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Casa Sur — Catálogo Comercial Interactivo | Demo Web TALVEN</title>
+    <title>Casa Sur — Sitio Comercial Adaptable por Rubro | Demo Web TALVEN</title>
     <meta
       name="description"
-      content="Entorno interactivo de demostración desarrollado por TALVEN: catálogo comercial con búsqueda en vivo, filtros, carrito de presupuesto, exportación a PDF y envío por WhatsApp."
+      content="Entorno interactivo desarrollado por TALVEN: sitio comercial adaptable por rubro con identidad visual propia, catálogo filtrable, ficha técnica en modal y pedido directo por WhatsApp."
     />
     <meta name="theme-color" content="#0D2630" />
 
@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
 
@@ -31,133 +31,555 @@
         padding-inline: var(--container-gutter);
       }
 
-      /* Cabecera editorial de la marca ficticia Casa Sur */
-      .catalog-hero {
+      /* Selector de rubro dentro de la barra superior TALVEN */
+      .rubro-switcher {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.28rem 0.45rem 0.28rem 0.7rem;
         background-color: var(--color-petrol-900);
+        border: 1px solid var(--color-sand-400);
+        border-radius: var(--radius-xs);
+      }
+
+      .rubro-switcher__label {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--color-sand-400);
+        white-space: nowrap;
+      }
+
+      .rubro-switcher__select {
+        background-color: var(--color-petrol-950);
         color: var(--color-paper-100);
-        border-bottom: 1px solid var(--hairline-on-dark-strong);
+        border: 1px solid var(--hairline-on-dark-strong);
+        border-radius: var(--radius-xs);
+        padding: 0.34rem 0.65rem;
+        font-family: var(--font-body);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .rubro-switcher__select:focus {
+        outline: 2px solid var(--color-sand-400);
+        outline-offset: 1px;
+      }
+
+      /* =====================================================================
+       * Escenario del sitio comercial simulado — 4 identidades independientes
+       * ===================================================================== */
+      .site-stage {
+        --site-bg: #faf6f0;
+        --site-surface: #fffdf9;
+        --site-surface-alt: #f1e9de;
+        --site-brand: #9a4e34;
+        --site-brand-hover: #7f3e28;
+        --site-brand-deep: #5e2c1b;
+        --site-brand-soft: rgba(154, 78, 52, 0.1);
+        --site-accent: #b8844c;
+        --site-accent-soft: rgba(184, 132, 76, 0.16);
+        --site-ink: #251d1a;
+        --site-ink-muted: #5a4c45;
+        --site-ink-subtle: #82726a;
+        --site-on-brand: #fcf8f3;
+        --site-on-brand-muted: #ead8cb;
+        --site-border: rgba(37, 29, 26, 0.12);
+        --site-border-strong: rgba(37, 29, 26, 0.24);
+        --site-font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+        --site-font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        --site-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+        --site-radius: 3px;
+        --site-radius-btn: 3px;
+        --site-radius-pill: 2px;
+        --site-heading-weight: 500;
+        --site-heading-tracking: -0.02em;
+        --site-hero-bg: #f4ece1;
+        --site-hero-ink: #251d1a;
+        --site-hero-muted: #5a4c45;
+        --site-hero-eyebrow: #9a4e34;
+        --site-hero-border: rgba(37, 29, 26, 0.14);
+        --site-stat-bg: #fffdf9;
+        --site-ok-bg: #e7f1ea;
+        --site-ok-border: #adc9b6;
+        --site-ok-ink: #214f34;
+
+        background-color: var(--site-bg);
+        color: var(--site-ink);
+        font-family: var(--site-font-body);
+        min-height: calc(100vh - 58px);
+        transition: background-color 240ms ease, color 240ms ease;
+      }
+
+      /* Tema 1: Casa Sur (Hogar y Mobiliario) — Terracota, lino y nogal */
+      .site-stage[data-theme='hogar'] {
+        --site-bg: #faf6f0;
+        --site-surface: #fffdf9;
+        --site-surface-alt: #f2e9dd;
+        --site-brand: #9a4e34;
+        --site-brand-hover: #7f3e28;
+        --site-brand-deep: #622f1d;
+        --site-brand-soft: rgba(154, 78, 52, 0.1);
+        --site-accent: #b8844c;
+        --site-accent-soft: rgba(184, 132, 76, 0.16);
+        --site-ink: #251d1a;
+        --site-ink-muted: #5b4d46;
+        --site-ink-subtle: #83736b;
+        --site-on-brand: #fcf8f3;
+        --site-on-brand-muted: #f0dfd2;
+        --site-border: rgba(37, 29, 26, 0.12);
+        --site-border-strong: rgba(37, 29, 26, 0.24);
+        --site-font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+        --site-radius: 3px;
+        --site-radius-btn: 3px;
+        --site-radius-pill: 2px;
+        --site-heading-weight: 500;
+        --site-heading-tracking: -0.02em;
+        --site-hero-bg: #f3ebe0;
+        --site-hero-ink: #251d1a;
+        --site-hero-muted: #5b4d46;
+        --site-hero-eyebrow: #9a4e34;
+        --site-hero-border: rgba(37, 29, 26, 0.14);
+        --site-stat-bg: #fffdf9;
+      }
+
+      /* Tema 2: Atelier Bruma (Indumentaria Urbana) — Galería monocroma y salvia */
+      .site-stage[data-theme='indumentaria'] {
+        --site-bg: #ffffff;
+        --site-surface: #ffffff;
+        --site-surface-alt: #f3f3f1;
+        --site-brand: #151515;
+        --site-brand-hover: #2c2c2c;
+        --site-brand-deep: #0b0b0b;
+        --site-brand-soft: rgba(21, 21, 21, 0.06);
+        --site-accent: #4a5d50;
+        --site-accent-soft: rgba(74, 93, 80, 0.13);
+        --site-ink: #151515;
+        --site-ink-muted: #4c4c4a;
+        --site-ink-subtle: #787874;
+        --site-on-brand: #ffffff;
+        --site-on-brand-muted: #cccccc;
+        --site-border: rgba(21, 21, 21, 0.11);
+        --site-border-strong: rgba(21, 21, 21, 0.26);
+        --site-font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        --site-radius: 0px;
+        --site-radius-btn: 0px;
+        --site-radius-pill: 0px;
+        --site-heading-weight: 600;
+        --site-heading-tracking: -0.03em;
+        --site-hero-bg: #f3f3f1;
+        --site-hero-ink: #151515;
+        --site-hero-muted: #4c4c4a;
+        --site-hero-eyebrow: #4a5d50;
+        --site-hero-border: rgba(21, 21, 21, 0.14);
+        --site-stat-bg: #ffffff;
+      }
+
+      /* Tema 3: Almacén del Molino (Gastronomía y Café) — Oliva botánico, crema y ocre */
+      .site-stage[data-theme='gastronomia'] {
+        --site-bg: #fbf7ee;
+        --site-surface: #fffdf8;
+        --site-surface-alt: #f2ead8;
+        --site-brand: #1f3a2c;
+        --site-brand-hover: #172d21;
+        --site-brand-deep: #13241b;
+        --site-brand-soft: rgba(31, 58, 44, 0.09);
+        --site-accent: #b57828;
+        --site-accent-soft: rgba(181, 120, 40, 0.16);
+        --site-ink: #1c261f;
+        --site-ink-muted: #49574d;
+        --site-ink-subtle: #707d74;
+        --site-on-brand: #fbf7ee;
+        --site-on-brand-muted: #c8d6cd;
+        --site-border: rgba(28, 38, 31, 0.13);
+        --site-border-strong: rgba(28, 38, 31, 0.25);
+        --site-font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+        --site-radius: 6px;
+        --site-radius-btn: 5px;
+        --site-radius-pill: 999px;
+        --site-heading-weight: 500;
+        --site-heading-tracking: -0.015em;
+        --site-hero-bg: #1f3a2c;
+        --site-hero-ink: #fbf7ee;
+        --site-hero-muted: #d1ddd5;
+        --site-hero-eyebrow: #e1b26b;
+        --site-hero-border: rgba(251, 247, 238, 0.18);
+        --site-stat-bg: rgba(251, 247, 238, 0.07);
+      }
+
+      /* Tema 4: Núcleo Audio & Setup (Tecnología y Accesorios) — Grafito y cobalto */
+      .site-stage[data-theme='tecnologia'] {
+        --site-bg: #f8fafc;
+        --site-surface: #ffffff;
+        --site-surface-alt: #eef2f7;
+        --site-brand: #171c26;
+        --site-brand-hover: #232b3a;
+        --site-brand-deep: #0f131a;
+        --site-brand-soft: rgba(36, 84, 196, 0.09);
+        --site-accent: #2454c4;
+        --site-accent-soft: rgba(36, 84, 196, 0.14);
+        --site-ink: #171c26;
+        --site-ink-muted: #475569;
+        --site-ink-subtle: #64748b;
+        --site-on-brand: #f8fafc;
+        --site-on-brand-muted: #cbd5e1;
+        --site-border: rgba(23, 28, 38, 0.11);
+        --site-border-strong: rgba(23, 28, 38, 0.22);
+        --site-font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        --site-radius: 8px;
+        --site-radius-btn: 6px;
+        --site-radius-pill: 6px;
+        --site-heading-weight: 700;
+        --site-heading-tracking: -0.03em;
+        --site-hero-bg: #171c26;
+        --site-hero-ink: #f8fafc;
+        --site-hero-muted: #cbd5e1;
+        --site-hero-eyebrow: #7ea6ff;
+        --site-hero-border: rgba(248, 250, 252, 0.14);
+        --site-stat-bg: rgba(255, 255, 255, 0.06);
+      }
+
+      .site-stage h1,
+      .site-stage h2,
+      .site-stage h3,
+      .site-stage h4 {
+        font-family: var(--site-font-display);
+        font-weight: var(--site-heading-weight);
+        letter-spacing: var(--site-heading-tracking);
+        color: inherit;
+      }
+
+      /* Cabecera propia de la tienda simulada */
+      .store-nav {
+        background-color: var(--site-surface);
+        border-bottom: 1px solid var(--site-border);
+      }
+
+      .store-nav__inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        padding-block: 0.95rem;
+      }
+
+      .store-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.85rem;
+      }
+
+      .store-brand__mark {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        background-color: var(--site-brand);
+        color: var(--site-on-brand);
+        border-radius: var(--site-radius);
+        font-family: var(--site-font-mono);
+        font-size: 0.78rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+      }
+
+      .store-brand__name {
+        font-family: var(--site-font-display);
+        font-size: 1.18rem;
+        font-weight: 600;
+        color: var(--site-ink);
+        line-height: 1.15;
+      }
+
+      .store-brand__tagline {
+        font-family: var(--site-font-mono);
+        font-size: 0.68rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--site-ink-subtle);
+        margin-top: 0.1rem;
+      }
+
+      .store-nav__meta {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        flex-wrap: wrap;
+      }
+
+      .store-nav__link {
+        font-size: 0.875rem;
+        color: var(--site-ink-muted);
+        transition: color 160ms ease;
+      }
+
+      .store-nav__link:hover {
+        color: var(--site-brand);
+      }
+
+      .store-nav__cart-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.48rem 0.9rem;
+        background-color: var(--site-surface-alt);
+        border: 1px solid var(--site-border-strong);
+        border-radius: var(--site-radius-btn);
+        font-family: var(--site-font-mono);
+        font-size: 0.78rem;
+        color: var(--site-ink);
+        transition: border-color 160ms ease, background-color 160ms ease;
+      }
+
+      .store-nav__cart-pill:hover {
+        border-color: var(--site-brand);
+      }
+
+      .store-nav__cart-count {
+        display: inline-grid;
+        place-items: center;
+        min-width: 22px;
+        height: 22px;
+        padding-inline: 0.35rem;
+        background-color: var(--site-brand);
+        color: var(--site-on-brand);
+        border-radius: var(--site-radius-pill);
+        font-size: 0.72rem;
+      }
+
+      /* Hero editorial adaptable */
+      .store-hero {
+        background-color: var(--site-hero-bg);
+        color: var(--site-hero-ink);
+        border-bottom: 1px solid var(--site-hero-border);
         padding-block: clamp(2.5rem, 5vw, 4rem);
       }
 
-      .catalog-hero__grid {
+      .store-hero__grid {
         display: grid;
-        grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.85fr);
         gap: 2rem 3rem;
         align-items: end;
       }
 
-      .catalog-hero__brand {
+      .store-eyebrow {
         display: inline-flex;
         align-items: center;
-        gap: 0.75rem;
-        margin-bottom: 1rem;
+        gap: 0.6rem;
+        font-family: var(--site-font-mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: var(--site-hero-eyebrow);
       }
 
-      .catalog-hero__mark {
-        width: 34px;
-        height: 34px;
-        border: 1px solid var(--color-sand-400);
-        display: grid;
-        place-items: center;
-        color: var(--color-sand-400);
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
-        letter-spacing: 0.08em;
+      .store-eyebrow::before {
+        content: '';
+        width: 18px;
+        height: 1.5px;
+        background-color: currentColor;
       }
 
-      .catalog-hero__title {
-        font-size: var(--text-3xl);
-        color: var(--color-paper-100);
-        max-width: 18ch;
-      }
-
-      .catalog-hero__lead {
+      .store-hero__title {
         margin-top: 0.9rem;
-        font-size: var(--text-base);
-        color: var(--color-ink-300);
-        max-width: 54ch;
+        font-size: clamp(2rem, 3.6vw, 3rem);
+        line-height: 1.1;
+        max-width: 19ch;
+        color: var(--site-hero-ink);
       }
 
-      .catalog-hero__stats {
+      .store-hero__lead {
+        margin-top: 1rem;
+        font-size: 1rem;
+        line-height: 1.6;
+        color: var(--site-hero-muted);
+        max-width: 55ch;
+      }
+
+      .store-hero__stats {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        border: 1px solid var(--hairline-on-dark-strong);
-        background-color: var(--color-petrol-950);
+        border: 1px solid var(--site-hero-border);
+        border-radius: var(--site-radius);
+        background-color: var(--site-stat-bg);
+        overflow: hidden;
       }
 
-      .catalog-stat {
+      .store-stat {
         padding: 1rem 1.05rem;
-        border-right: 1px solid var(--hairline-on-dark);
+        border-right: 1px solid var(--site-hero-border);
       }
 
-      .catalog-stat:last-child {
+      .store-stat:last-child {
         border-right: 0;
       }
 
-      .catalog-stat__k {
-        font-family: var(--font-mono);
-        font-size: 0.65rem;
+      .store-stat__k {
+        font-family: var(--site-font-mono);
+        font-size: 0.66rem;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--color-sand-400);
+        color: var(--site-hero-eyebrow);
       }
 
-      .catalog-stat__v {
+      .store-stat__v {
         margin-top: 0.35rem;
-        font-family: var(--font-display);
-        font-size: 1.05rem;
+        font-family: var(--site-font-display);
+        font-size: 1.08rem;
         font-weight: 600;
-        color: var(--color-paper-100);
+        color: var(--site-hero-ink);
       }
 
-      /* Barra de controles de filtrado */
+      /* Botones propios del sitio simulado */
+      .site-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+        padding: 0.76rem 1.2rem;
+        border-radius: var(--site-radius-btn);
+        border: 1px solid transparent;
+        font-family: var(--site-font-body);
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+      }
+
+      .site-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .site-btn--primary {
+        background-color: var(--site-brand);
+        border-color: var(--site-brand);
+        color: var(--site-on-brand);
+      }
+
+      .site-btn--primary:hover:not(:disabled) {
+        background-color: var(--site-brand-hover);
+        border-color: var(--site-brand-hover);
+      }
+
+      .site-btn--accent {
+        background-color: var(--site-accent);
+        border-color: var(--site-accent);
+        color: #ffffff;
+      }
+
+      .site-btn--accent:hover:not(:disabled) {
+        filter: brightness(0.92);
+      }
+
+      .site-btn--outline {
+        background-color: transparent;
+        border-color: var(--site-border-strong);
+        color: var(--site-ink);
+      }
+
+      .site-btn--outline:hover:not(:disabled) {
+        border-color: var(--site-brand);
+        background-color: var(--site-brand-soft);
+      }
+
+      .site-btn--sm {
+        padding: 0.56rem 0.9rem;
+        font-size: 0.8125rem;
+      }
+
+      /* Barra de filtros del catálogo */
       .catalog-controls {
-        background-color: var(--color-paper-50);
-        border-bottom: 1px solid var(--hairline-on-light-strong);
+        background-color: var(--site-surface);
+        border-bottom: 1px solid var(--site-border);
         padding-block: 1.25rem;
       }
 
       .catalog-controls__top {
         display: grid;
-        grid-template-columns: minmax(0, 1.4fr) minmax(210px, 0.5fr) auto;
-        gap: 0.85rem;
+        grid-template-columns: minmax(0, 1.45fr) minmax(210px, 0.55fr);
+        gap: 0.9rem;
         align-items: end;
+      }
+
+      .site-field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+
+      .site-field__label {
+        font-family: var(--site-font-mono);
+        font-size: 0.6875rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--site-ink-subtle);
+      }
+
+      .site-input,
+      .site-select,
+      .site-textarea {
+        width: 100%;
+        padding: 0.64rem 0.8rem;
+        background-color: var(--site-bg);
+        border: 1px solid var(--site-border-strong);
+        border-radius: var(--site-radius);
+        font-size: 0.875rem;
+        color: var(--site-ink);
+        transition: border-color 160ms ease, background-color 160ms ease;
+      }
+
+      .site-input:focus,
+      .site-select:focus,
+      .site-textarea:focus {
+        outline: none;
+        border-color: var(--site-brand);
+        background-color: var(--site-surface);
+      }
+
+      .site-textarea {
+        resize: vertical;
+        min-height: 70px;
       }
 
       .catalog-search-wrap {
         position: relative;
       }
 
-      .catalog-search-wrap .field__input {
+      .catalog-search-wrap .site-input {
         padding-left: 2.35rem;
-        padding-right: 2.4rem;
+        padding-right: 4.5rem;
       }
 
       .catalog-search-icon {
         position: absolute;
-        left: 0.78rem;
-        bottom: 0.68rem;
+        left: 0.8rem;
+        bottom: 0.7rem;
         width: 16px;
         height: 16px;
-        color: var(--color-ink-500);
+        color: var(--site-ink-subtle);
         pointer-events: none;
       }
 
       .catalog-search-clear {
         position: absolute;
-        right: 0.5rem;
+        right: 0.55rem;
         bottom: 0.45rem;
         border: 0;
         background: transparent;
-        color: var(--color-ink-500);
-        font-family: var(--font-mono);
+        color: var(--site-ink-subtle);
+        font-family: var(--site-font-mono);
         font-size: 0.72rem;
-        padding: 0.25rem 0.4rem;
+        padding: 0.25rem 0.45rem;
         cursor: pointer;
       }
 
       .catalog-search-clear:hover {
-        color: var(--color-ink-900);
+        color: var(--site-brand);
       }
 
       .catalog-categories {
@@ -168,7 +590,7 @@
         gap: 0.85rem;
         margin-top: 1rem;
         padding-top: 1rem;
-        border-top: 1px solid var(--hairline-on-light);
+        border-top: 1px solid var(--site-border);
       }
 
       .cat-pills {
@@ -181,45 +603,45 @@
         display: inline-flex;
         align-items: center;
         gap: 0.45rem;
-        padding: 0.45rem 0.85rem;
+        padding: 0.45rem 0.88rem;
         background-color: transparent;
-        border: 1px solid var(--hairline-on-light-strong);
-        border-radius: var(--radius-xs);
+        border: 1px solid var(--site-border-strong);
+        border-radius: var(--site-radius-pill);
         font-size: 0.8125rem;
-        color: var(--color-ink-700);
+        color: var(--site-ink-muted);
         cursor: pointer;
-        transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+        transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
       }
 
       .cat-pill:hover {
-        border-color: var(--color-petrol-900);
-        color: var(--color-ink-900);
+        border-color: var(--site-brand);
+        color: var(--site-ink);
       }
 
       .cat-pill.is-active {
-        background-color: var(--color-petrol-900);
-        border-color: var(--color-petrol-900);
-        color: var(--color-paper-100);
+        background-color: var(--site-brand);
+        border-color: var(--site-brand);
+        color: var(--site-on-brand);
       }
 
       .cat-pill__count {
-        font-family: var(--font-mono);
+        font-family: var(--site-font-mono);
         font-size: 0.6875rem;
-        opacity: 0.8;
+        opacity: 0.78;
       }
 
       .catalog-results-meta {
-        font-family: var(--font-mono);
+        font-family: var(--site-font-mono);
         font-size: 0.75rem;
-        color: var(--color-ink-500);
+        color: var(--site-ink-subtle);
       }
 
-      /* Grilla principal: catálogo + panel lateral de presupuesto */
+      /* Layout principal: productos + resumen de pedido lateral */
       .catalog-layout {
         padding-block: clamp(2rem, 4vw, 3.25rem);
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 370px;
-        gap: 1.75rem;
+        grid-template-columns: minmax(0, 1fr) 375px;
+        gap: 1.85rem;
         align-items: start;
       }
 
@@ -230,23 +652,26 @@
       }
 
       .product-card {
-        background-color: var(--color-paper-50);
-        border: 1px solid var(--hairline-on-light-strong);
+        background-color: var(--site-surface);
+        border: 1px solid var(--site-border);
+        border-radius: var(--site-radius);
         display: flex;
         flex-direction: column;
-        transition: border-color var(--transition-fast), transform var(--transition-fast);
+        overflow: hidden;
+        transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
       }
 
       .product-card:hover {
-        border-color: var(--color-petrol-900);
+        border-color: var(--site-brand);
         transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.06);
       }
 
       .product-card__visual {
         position: relative;
         aspect-ratio: 16 / 10;
-        background-color: var(--color-paper-200);
-        border-bottom: 1px solid var(--hairline-on-light);
+        background-color: var(--site-surface-alt);
+        border-bottom: 1px solid var(--site-border);
         overflow: hidden;
         cursor: pointer;
       }
@@ -260,12 +685,13 @@
         position: absolute;
         top: 0.75rem;
         left: 0.75rem;
-        padding: 0.22rem 0.5rem;
-        background-color: var(--color-petrol-900);
-        color: var(--color-sand-400);
-        font-family: var(--font-mono);
-        font-size: 0.65rem;
-        letter-spacing: 0.1em;
+        padding: 0.22rem 0.55rem;
+        background-color: var(--site-brand);
+        color: var(--site-on-brand);
+        border-radius: var(--site-radius-pill);
+        font-family: var(--site-font-mono);
+        font-size: 0.64rem;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
       }
 
@@ -274,7 +700,7 @@
         display: flex;
         flex-direction: column;
         flex: 1;
-        gap: 0.65rem;
+        gap: 0.6rem;
       }
 
       .product-card__meta {
@@ -282,21 +708,23 @@
         align-items: center;
         justify-content: space-between;
         gap: 0.5rem;
-        font-family: var(--font-mono);
+        font-family: var(--site-font-mono);
         font-size: 0.6875rem;
         letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: var(--color-ink-500);
+        color: var(--site-ink-subtle);
       }
 
       .product-card__title {
-        font-size: 1.075rem;
-        color: var(--color-ink-900);
+        font-size: 1.125rem;
+        line-height: 1.25;
+        color: var(--site-ink);
       }
 
       .product-card__desc {
-        font-size: var(--text-sm);
-        color: var(--color-ink-700);
+        font-size: 0.875rem;
+        line-height: 1.55;
+        color: var(--site-ink-muted);
         flex: 1;
       }
 
@@ -306,99 +734,141 @@
         justify-content: space-between;
         gap: 0.75rem;
         padding-top: 0.75rem;
-        border-top: 1px solid var(--hairline-on-light);
+        border-top: 1px solid var(--site-border);
       }
 
       .product-card__price {
-        font-family: var(--font-display);
-        font-size: 1.25rem;
+        font-family: var(--site-font-display);
+        font-size: 1.28rem;
         font-weight: 600;
-        color: var(--color-ink-900);
+        color: var(--site-ink);
       }
 
       .product-card__stock {
-        font-family: var(--font-mono);
+        font-family: var(--site-font-mono);
         font-size: 0.7rem;
-        color: var(--color-ink-500);
+        color: var(--site-ink-subtle);
       }
 
       .product-card__actions {
         display: grid;
         grid-template-columns: 1fr auto;
         gap: 0.5rem;
-        margin-top: 0.25rem;
+        margin-top: 0.3rem;
       }
 
       .empty-state {
         grid-column: 1 / -1;
-        background-color: var(--color-paper-50);
-        border: 1px dashed var(--hairline-on-light-strong);
+        background-color: var(--site-surface);
+        border: 1px dashed var(--site-border-strong);
+        border-radius: var(--site-radius);
         padding: 3rem 1.5rem;
         text-align: center;
       }
 
       .empty-state__title {
-        font-size: var(--text-xl);
-        color: var(--color-ink-900);
+        font-size: 1.3rem;
+        color: var(--site-ink);
       }
 
       .empty-state__text {
         margin-top: 0.5rem;
-        font-size: var(--text-sm);
-        color: var(--color-ink-500);
+        font-size: 0.875rem;
+        color: var(--site-ink-muted);
       }
 
-      /* Panel lateral de pedido / presupuesto */
-      .quote-panel {
+      /* Panel lateral de pedido */
+      .order-panel {
         position: sticky;
-        top: 76px;
-        background-color: var(--color-paper-50);
-        border: 1px solid var(--hairline-on-light-strong);
+        top: 74px;
+        background-color: var(--site-surface);
+        border: 1px solid var(--site-border-strong);
+        border-radius: var(--site-radius);
+        overflow: hidden;
         display: flex;
         flex-direction: column;
       }
 
-      .quote-panel__head {
-        background-color: var(--color-petrol-900);
-        color: var(--color-paper-100);
-        padding: 1.15rem 1.25rem;
+      .order-panel__head {
+        background-color: var(--site-brand);
+        color: var(--site-on-brand);
+        padding: 1.1rem 1.25rem;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 0.75rem;
       }
 
-      .quote-panel__title {
-        font-size: 1rem;
-        color: var(--color-paper-100);
-      }
-
-      .quote-panel__kicker {
-        font-family: var(--font-mono);
+      .order-panel__kicker {
+        font-family: var(--site-font-mono);
         font-size: 0.65rem;
-        letter-spacing: 0.12em;
+        letter-spacing: 0.11em;
         text-transform: uppercase;
-        color: var(--color-sand-400);
+        color: var(--site-on-brand-muted);
       }
 
-      .quote-count-badge {
-        font-family: var(--font-mono);
+      .order-panel__title {
+        margin-top: 0.15rem;
+        font-size: 1.1rem;
+        color: var(--site-on-brand);
+      }
+
+      .order-count-badge {
+        font-family: var(--site-font-mono);
         font-size: 0.75rem;
-        padding: 0.22rem 0.55rem;
-        border: 1px solid var(--color-sand-400);
-        color: var(--color-sand-400);
+        padding: 0.24rem 0.58rem;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: var(--site-radius-pill);
+        color: var(--site-on-brand);
       }
 
-      /* Barra de umbral de envío bonificado */
+      /* Banner de confirmación de pedido en pantalla */
+      .order-confirm-banner {
+        margin: 1rem 1.25rem 0;
+        padding: 0.95rem 1rem;
+        background-color: var(--site-ok-bg);
+        border: 1px solid var(--site-ok-border);
+        border-radius: var(--site-radius);
+        color: var(--site-ok-ink);
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+
+      .order-confirm-banner__head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 0.5rem;
+      }
+
+      .order-confirm-banner__code {
+        font-family: var(--site-font-mono);
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+      }
+
+      .order-confirm-banner__title {
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+
+      .order-confirm-banner__text {
+        font-size: 0.8rem;
+        line-height: 1.45;
+      }
+
+      /* Barra de progreso de envío bonificado */
       .shipping-meter {
         padding: 0.95rem 1.25rem;
-        background-color: var(--color-paper-200);
-        border-bottom: 1px solid var(--hairline-on-light);
+        background-color: var(--site-surface-alt);
+        border-bottom: 1px solid var(--site-border);
       }
 
       .shipping-meter__text {
         font-size: 0.78rem;
-        color: var(--color-ink-700);
+        color: var(--site-ink-muted);
         display: flex;
         justify-content: space-between;
         gap: 0.5rem;
@@ -407,67 +877,83 @@
       .shipping-meter__track {
         margin-top: 0.5rem;
         height: 6px;
-        background-color: var(--color-paper-300);
+        background-color: var(--site-border);
+        border-radius: 999px;
         overflow: hidden;
       }
 
       .shipping-meter__fill {
         height: 100%;
         width: 0%;
-        background-color: var(--color-petrol-900);
-        transition: width var(--transition-base), background-color var(--transition-base);
+        background-color: var(--site-brand);
+        transition: width 260ms ease, background-color 260ms ease;
       }
 
       .shipping-meter__fill.is-free {
-        background-color: #2b6446;
+        background-color: #276742;
       }
 
-      .quote-items {
-        padding: 0.5rem 1.25rem;
-        max-height: 310px;
+      .order-items {
+        padding: 0.4rem 1.25rem;
+        max-height: 290px;
         overflow-y: auto;
       }
 
-      .quote-empty {
+      .order-empty {
         padding: 1.75rem 0.5rem;
         text-align: center;
-        font-size: var(--text-sm);
-        color: var(--color-ink-500);
+        font-size: 0.875rem;
+        color: var(--site-ink-subtle);
       }
 
-      .quote-item {
+      .order-item {
         padding-block: 0.85rem;
-        border-bottom: 1px solid var(--hairline-on-light);
+        border-bottom: 1px solid var(--site-border);
         display: flex;
         flex-direction: column;
         gap: 0.45rem;
       }
 
-      .quote-item:last-child {
+      .order-item:last-child {
         border-bottom: 0;
       }
 
-      .quote-item__top {
+      .order-item__top {
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
         gap: 0.5rem;
       }
 
-      .quote-item__name {
+      .order-item__name {
         font-size: 0.875rem;
         font-weight: 500;
-        color: var(--color-ink-900);
+        color: var(--site-ink);
         line-height: 1.3;
       }
 
-      .quote-item__sku {
-        font-family: var(--font-mono);
+      .order-item__sku {
+        font-family: var(--site-font-mono);
         font-size: 0.65rem;
-        color: var(--color-ink-500);
+        color: var(--site-ink-subtle);
       }
 
-      .quote-item__bottom {
+      .order-item__remove {
+        border: 1px solid var(--site-border-strong);
+        background: transparent;
+        border-radius: var(--site-radius-btn);
+        padding: 0.18rem 0.45rem;
+        font-size: 0.72rem;
+        color: var(--site-ink-muted);
+        cursor: pointer;
+      }
+
+      .order-item__remove:hover {
+        border-color: #8b2e24;
+        color: #8b2e24;
+      }
+
+      .order-item__bottom {
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -477,8 +963,10 @@
       .qty-stepper {
         display: inline-flex;
         align-items: center;
-        border: 1px solid var(--hairline-on-light-strong);
-        background-color: #ffffff;
+        border: 1px solid var(--site-border-strong);
+        border-radius: var(--site-radius-btn);
+        background-color: var(--site-surface);
+        overflow: hidden;
       }
 
       .qty-stepper__btn {
@@ -487,14 +975,14 @@
         border: 0;
         background: transparent;
         cursor: pointer;
-        font-family: var(--font-mono);
+        font-family: var(--site-font-mono);
         font-size: 0.875rem;
-        color: var(--color-ink-900);
+        color: var(--site-ink);
       }
 
       .qty-stepper__btn:hover:not(:disabled) {
-        background-color: var(--color-petrol-900);
-        color: var(--color-paper-100);
+        background-color: var(--site-brand);
+        color: var(--site-on-brand);
       }
 
       .qty-stepper__btn:disabled {
@@ -505,82 +993,120 @@
       .qty-stepper__val {
         min-width: 30px;
         text-align: center;
-        font-family: var(--font-mono);
+        font-family: var(--site-font-mono);
         font-size: 0.78rem;
-        border-inline: 1px solid var(--hairline-on-light);
+        border-inline: 1px solid var(--site-border);
         line-height: 28px;
       }
 
-      .quote-item__subtotal {
-        font-family: var(--font-mono);
+      .order-item__subtotal {
+        font-family: var(--site-font-mono);
         font-size: 0.8125rem;
         font-weight: 500;
-        color: var(--color-ink-900);
+        color: var(--site-ink);
       }
 
-      .quote-panel__footer {
+      .order-panel__footer {
         padding: 1.1rem 1.25rem 1.25rem;
-        border-top: 1px solid var(--hairline-on-light-strong);
+        border-top: 1px solid var(--site-border-strong);
         display: flex;
         flex-direction: column;
-        gap: 0.85rem;
+        gap: 0.9rem;
       }
 
-      .quote-totals {
+      .order-totals {
         display: flex;
         flex-direction: column;
         gap: 0.4rem;
-        font-size: var(--text-sm);
+        font-size: 0.875rem;
       }
 
-      .quote-totals__row {
+      .order-totals__row {
         display: flex;
         justify-content: space-between;
-        color: var(--color-ink-700);
+        color: var(--site-ink-muted);
       }
 
-      .quote-totals__row--grand {
+      .order-totals__row--grand {
         margin-top: 0.35rem;
         padding-top: 0.55rem;
-        border-top: 1px solid var(--hairline-on-light-strong);
-        font-family: var(--font-display);
-        font-size: 1.15rem;
+        border-top: 1px solid var(--site-border-strong);
+        font-family: var(--site-font-display);
+        font-size: 1.2rem;
         font-weight: 600;
-        color: var(--color-ink-900);
+        color: var(--site-ink);
       }
 
-      .quote-actions {
+      .order-customer-fields {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        padding-top: 0.5rem;
+        border-top: 1px solid var(--site-border);
+      }
+
+      .order-actions {
         display: flex;
         flex-direction: column;
         gap: 0.55rem;
       }
 
-      .quote-actions .btn {
+      .order-actions .site-btn {
         width: 100%;
       }
 
-      .quote-actions__secondary {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        gap: 0.5rem;
+      /* Modal de detalle de producto tematizado según el rubro activo */
+      .site-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        background-color: rgba(15, 15, 18, 0.64);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.25rem;
       }
 
-      /* Detalle dentro del modal */
-      .modal-product-preview {
-        aspect-ratio: 16 / 9;
-        background-color: var(--color-paper-200);
-        border: 1px solid var(--hairline-on-light);
+      .site-modal {
+        width: 100%;
+        max-width: 620px;
+        max-height: 90vh;
+        overflow-y: auto;
+        background-color: var(--site-surface);
+        color: var(--site-ink);
+        border: 1px solid var(--site-border-strong);
+        border-radius: var(--site-radius);
+        padding: 1.55rem;
+        box-shadow: 0 24px 54px rgba(0, 0, 0, 0.28);
+      }
+
+      .site-modal__head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-bottom: 0.9rem;
         margin-bottom: 1.1rem;
+        border-bottom: 1px solid var(--site-border);
       }
 
-      .modal-product-preview svg {
+      .site-modal__preview {
+        aspect-ratio: 16 / 9;
+        background-color: var(--site-surface-alt);
+        border: 1px solid var(--site-border);
+        border-radius: var(--site-radius);
+        margin-bottom: 1.1rem;
+        overflow: hidden;
+      }
+
+      .site-modal__preview svg {
         width: 100%;
         height: 100%;
       }
 
       .modal-specs {
         margin-top: 1rem;
-        border-top: 1px solid var(--hairline-on-light);
+        border-top: 1px solid var(--site-border);
       }
 
       .modal-specs__row {
@@ -588,32 +1114,44 @@
         justify-content: space-between;
         gap: 1rem;
         padding-block: 0.55rem;
-        border-bottom: 1px solid var(--hairline-on-light);
-        font-size: var(--text-sm);
+        border-bottom: 1px solid var(--site-border);
+        font-size: 0.875rem;
       }
 
       .modal-specs__k {
-        font-family: var(--font-mono);
+        font-family: var(--site-font-mono);
         font-size: 0.72rem;
         text-transform: uppercase;
         letter-spacing: 0.06em;
-        color: var(--color-ink-500);
+        color: var(--site-ink-subtle);
       }
 
       .modal-specs__v {
-        color: var(--color-ink-900);
+        color: var(--site-ink);
         text-align: right;
       }
 
-      .demo-footer {
-        border-top: 1px solid var(--hairline-on-light-strong);
-        background-color: var(--color-paper-200);
-        padding-block: 1.75rem;
-        font-size: var(--text-sm);
-        color: var(--color-ink-700);
+      .site-modal__foot {
+        margin-top: 1.35rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--site-border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
       }
 
-      .demo-footer__inner {
+      /* Pie propio de la tienda simulada */
+      .store-footer {
+        border-top: 1px solid var(--site-border-strong);
+        background-color: var(--site-surface-alt);
+        padding-block: 1.75rem;
+        font-size: 0.875rem;
+        color: var(--site-ink-muted);
+      }
+
+      .store-footer__inner {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -621,47 +1159,30 @@
         gap: 1rem;
       }
 
-      .mobile-cart-jump {
-        display: none;
-      }
-
       @media (max-width: 1080px) {
-        .catalog-hero__grid {
-          grid-template-columns: 1fr;
-        }
-
+        .store-hero__grid,
         .catalog-layout {
           grid-template-columns: 1fr;
         }
 
-        .quote-panel {
+        .order-panel {
           position: static;
-        }
-
-        .mobile-cart-jump {
-          display: inline-flex;
         }
       }
 
       @media (max-width: 720px) {
-        .catalog-controls__top {
+        .catalog-controls__top,
+        .product-grid,
+        .store-hero__stats {
           grid-template-columns: 1fr;
         }
 
-        .product-grid {
-          grid-template-columns: 1fr;
-        }
-
-        .catalog-hero__stats {
-          grid-template-columns: 1fr;
-        }
-
-        .catalog-stat {
+        .store-stat {
           border-right: 0;
-          border-bottom: 1px solid var(--hairline-on-dark);
+          border-bottom: 1px solid var(--site-hero-border);
         }
 
-        .catalog-stat:last-child {
+        .store-stat:last-child {
           border-bottom: 0;
         }
       }
@@ -670,8 +1191,8 @@
   <body>
     <a class="skip-link" href="#catalogo-principal">Ir al catálogo</a>
 
-    <!-- Barra superior de entorno de prueba TALVEN -->
-    <header class="demo-topbar" aria-label="Navegación de entorno de prueba">
+    <!-- Barra superior exclusiva de TALVEN con selector de rubro -->
+    <header class="demo-topbar" aria-label="Controles del entorno de prueba TALVEN">
       <div class="container demo-topbar__inner">
         <div class="demo-topbar__left">
           <a class="demo-back" href="index.html">
@@ -681,15 +1202,26 @@
             Volver a pruebas
           </a>
           <a class="demo-back" href="../index.html">Sitio TALVEN</a>
-          <span class="demo-badge">Demo Web 01 · Catálogo Comercial</span>
+          <span class="demo-badge">Demo Web 01 · Sitio Comercial</span>
         </div>
 
         <div class="demo-topbar__actions">
+          <div class="rubro-switcher">
+            <label class="rubro-switcher__label" for="rubro-select">Rubro</label>
+            <select id="rubro-select" class="rubro-switcher__select" aria-label="Elegir rubro de ejemplo">
+              <option value="hogar">Casa Sur — Hogar y Mobiliario</option>
+              <option value="indumentaria">Atelier Bruma — Indumentaria Urbana</option>
+              <option value="gastronomia">Almacén del Molino — Gastronomía y Café</option>
+              <option value="tecnologia">Núcleo Audio &amp; Setup — Tecnología</option>
+            </select>
+          </div>
+
           <a
+            id="topbar-talven-cta"
             class="btn btn--primary btn--sm"
             href="#contacto"
             data-whatsapp-link
-            data-whatsapp-message="Hola equipo de TALVEN, probé la demo de catálogo comercial (Casa Sur) y quiero una web así para mi negocio."
+            data-whatsapp-message="Hola equipo de TALVEN, probé la demo de sitio comercial adaptable por rubro y quiero una web así para mi negocio."
           >
             Quiero una web así
           </a>
@@ -697,203 +1229,264 @@
       </div>
     </header>
 
-    <!-- Hero de la marca ficticia Casa Sur -->
-    <section class="catalog-hero">
-      <div class="container catalog-hero__grid">
-        <div>
-          <div class="catalog-hero__brand">
-            <span class="catalog-hero__mark" aria-hidden="true">CS</span>
-            <span class="eyebrow" style="color: var(--color-sand-400)">Casa Sur · Equipamiento y Objetos</span>
+    <!-- Sitio comercial simulado (identidad 100% adaptable según data-theme) -->
+    <div id="site-stage" class="site-stage" data-theme="hogar">
+      <!-- Navegación propia de la marca simulada -->
+      <nav class="store-nav" aria-label="Navegación de la tienda de ejemplo">
+        <div class="container store-nav__inner">
+          <div class="store-brand">
+            <span id="store-brand-mark" class="store-brand__mark" aria-hidden="true">CS</span>
+            <div>
+              <div id="store-brand-name" class="store-brand__name">Casa Sur</div>
+              <div id="store-brand-tagline" class="store-brand__tagline">Hogar y Mobiliario · Envíos a todo el país</div>
+            </div>
           </div>
-          <h1 class="catalog-hero__title">Objetos de línea sobria para espacios de trabajo y vivienda.</h1>
-          <p class="catalog-hero__lead">
-            Explorá el catálogo de ejemplo, filtrá por categoría o precio, armá tu pedido y descargá un presupuesto en
-            PDF o envialo directo por WhatsApp con el detalle exacto.
-          </p>
-        </div>
 
-        <div class="catalog-hero__stats" aria-label="Condiciones comerciales de ejemplo">
-          <div class="catalog-stat">
-            <div class="catalog-stat__k">Línea actual</div>
-            <div class="catalog-stat__v" id="hero-total-items">10 piezas</div>
-          </div>
-          <div class="catalog-stat">
-            <div class="catalog-stat__k">Envío bonificado</div>
-            <div class="catalog-stat__v">Desde $ 280.000</div>
-          </div>
-          <div class="catalog-stat">
-            <div class="catalog-stat__k">Presupuestos</div>
-            <div class="catalog-stat__v">PDF y WhatsApp</div>
+          <div class="store-nav__meta">
+            <a class="store-nav__link" href="#catalogo-principal">Catálogo</a>
+            <a class="store-nav__link" href="#panel-pedido">Envíos y medios</a>
+            <a class="store-nav__cart-pill" href="#panel-pedido" aria-label="Ir al resumen de tu pedido">
+              <span>Tu pedido</span>
+              <span id="nav-cart-count" class="store-nav__cart-count">0</span>
+            </a>
           </div>
         </div>
-      </div>
-    </section>
+      </nav>
 
-    <!-- Controles de búsqueda, ordenamiento y categorías -->
-    <section class="catalog-controls" aria-label="Filtros del catálogo">
-      <div class="container">
-        <div class="catalog-controls__top">
-          <div class="field catalog-search-wrap">
-            <label class="field__label" for="catalog-search">Buscar por producto, SKU o material</label>
-            <svg class="catalog-search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6" />
-              <path d="M13.5 13.5L17.5 17.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />
-            </svg>
-            <input
-              id="catalog-search"
-              class="field__input"
-              type="search"
-              placeholder="Ej: lámpara, roble, CS-MOB-04, lino..."
-              autocomplete="off"
-            />
-            <button id="catalog-search-clear" class="catalog-search-clear" type="button" hidden aria-label="Limpiar búsqueda">
-              Limpiar
-            </button>
+      <!-- Hero de la marca activa -->
+      <section class="store-hero">
+        <div class="container store-hero__grid">
+          <div>
+            <span id="hero-eyebrow" class="store-eyebrow">Colección permanente · Palermo, CABA</span>
+            <h1 id="hero-title" class="store-hero__title">Objetos nobles y mobiliario pensado para durar en casa.</h1>
+            <p id="hero-lead" class="store-hero__lead">
+              Explorá nuestras líneas de iluminación, mobiliario y textiles. Elegí tus piezas, revisá sus medidas y
+              confirmá tu pedido online o envialo directo por WhatsApp.
+            </p>
           </div>
 
-          <div class="field">
-            <label class="field__label" for="catalog-sort">Ordenar por</label>
-            <select id="catalog-sort" class="field__select">
-              <option value="featured">Destacados</option>
-              <option value="price-asc">Menor precio</option>
-              <option value="price-desc">Mayor precio</option>
-              <option value="name-asc">Nombre (A-Z)</option>
-            </select>
+          <div class="store-hero__stats" aria-label="Condiciones comerciales del comercio">
+            <div class="store-stat">
+              <div class="store-stat__k" id="stat-1-label">Catálogo activo</div>
+              <div class="store-stat__v" id="stat-1-value">7 piezas</div>
+            </div>
+            <div class="store-stat">
+              <div class="store-stat__k" id="stat-2-label">Envío bonificado</div>
+              <div class="store-stat__v" id="stat-2-value">Desde $ 260.000</div>
+            </div>
+            <div class="store-stat">
+              <div class="store-stat__k" id="stat-3-label">Atención directa</div>
+              <div class="store-stat__v" id="stat-3-value">Pedido por WhatsApp</div>
+            </div>
           </div>
-
-          <a class="btn btn--dark btn--sm mobile-cart-jump" href="#panel-presupuesto">
-            Ver pedido (<span id="mobile-cart-count">0</span>)
-          </a>
         </div>
-
-        <div class="catalog-categories">
-          <div id="category-filters" class="cat-pills" role="group" aria-label="Filtrar por categoría"></div>
-          <div id="results-meta" class="catalog-results-meta" aria-live="polite"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Grilla principal + Panel lateral de pedido -->
-    <main id="catalogo-principal" class="container catalog-layout">
-      <section aria-label="Listado de productos">
-        <div id="product-grid" class="product-grid"></div>
       </section>
 
-      <aside id="panel-presupuesto" class="quote-panel" aria-label="Resumen de pedido y presupuesto">
-        <div class="quote-panel__head">
-          <div>
-            <div class="quote-panel__kicker">Casa Sur · Pedido online</div>
-            <h2 class="quote-panel__title">Tu presupuesto</h2>
+      <!-- Barra de búsqueda, ordenamiento y filtros por categoría -->
+      <section class="catalog-controls" aria-label="Filtros del catálogo">
+        <div class="container">
+          <div class="catalog-controls__top">
+            <div class="site-field catalog-search-wrap">
+              <label class="site-field__label" for="catalog-search">Buscar producto, código o característica</label>
+              <svg class="catalog-search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6" />
+                <path d="M13.5 13.5L17.5 17.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />
+              </svg>
+              <input
+                id="catalog-search"
+                class="site-input"
+                type="search"
+                placeholder="Ej: lámpara, roble, lino, CS-MOB-04..."
+                autocomplete="off"
+              />
+              <button
+                id="catalog-search-clear"
+                class="catalog-search-clear"
+                type="button"
+                hidden
+                aria-label="Limpiar búsqueda"
+              >
+                Limpiar
+              </button>
+            </div>
+
+            <div class="site-field">
+              <label class="site-field__label" for="catalog-sort">Ordenar por</label>
+              <select id="catalog-sort" class="site-select">
+                <option value="featured">Destacados</option>
+                <option value="price-asc">Menor precio</option>
+                <option value="price-desc">Mayor precio</option>
+                <option value="name-asc">Nombre (A-Z)</option>
+              </select>
+            </div>
           </div>
-          <span id="quote-count-badge" class="quote-count-badge">0 u.</span>
+
+          <div class="catalog-categories">
+            <div id="category-filters" class="cat-pills" role="group" aria-label="Filtrar por categoría"></div>
+            <div id="results-meta" class="catalog-results-meta" aria-live="polite"></div>
+          </div>
         </div>
+      </section>
 
-        <div class="shipping-meter">
-          <div class="shipping-meter__text">
-            <span id="shipping-meter-label">Sumá $ 280.000 para envío bonificado</span>
-            <strong id="shipping-meter-pct">0%</strong>
-          </div>
-          <div class="shipping-meter__track" aria-hidden="true">
-            <div id="shipping-meter-fill" class="shipping-meter__fill"></div>
-          </div>
-        </div>
+      <!-- Catálogo + Resumen lateral de pedido -->
+      <main id="catalogo-principal" class="container catalog-layout">
+        <section aria-label="Listado de productos">
+          <div id="product-grid" class="product-grid"></div>
+        </section>
 
-        <div id="quote-items" class="quote-items" aria-live="polite"></div>
-
-        <div class="quote-panel__footer">
-          <div class="field">
-            <label class="field__label" for="quote-client-name">Nombre o empresa (opcional para el PDF)</label>
-            <input
-              id="quote-client-name"
-              class="field__input"
-              type="text"
-              placeholder="Ej: Estudio Norte SRL"
-              maxlength="80"
-            />
-          </div>
-
-          <div class="quote-totals">
-            <div class="quote-totals__row">
-              <span>Subtotal</span>
-              <span id="quote-subtotal">$ 0</span>
+        <aside id="panel-pedido" class="order-panel" aria-label="Resumen de pedido online">
+          <div class="order-panel__head">
+            <div>
+              <div id="order-panel-kicker" class="order-panel__kicker">Casa Sur · Pedido online</div>
+              <h2 class="order-panel__title">Tu pedido</h2>
             </div>
-            <div class="quote-totals__row">
-              <span>Envío estimado</span>
-              <span id="quote-shipping">-</span>
+            <span id="order-count-badge" class="order-count-badge">0 u.</span>
+          </div>
+
+          <div class="shipping-meter">
+            <div class="shipping-meter__text">
+              <span id="shipping-meter-label">Sumá $ 260.000 para envío bonificado</span>
+              <strong id="shipping-meter-pct">0%</strong>
             </div>
-            <div class="quote-totals__row quote-totals__row--grand">
-              <span>Total</span>
-              <span id="quote-total">$ 0</span>
+            <div class="shipping-meter__track" aria-hidden="true">
+              <div id="shipping-meter-fill" class="shipping-meter__fill"></div>
             </div>
           </div>
 
-          <div class="quote-actions">
-            <button id="btn-send-whatsapp" class="btn btn--primary" type="button">
-              Enviar pedido por WhatsApp
+          <!-- Banner de confirmación en pantalla tras confirmar pedido de prueba -->
+          <div id="order-confirm-banner" class="order-confirm-banner" role="status" aria-live="polite" hidden>
+            <div class="order-confirm-banner__head">
+              <span class="order-confirm-banner__title">Pedido de prueba confirmado</span>
+              <span id="confirm-order-code" class="order-confirm-banner__code"></span>
+            </div>
+            <p id="confirm-order-summary" class="order-confirm-banner__text"></p>
+          </div>
+
+          <div id="order-items" class="order-items"></div>
+
+          <div class="order-panel__footer">
+            <div class="order-totals">
+              <div class="order-totals__row">
+                <span>Subtotal productos</span>
+                <span id="order-subtotal">$ 0</span>
+              </div>
+              <div class="order-totals__row">
+                <span>Envío estimado</span>
+                <span id="order-shipping">$ 0</span>
+              </div>
+              <div class="order-totals__row order-totals__row--grand">
+                <span>Total estimado</span>
+                <span id="order-total">$ 0</span>
+              </div>
+            </div>
+
+            <div class="order-customer-fields">
+              <div class="site-field">
+                <label class="site-field__label" for="customer-name">Tu nombre (opcional)</label>
+                <input
+                  id="customer-name"
+                  class="site-input"
+                  type="text"
+                  placeholder="Ej: Lucía Fernández"
+                  autocomplete="name"
+                />
+              </div>
+              <div class="site-field">
+                <label class="site-field__label" for="customer-note">Barrio, dirección o aclaración (opcional)</label>
+                <textarea
+                  id="customer-note"
+                  class="site-textarea"
+                  placeholder="Ej: Retiro por local o envío a Caballito después de las 15 h."
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="order-actions">
+              <button id="btn-confirm-order" class="site-btn site-btn--primary" type="button" disabled>
+                Confirmar pedido de prueba
+              </button>
+              <a
+                id="btn-send-whatsapp"
+                class="site-btn site-btn--accent"
+                href="#panel-pedido"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-disabled="true"
+              >
+                Enviar pedido por WhatsApp
+              </a>
+              <button id="btn-clear-order" class="site-btn site-btn--outline site-btn--sm" type="button" disabled>
+                Vaciar pedido
+              </button>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <!-- Modal accesible de detalle de producto -->
+      <div
+        id="product-modal-backdrop"
+        class="site-modal-backdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-product-title"
+        hidden
+      >
+        <div class="site-modal">
+          <div class="site-modal__head">
+            <div>
+              <div id="modal-product-sku" class="site-field__label"></div>
+              <h3 id="modal-product-title" style="margin-top: 0.25rem; font-size: 1.45rem"></h3>
+            </div>
+            <button
+              id="modal-close-btn"
+              class="site-btn site-btn--outline site-btn--sm"
+              type="button"
+              aria-label="Cerrar ficha de producto"
+            >
+              Cerrar
             </button>
-            <div class="quote-actions__secondary">
-              <button id="btn-export-pdf" class="btn btn--dark btn--sm" type="button">
-                Exportar PDF
-              </button>
-              <button id="btn-clear-cart" class="btn btn--ghost-dark btn--sm" type="button">
-                Vaciar
+          </div>
+
+          <div id="modal-product-preview" class="site-modal__preview"></div>
+
+          <p id="modal-product-desc" style="font-size: 0.92rem; line-height: 1.6; color: var(--site-ink-muted)"></p>
+
+          <div id="modal-product-specs" class="modal-specs"></div>
+
+          <div class="site-modal__foot">
+            <div>
+              <div class="site-field__label">Precio unitario</div>
+              <div id="modal-product-price" style="font-family: var(--site-font-display); font-size: 1.4rem; font-weight: 600"></div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap">
+              <div class="qty-stepper" aria-label="Cantidad a sumar">
+                <button id="modal-qty-dec" class="qty-stepper__btn" type="button" aria-label="Restar unidad">-</button>
+                <span id="modal-qty-val" class="qty-stepper__val">1</span>
+                <button id="modal-qty-inc" class="qty-stepper__btn" type="button" aria-label="Sumar unidad">+</button>
+              </div>
+              <button id="modal-add-btn" class="site-btn site-btn--primary" type="button">
+                Agregar al pedido
               </button>
             </div>
           </div>
         </div>
-      </aside>
-    </main>
-
-    <!-- Pie de demostración -->
-    <footer class="demo-footer">
-      <div class="container demo-footer__inner">
-        <span>Casa Sur es una marca ficticia creada como demostración interactiva de desarrollo web por TALVEN.</span>
-        <a
-          class="text-link"
-          href="#contacto"
-          data-whatsapp-link
-          data-whatsapp-message="Hola TALVEN, quiero desarrollar un catálogo web a medida para mis productos."
-        >
-          Consultar por un catálogo a medida
-        </a>
       </div>
-    </footer>
 
-    <!-- Modal de detalle de producto -->
-    <div id="product-modal-backdrop" class="demo-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-product-title">
-      <div class="demo-modal">
-        <div class="demo-modal__head">
-          <div>
-            <div id="modal-product-meta" class="product-card__meta"></div>
-            <h2 id="modal-product-title" style="margin-top: 0.25rem; font-size: var(--text-xl)"></h2>
-          </div>
-          <button id="modal-close-btn" class="action-link" type="button" aria-label="Cerrar detalle">Cerrar</button>
+      <!-- Pie de la marca ficticia -->
+      <footer class="store-footer">
+        <div class="container store-footer__inner">
+          <p id="store-footer-brand">
+            <strong>Casa Sur</strong> — Comercio ficticio de ejemplo. Cambiá el rubro desde la barra superior para ver
+            cómo cambia por completo la identidad visual y el catálogo.
+          </p>
+          <p>Entorno interactivo desarrollado por TALVEN. Los precios y stocks son ilustrativos.</p>
         </div>
-
-        <div id="modal-product-preview" class="modal-product-preview"></div>
-        <p id="modal-product-desc" style="font-size: var(--text-sm); color: var(--color-ink-700)"></p>
-
-        <div id="modal-product-specs" class="modal-specs"></div>
-
-        <div class="demo-modal__foot" style="justify-content: space-between; align-items: center; flex-wrap: wrap">
-          <div>
-            <div id="modal-product-price" style="font-family: var(--font-display); font-size: 1.35rem; font-weight: 600"></div>
-            <div id="modal-product-stock" class="product-card__stock"></div>
-          </div>
-          <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap">
-            <div class="qty-stepper" aria-label="Cantidad a agregar">
-              <button id="modal-qty-dec" class="qty-stepper__btn" type="button" aria-label="Restar cantidad">-</button>
-              <span id="modal-qty-val" class="qty-stepper__val">1</span>
-              <button id="modal-qty-inc" class="qty-stepper__btn" type="button" aria-label="Sumar cantidad">+</button>
-            </div>
-            <button id="modal-add-btn" class="btn btn--dark btn--sm" type="button">Agregar al pedido</button>
-          </div>
-        </div>
-      </div>
+      </footer>
     </div>
 
-    <!-- Notificación emergente -->
-    <div id="demo-toast" class="demo-toast" hidden role="status" aria-live="polite"></div>
+    <div id="demo-toast" class="demo-toast" role="status" aria-live="polite" hidden></div>
 
     <script type="module" src="../js/demos/webCatalogo.js"></script>
   </body>
