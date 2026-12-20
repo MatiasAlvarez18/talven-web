@@ -22,9 +22,10 @@
     <link rel="stylesheet" href="../css/base.css" />
     <link rel="stylesheet" href="../css/components.css" />
     <link rel="stylesheet" href="../css/demos.css" />
+    <link rel="stylesheet" href="../css/motion.css" />
 
     <style>
-      /* Refinamientos específicos de la Aplicación de Gestión Operativa / POS */
+      /* Refinamientos específicos de la Aplicación de Gestión Operativa / POS — Estética Desktop Nativa */
       .demo-topbar__inner {
         width: 100%;
         max-width: 1400px;
@@ -50,17 +51,87 @@
         background-color: var(--color-petrol-800);
         color: var(--color-paper-100);
         border: 1px solid var(--hairline-on-dark-strong);
-        border-radius: var(--radius-xs);
+        border-radius: 6px;
         padding: 0.4rem 0.7rem;
         font-size: 0.8125rem;
         cursor: pointer;
-        transition: border-color var(--transition-fast);
+        transition: border-color var(--transition-fast), background-color var(--transition-fast);
       }
 
       .topbar-select:hover,
       .topbar-select:focus {
         outline: none;
         border-color: var(--color-sand-400);
+        background-color: var(--color-petrol-700);
+      }
+
+      /* Profundidad atmosférica y elevación tipo ventana nativa macOS */
+      .desktop-stage {
+        background-color: #091b23;
+        background-image:
+          radial-gradient(ellipse 68% 52% at 18% 10%, rgba(28, 68, 84, 0.48) 0%, transparent 65%),
+          radial-gradient(ellipse 52% 46% at 86% 88%, rgba(201, 186, 155, 0.11) 0%, transparent 62%);
+      }
+
+      .desktop-window {
+        border-radius: 8px;
+        border: 1px solid rgba(244, 241, 234, 0.16);
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.08) inset,
+          0 28px 70px -14px rgba(2, 10, 14, 0.66),
+          0 10px 26px -6px rgba(2, 10, 14, 0.38);
+      }
+
+      .desktop-titlebar {
+        background: linear-gradient(180deg, #12313d 0%, var(--color-petrol-900) 100%);
+        padding: 0.68rem 1.1rem;
+      }
+
+      .desktop-titlebar__dot {
+        width: 11px;
+        height: 11px;
+        border: 0;
+        opacity: 0.82;
+      }
+
+      .desktop-titlebar__dot:nth-child(1) {
+        background-color: #c96f63;
+      }
+
+      .desktop-titlebar__dot:nth-child(2) {
+        background-color: #d4b472;
+      }
+
+      .desktop-titlebar__dot:nth-child(3) {
+        background-color: #6ea98a;
+      }
+
+      .kbd-chip {
+        border-radius: 4px;
+        background-color: rgba(9, 28, 36, 0.45);
+      }
+
+      .desktop-window .btn,
+      .desktop-window .field__input,
+      .desktop-window .field__select,
+      .desktop-window .action-link,
+      .desktop-window .panel-box,
+      .desktop-window .kpi-card,
+      .desktop-window .dropzone,
+      .demo-topbar .btn,
+      .demo-modal,
+      .demo-modal .btn,
+      .demo-toast {
+        border-radius: 6px;
+      }
+
+      .desktop-window .panel-box,
+      .desktop-window .kpi-card {
+        background-color: #ffffff;
+        border-color: rgba(17, 35, 43, 0.13);
+        box-shadow:
+          0 1px 2px rgba(13, 38, 48, 0.04),
+          0 6px 18px -8px rgba(13, 38, 48, 0.08);
       }
 
       .desktop-titlebar__left {
@@ -92,23 +163,30 @@
         padding: 0.52rem 0.9rem;
         background-color: var(--color-paper-50);
         border: 1px solid var(--hairline-on-light-strong);
-        border-radius: var(--radius-xs);
+        border-radius: 6px;
         font-size: 0.8125rem;
         font-weight: 500;
         color: var(--color-ink-700);
         cursor: pointer;
-        transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+        transition:
+          background-color var(--transition-fast),
+          color var(--transition-fast),
+          border-color var(--transition-fast),
+          transform var(--transition-fast),
+          box-shadow var(--transition-fast);
       }
 
       .app-mode-tab:hover {
         border-color: var(--color-petrol-900);
         color: var(--color-ink-900);
+        background-color: #ffffff;
       }
 
       .app-mode-tab.is-active {
         background-color: var(--color-petrol-900);
         border-color: var(--color-petrol-900);
         color: var(--color-paper-100);
+        box-shadow: 0 4px 12px rgba(13, 38, 48, 0.16);
       }
 
       .app-mode-tab__badge {
@@ -164,7 +242,7 @@
         padding: 0.34rem 0.72rem;
         background-color: var(--color-paper-50);
         border: 1px solid var(--hairline-on-light-strong);
-        border-radius: var(--radius-xs);
+        border-radius: 6px;
         font-size: 0.78rem;
         color: var(--color-ink-700);
         cursor: pointer;
@@ -195,26 +273,55 @@
         gap: 0.65rem;
         text-align: left;
         padding: 0.95rem 1rem;
-        background-color: var(--color-paper-50);
-        border: 1px solid var(--hairline-on-light-strong);
-        border-radius: var(--radius-xs);
+        background-color: #ffffff;
+        border: 1px solid rgba(17, 35, 43, 0.14);
+        border-radius: 6px;
         cursor: pointer;
-        transition: border-color var(--transition-fast), transform var(--transition-fast), background-color var(--transition-fast);
+        box-shadow:
+          0 1px 2px rgba(13, 38, 48, 0.04),
+          0 4px 12px -4px rgba(13, 38, 48, 0.06);
+        transition:
+          border-color var(--transition-fast),
+          transform 160ms var(--ease-architectural),
+          background-color var(--transition-fast),
+          box-shadow var(--transition-fast);
       }
 
       .pos-card:hover {
-        border-color: var(--color-petrol-900);
+        border-color: var(--color-petrol-700);
         background-color: #ffffff;
-        transform: translateY(-1px);
+        transform: translateY(-2px);
+        box-shadow:
+          0 2px 4px rgba(13, 38, 48, 0.06),
+          0 12px 24px -8px rgba(13, 38, 48, 0.14);
+      }
+
+      .pos-card:hover .pos-card__add {
+        color: var(--color-petrol-900);
       }
 
       .pos-card:active {
-        transform: translateY(0);
+        transform: scale(0.98);
+        box-shadow: 0 2px 6px rgba(13, 38, 48, 0.1);
+      }
+
+      .pos-card.is-clicked {
+        border-color: var(--color-petrol-900);
+        background-color: #fbf7ee;
+        box-shadow:
+          0 0 0 2px rgba(201, 186, 155, 0.65),
+          0 8px 18px -6px rgba(13, 38, 48, 0.14);
       }
 
       .pos-card.is-out {
         opacity: 0.62;
         background-color: var(--color-paper-200);
+        box-shadow: none;
+      }
+
+      .pos-card.is-out:hover {
+        transform: none;
+        box-shadow: none;
       }
 
       .pos-card__top {
@@ -312,14 +419,106 @@
         color: var(--color-ink-500);
       }
 
+      @keyframes posTicketRowIn {
+        from {
+          opacity: 0;
+          transform: translateX(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      @keyframes posTotalFlash {
+        0% {
+          background-color: rgba(201, 186, 155, 0.42);
+        }
+        100% {
+          background-color: transparent;
+        }
+      }
+
+      @keyframes appModalBackdropIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes appModalScaleIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px) scale(0.97);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      @keyframes appToastIn {
+        from {
+          opacity: 0;
+          transform: translate(-50%, 8px);
+        }
+        to {
+          opacity: 1;
+          transform: translate(-50%, 0);
+        }
+      }
+
       .ticket-row {
         display: flex;
         flex-direction: column;
         gap: 0.4rem;
         padding: 0.65rem 0.7rem;
         background-color: #ffffff;
-        border: 1px solid var(--hairline-on-light);
-        border-radius: var(--radius-xs);
+        border: 1px solid rgba(17, 35, 43, 0.13);
+        border-radius: 6px;
+        box-shadow: 0 1px 2px rgba(13, 38, 48, 0.04);
+        transition: border-color var(--transition-fast), background-color var(--transition-fast);
+      }
+
+      .ticket-row--new {
+        animation: posTicketRowIn 260ms var(--ease-architectural) both;
+      }
+
+      .ticket-row--updated {
+        animation: talvenRowFlash 680ms var(--ease-architectural);
+      }
+
+      .ticket-total-flash {
+        border-radius: 4px;
+        padding-inline: 0.25rem;
+        margin-inline: -0.25rem;
+        animation: posTotalFlash 520ms var(--ease-architectural);
+      }
+
+      .demo-modal-backdrop {
+        backdrop-filter: blur(4px);
+        animation: appModalBackdropIn 200ms var(--ease-architectural) both;
+      }
+
+      .demo-modal {
+        animation: appModalScaleIn 240ms var(--ease-architectural) both;
+      }
+
+      .demo-toast {
+        animation: appToastIn 220ms var(--ease-architectural) both;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .ticket-row--new,
+        .ticket-row--updated,
+        .ticket-total-flash,
+        .demo-modal-backdrop,
+        .demo-modal,
+        .demo-toast {
+          animation: none !important;
+        }
       }
 
       .ticket-row__top {
@@ -364,11 +563,12 @@
         justify-content: center;
         background-color: var(--color-paper-100);
         border: 1px solid var(--hairline-on-light-strong);
-        border-radius: var(--radius-xs);
+        border-radius: 5px;
         font-family: var(--font-mono);
         font-size: 0.85rem;
         cursor: pointer;
         color: var(--color-ink-900);
+        transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
       }
 
       .qty-stepper__btn:hover {
@@ -455,7 +655,7 @@
         border: 1px solid #ddb0a9;
         color: #7c2c23;
         font-size: 0.8125rem;
-        border-radius: var(--radius-xs);
+        border-radius: 6px;
       }
 
       .import-preview {
@@ -465,7 +665,7 @@
         border: 1px solid #b7d5c3;
         color: #1c4c34;
         font-size: 0.8125rem;
-        border-radius: var(--radius-xs);
+        border-radius: 6px;
       }
 
       .import-preview__list {
@@ -494,7 +694,7 @@
         padding: 0.85rem 1rem;
         background-color: #ffffff;
         border: 1px solid var(--hairline-on-light);
-        border-radius: var(--radius-xs);
+        border-radius: 6px;
       }
 
       .history-kpis {
