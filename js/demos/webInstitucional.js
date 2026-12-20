@@ -32,6 +32,9 @@ export const RUBRO_PROFILES = Object.freeze({
       'Acompañamos a profesionales independientes, pymes y sociedades con liquidación mensual clara, alertas tempranas de vencimientos y reportes comprensibles.',
     heroCtaPrimary: 'Estimar abono mensual',
     heroCtaSecondary: 'Reservar consulta online',
+    heroImage: '../assets/images/demos/inst-contable.jpg',
+    heroImageAlt: 'Sala ejecutiva de Estudio Vera & Asociados con mesa de reuniones y documentación contable',
+    heroPhotoTag: 'Oficina Central · CABA',
     credentials: [
       { k: 'Trayectoria', v: '+14 años en pymes y servicios' },
       { k: 'Matriculación', v: 'CPCECABA · Tomo 392' },
@@ -231,6 +234,9 @@ export const RUBRO_PROFILES = Object.freeze({
       'Combinamos odontología preventiva, ortodoncia invisible e implantología guiada con escaneo 3D sin pastas molestas. Estimá tu consulta o reservá turno online en menos de un minuto.',
     heroCtaPrimary: 'Estimar tratamiento',
     heroCtaSecondary: 'Reservar turno online',
+    heroImage: '../assets/images/demos/inst-salud.jpg',
+    heroImageAlt: 'Consultorio luminoso de Centro Dental Alvear con equipamiento de odontología digital',
+    heroPhotoTag: 'Consultorio Digital · Recoleta',
     credentials: [
       { k: 'Equipo clínico', v: '6 odontólogos especialistas' },
       { k: 'Diagnóstico', v: 'Escáner intraoral 3D propio' },
@@ -428,6 +434,9 @@ export const RUBRO_PROFILES = Object.freeze({
       'Proyectamos viviendas unifamiliares, reformas integrales y locales comerciales cuidando luz natural, materialidad y costos desde el primer croquis hasta la entrega de llaves.',
     heroCtaPrimary: 'Estimar proyecto y obra',
     heroCtaSecondary: 'Agendar reunión inicial',
+    heroImage: '../assets/images/demos/inst-arquitectura.jpg',
+    heroImageAlt: 'Estudio de arquitectura Méndez + Obra con maquetas, planos y luz natural',
+    heroPhotoTag: 'Estudio Palermo · Obra y Proyecto',
     credentials: [
       { k: 'Superficie proyectada', v: '+42.000 m² construidos' },
       { k: 'Matrícula profesional', v: 'CPAU · Matrícula 28.410' },
@@ -624,6 +633,9 @@ export const RUBRO_PROFILES = Object.freeze({
       'Asesoramos a socios, pymes y profesionales en constitución societaria, contratos comerciales, relaciones laborales y propiedad intelectual con diagnósticos concretos y confidencialidad estricta.',
     heroCtaPrimary: 'Estimar honorarios legales',
     heroCtaSecondary: 'Reservar consulta legal',
+    heroImage: '../assets/images/demos/inst-juridico.jpg',
+    heroImageAlt: 'Despacho jurídico de Ríos & Socios con biblioteca y mesa de directorio en madera oscura',
+    heroPhotoTag: 'Estudio Jurídico · Tribunales, CABA',
     credentials: [
       { k: 'Matriculación', v: 'CPACF · Tomo 104 Folio 812' },
       { k: 'Experiencia', v: '+18 años en derecho empresario' },
@@ -917,6 +929,103 @@ function persistRubroBookings() {
   saveDemoState(STORAGE_PREFIX + state.rubroId, state.bookings);
 }
 
+let activeHeroSlot = 'a';
+let heroSwapToken = 0;
+
+/**
+ * Sincroniza la barra superior `.scroll-progress` con el desplazamiento vertical del sitio.
+ *
+ * Precondiciones:
+ * - Existe el elemento `#scroll-progress` en el DOM.
+ *
+ * Postcondiciones:
+ * - Actualiza `transform: scaleX(...)` en respuesta a `scroll` y `resize` sin bloquear el hilo principal.
+ */
+function initScrollProgress() {
+  const bar = document.getElementById('scroll-progress');
+  if (!bar) return;
+
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+    bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+  };
+
+  const requestUpdate = () => {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(update);
+  };
+
+  window.addEventListener('scroll', requestUpdate, { passive: true });
+  window.addEventListener('resize', requestUpdate, { passive: true });
+  update();
+}
+
+/**
+ * Actualiza la fotografía principal del estudio/consultorio con crossfade y zoom-settle suave.
+ *
+ * Precondiciones:
+ * - `profile` incluye `heroImage`, `heroImageAlt` y `heroPhotoTag`.
+ * - Existen `#inst-hero-photo-a` y `#inst-hero-photo-b` en el DOM.
+ *
+ * Postcondiciones:
+ * - Precarga y muestra la fotografía real de la profesión activa y actualiza su etiqueta superior.
+ */
+function updateHeroPhoto(profile, isInitial = false) {
+  const imgA = document.getElementById('inst-hero-photo-a');
+  const imgB = document.getElementById('inst-hero-photo-b');
+  const tagEl = document.getElementById('inst-hero-photo-tag');
+
+  if (tagEl) tagEl.textContent = profile.heroPhotoTag;
+  if (!imgA || !imgB) return;
+
+  const token = ++heroSwapToken;
+  const currentImg = activeHeroSlot === 'a' ? imgA : imgB;
+  const nextImg = activeHeroSlot === 'a' ? imgB : imgA;
+
+  if (isInitial) {
+    currentImg.classList.remove('is-active');
+    currentImg.src = profile.heroImage;
+    currentImg.alt = profile.heroImageAlt;
+    currentImg.removeAttribute('aria-hidden');
+    nextImg.classList.remove('is-active');
+    nextImg.setAttribute('aria-hidden', 'true');
+    void currentImg.offsetWidth;
+    window.requestAnimationFrame(() => {
+      if (token === heroSwapToken) {
+        currentImg.classList.add('is-active');
+      }
+    });
+    return;
+  }
+
+  const commitSwap = () => {
+    if (token !== heroSwapToken) return;
+    nextImg.src = profile.heroImage;
+    nextImg.alt = profile.heroImageAlt;
+    nextImg.removeAttribute('aria-hidden');
+    nextImg.classList.remove('is-active');
+    void nextImg.offsetWidth;
+    nextImg.classList.add('is-active');
+
+    currentImg.classList.remove('is-active');
+    currentImg.setAttribute('aria-hidden', 'true');
+    activeHeroSlot = activeHeroSlot === 'a' ? 'b' : 'a';
+  };
+
+  const preloader = new Image();
+  preloader.onload = commitSwap;
+  preloader.onerror = commitSwap;
+  preloader.src = profile.heroImage;
+  if (preloader.complete) {
+    commitSwap();
+  }
+}
+
 /**
  * Aplica al DOM toda la identidad visual, cabecera, hero, credenciales y pilares del rubro activo.
  *
@@ -924,9 +1033,9 @@ function persistRubroBookings() {
  * - `state.rubroId` corresponde a un perfil válido en `RUBRO_PROFILES`.
  *
  * Postcondiciones:
- * - Actualiza `data-theme`, `<title>`, marca, hero, credenciales, pilares y enlace CTA de TALVEN.
+ * - Actualiza `data-theme`, `<title>`, marca, hero, fotografía de estudio, credenciales, pilares y enlace CTA de TALVEN.
  */
-function renderIdentityAndHero() {
+function renderIdentityAndHero(isInitial = false) {
   const profile = getActiveProfile();
   const stage = document.getElementById('site-stage');
   if (stage) stage.setAttribute('data-theme', profile.theme);
@@ -959,6 +1068,8 @@ function renderIdentityAndHero() {
   setText('booking-title', profile.booking.title);
   setText('booking-lead', profile.booking.lead);
   setText('client-extra-label', profile.booking.extraLabel);
+
+  updateHeroPhoto(profile, isInitial);
 
   const extraInput = document.getElementById('client-extra');
   if (extraInput) extraInput.placeholder = profile.booking.extraPlaceholder;
@@ -1008,7 +1119,7 @@ function renderIdentityAndHero() {
   }
 }
 
-function renderServices() {
+function renderServices({ animate = false } = {}) {
   const profile = getActiveProfile();
   const tabsBar = document.getElementById('service-tabs-bar');
   if (!tabsBar) return;
@@ -1041,6 +1152,15 @@ function renderServices() {
   document.getElementById('svc-deliverables').innerHTML = activeService.deliverables
     .map((item) => `<li>${escapeHtml(item)}</li>`)
     .join('');
+
+  if (animate) {
+    const panel = document.getElementById('service-panel');
+    if (panel) {
+      panel.classList.remove('is-switching');
+      void panel.offsetWidth;
+      panel.classList.add('is-switching');
+    }
+  }
 }
 
 /**
@@ -1052,7 +1172,7 @@ function renderServices() {
  * Postcondiciones:
  * - Actualiza botones segmentados, slider, checkboxes, rango de precios, desglose y entregables.
  */
-function renderEstimator() {
+function renderEstimator({ animate = false } = {}) {
   const profile = getActiveProfile();
   const estCfg = profile.estimator;
 
@@ -1097,7 +1217,15 @@ function renderEstimator() {
   document.getElementById('est-addon-2').checked = Boolean(state.estimator.addon2);
 
   const result = estCfg.calculate(state.estimator);
-  document.getElementById('est-price-range').textContent = `${formatArs(result.min)} – ${formatArs(result.max)}`;
+  const priceEl = document.getElementById('est-price-range');
+  if (priceEl) {
+    priceEl.textContent = `${formatArs(result.min)} – ${formatArs(result.max)}`;
+    if (animate) {
+      priceEl.classList.remove('is-updated');
+      void priceEl.offsetWidth;
+      priceEl.classList.add('is-updated');
+    }
+  }
   document.getElementById('est-price-note').textContent = result.unitNote;
 
   document.getElementById('est-breakdown').innerHTML = result.breakdown
@@ -1208,7 +1336,7 @@ function buildBookingWhatsAppMessage(booking) {
   return lines.join('\n');
 }
 
-function renderReceiptAndHistory() {
+function renderReceiptAndHistory({ animate = false } = {}) {
   const profile = getActiveProfile();
   const receiptCard = document.getElementById('receipt-card');
   const placeholder = document.getElementById('receipt-placeholder');
@@ -1252,6 +1380,12 @@ function renderReceiptAndHistory() {
 
     const waLink = document.getElementById('receipt-wa-link');
     waLink.setAttribute('href', buildWhatsAppUrl(buildBookingWhatsAppMessage(activeBooking)));
+
+    if (animate) {
+      receiptCard.classList.remove('is-confirmed');
+      void receiptCard.offsetWidth;
+      receiptCard.classList.add('is-confirmed');
+    }
   } else {
     receiptCard.hidden = true;
     placeholder.hidden = false;
@@ -1370,7 +1504,7 @@ function handleBookingSubmit(event) {
   persistRubroBookings();
 
   renderDatesAndSlots();
-  renderReceiptAndHistory();
+  renderReceiptAndHistory({ animate: true });
   showToast(`Turno ${newBooking.code} confirmado en pantalla.`);
 }
 
@@ -1381,9 +1515,10 @@ function handleBookingSubmit(event) {
  * - `nextRubroId` existe en `RUBRO_PROFILES`.
  *
  * Postcondiciones:
- * - Actualiza tema visual, servicios, parámetros del estimador, tipos de consulta y agenda persistida del rubro.
+ * - Actualiza tema visual, fotografía del estudio con zoom-settle, servicios, parámetros del estimador,
+ *   tipos de consulta y agenda persistida del rubro.
  */
-function switchRubro(nextRubroId, notify = true) {
+function switchRubro(nextRubroId, notify = true, isInitial = false) {
   if (!RUBRO_PROFILES[nextRubroId]) return;
 
   state.rubroId = nextRubroId;
@@ -1403,12 +1538,12 @@ function switchRubro(nextRubroId, notify = true) {
   const feedback = document.getElementById('booking-feedback');
   if (feedback) feedback.hidden = true;
 
-  renderIdentityAndHero();
-  renderServices();
-  renderEstimator();
+  renderIdentityAndHero(isInitial);
+  renderServices({ animate: !isInitial });
+  renderEstimator({ animate: !isInitial });
   renderBookingSelectors();
   renderDatesAndSlots();
-  renderReceiptAndHistory();
+  renderReceiptAndHistory({ animate: false });
 
   if (notify) {
     showToast(`Rubro activo: ${profile.brandName} (${profile.rubroLabel})`);
@@ -1417,14 +1552,14 @@ function switchRubro(nextRubroId, notify = true) {
 
 function bindEvents() {
   document.getElementById('rubro-select')?.addEventListener('change', (event) => {
-    switchRubro(event.target.value, true);
+    switchRubro(event.target.value, true, false);
   });
 
   document.getElementById('service-tabs-bar')?.addEventListener('click', (event) => {
     const btn = event.target.closest('[data-service-id]');
     if (!btn) return;
     state.activeServiceId = btn.getAttribute('data-service-id');
-    renderServices();
+    renderServices({ animate: true });
   });
 
   document.getElementById('svc-load-estimator')?.addEventListener('click', () => {
@@ -1432,7 +1567,7 @@ function bindEvents() {
     const svc = profile.services.find((s) => s.id === state.activeServiceId);
     if (!svc) return;
     state.estimator = { ...svc.preset };
-    renderEstimator();
+    renderEstimator({ animate: true });
     document.getElementById('estimador')?.scrollIntoView({ behavior: 'smooth' });
     showToast(`Escenario "${svc.tabTitle}" cargado en el estimador.`);
   });
@@ -1450,29 +1585,29 @@ function bindEvents() {
     const btn = event.target.closest('[data-est-g1]');
     if (!btn) return;
     state.estimator.g1 = btn.getAttribute('data-est-g1');
-    renderEstimator();
+    renderEstimator({ animate: true });
   });
 
   document.getElementById('est-g2-buttons')?.addEventListener('click', (event) => {
     const btn = event.target.closest('[data-est-g2]');
     if (!btn) return;
     state.estimator.g2 = btn.getAttribute('data-est-g2');
-    renderEstimator();
+    renderEstimator({ animate: true });
   });
 
   document.getElementById('est-range-input')?.addEventListener('input', (event) => {
     state.estimator.rangeVal = Number(event.target.value);
-    renderEstimator();
+    renderEstimator({ animate: false });
   });
 
   document.getElementById('est-addon-1')?.addEventListener('change', (event) => {
     state.estimator.addon1 = event.target.checked;
-    renderEstimator();
+    renderEstimator({ animate: true });
   });
 
   document.getElementById('est-addon-2')?.addEventListener('change', (event) => {
     state.estimator.addon2 = event.target.checked;
-    renderEstimator();
+    renderEstimator({ animate: true });
   });
 
   document.getElementById('btn-copy-estimate')?.addEventListener('click', () => {
@@ -1507,20 +1642,21 @@ function bindEvents() {
     const btn = event.target.closest('[data-view-receipt]');
     if (!btn) return;
     state.activeReceiptId = btn.getAttribute('data-view-receipt');
-    renderReceiptAndHistory();
+    renderReceiptAndHistory({ animate: true });
   });
 
   document.getElementById('btn-reset-bookings')?.addEventListener('click', () => {
     state.bookings = resetDemoState(STORAGE_PREFIX + state.rubroId, () => []);
     state.activeReceiptId = null;
     renderDatesAndSlots();
-    renderReceiptAndHistory();
+    renderReceiptAndHistory({ animate: false });
     showToast('Agenda de prueba limpiada para este rubro.');
   });
 }
 
 function init() {
   hydrateStaticWhatsAppLinks(document);
+  initScrollProgress();
   state.upcomingDates = buildUpcomingWeekdays(8);
 
   const params = new URLSearchParams(window.location.search);
@@ -1534,7 +1670,7 @@ function init() {
         : DEFAULT_RUBRO_ID;
 
   bindEvents();
-  switchRubro(initialRubro, false);
+  switchRubro(initialRubro, false, true);
 }
 
 init();

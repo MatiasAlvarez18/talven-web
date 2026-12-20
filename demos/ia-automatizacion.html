@@ -23,11 +23,15 @@
     <link rel="stylesheet" href="../css/layout.css" />
     <link rel="stylesheet" href="../css/components.css" />
     <link rel="stylesheet" href="../css/demos.css" />
+    <link rel="stylesheet" href="../css/motion.css" />
 
     <style>
       /* Estilos específicos para el simulador de Asistente de WhatsApp y Tareas Automáticas */
       .ia-banner {
         background-color: var(--color-petrol-900);
+        background-image:
+          radial-gradient(circle at 84% 16%, rgba(201, 186, 155, 0.1) 0%, transparent 48%),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, transparent 40%);
         color: var(--color-paper-100);
         border-bottom: 1px solid var(--hairline-on-dark-strong);
         padding-block: 1.75rem 0;
@@ -59,9 +63,11 @@
         display: flex;
         flex-wrap: wrap;
         gap: 1.25rem;
-        padding: 0.75rem 1rem;
+        padding: 0.8rem 1.1rem;
         background-color: var(--color-petrol-950);
         border: 1px solid var(--hairline-on-dark);
+        border-radius: 6px;
+        box-shadow: 0 8px 22px rgba(4, 14, 19, 0.24);
       }
 
       .ia-mini-stat {
@@ -141,10 +147,33 @@
 
       .wa-shell {
         background-color: var(--color-paper-50);
-        border: 1px solid var(--hairline-on-light-strong);
+        border: 1px solid rgba(17, 35, 43, 0.14);
+        border-radius: 8px;
+        box-shadow:
+          0 1px 2px rgba(13, 38, 48, 0.04),
+          0 14px 32px -12px rgba(13, 38, 48, 0.12);
         display: flex;
         flex-direction: column;
         overflow: hidden;
+      }
+
+      .ia-stage .panel-box {
+        background-color: #ffffff;
+        border: 1px solid rgba(17, 35, 43, 0.13);
+        border-radius: 8px;
+        box-shadow:
+          0 1px 2px rgba(13, 38, 48, 0.04),
+          0 12px 28px -12px rgba(13, 38, 48, 0.09);
+      }
+
+      .ia-stage .btn,
+      .ia-stage .field__input,
+      .ia-stage .field__select,
+      .ia-stage .field__textarea,
+      .ia-stage .action-link,
+      .demo-topbar .btn,
+      .demo-toast {
+        border-radius: 6px;
       }
 
       .wa-head {
@@ -195,12 +224,23 @@
         color: var(--color-ink-300);
       }
 
+      @keyframes iaStatusPulse {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(139, 196, 166, 0.55);
+        }
+        60% {
+          box-shadow: 0 0 0 5px rgba(139, 196, 166, 0);
+        }
+      }
+
       .wa-status-dot {
         width: 7px;
         height: 7px;
         border-radius: 50%;
         background-color: #8bc4a6;
         flex-shrink: 0;
+        animation: iaStatusPulse 2.4s ease-out infinite;
       }
 
       .wa-catalog-drawer {
@@ -236,17 +276,23 @@
       .wa-bubble {
         max-width: 86%;
         padding: 0.78rem 0.95rem;
-        border-radius: var(--radius-sm);
+        border-radius: 8px;
         font-size: var(--text-sm);
         line-height: 1.52;
         white-space: pre-line;
+        box-shadow: 0 2px 8px rgba(13, 38, 48, 0.06);
+      }
+
+      .wa-bubble--animate {
+        animation: talvenFadeUp 300ms var(--ease-architectural) both;
       }
 
       .wa-bubble--assistant {
         align-self: flex-start;
         background-color: #ffffff;
         color: var(--color-ink-900);
-        border: 1px solid var(--hairline-on-light-strong);
+        border: 1px solid rgba(17, 35, 43, 0.14);
+        border-top-left-radius: 2px;
       }
 
       .wa-bubble--user {
@@ -254,6 +300,7 @@
         background-color: var(--color-petrol-900);
         color: var(--color-paper-100);
         border: 1px solid var(--color-petrol-700);
+        border-top-right-radius: 2px;
       }
 
       .wa-bubble--escalated {
@@ -292,14 +339,27 @@
         color: var(--color-ink-300);
       }
 
-      .wa-typing {
+      .wa-typing-bubble {
         align-self: flex-start;
+        animation: talvenViewFade 220ms var(--ease-architectural) both;
+      }
+
+      .wa-typing-bubble .typing-indicator {
+        border-radius: 8px;
+        border-top-left-radius: 2px;
+        border-color: rgba(17, 35, 43, 0.14);
+        box-shadow: 0 2px 8px rgba(13, 38, 48, 0.06);
+        gap: 0.45rem;
+        padding: 0.62rem 0.92rem;
+      }
+
+      .wa-typing-bubble__dots {
         display: inline-flex;
         align-items: center;
-        gap: 0.55rem;
-        padding: 0.55rem 0.85rem;
-        background-color: #ffffff;
-        border: 1px solid var(--hairline-on-light-strong);
+        gap: 0.28rem;
+      }
+
+      .wa-typing-bubble__text {
         font-size: 0.78rem;
         color: var(--color-ink-500);
       }
@@ -366,6 +426,7 @@
         padding: 0.9rem 1rem;
         background-color: var(--color-paper-100);
         border: 1px solid var(--hairline-on-light);
+        border-radius: 6px;
       }
 
       .behind-section + .behind-section {
@@ -455,6 +516,7 @@
         padding: 0.9rem 1rem;
         background-color: #ffffff;
         border: 1px solid var(--hairline-on-light-strong);
+        border-radius: 6px;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -492,21 +554,30 @@
         gap: 0.65rem;
         padding: 1.15rem 1.2rem;
         background-color: var(--color-paper-50);
-        border: 1px solid var(--hairline-on-light-strong);
+        border: 1px solid rgba(17, 35, 43, 0.14);
         border-top: 3px solid transparent;
+        border-radius: 8px;
         text-align: left;
         cursor: pointer;
-        transition: border-color var(--transition-fast), background-color var(--transition-fast);
+        box-shadow: 0 2px 10px -4px rgba(13, 38, 48, 0.06);
+        transition:
+          border-color var(--transition-fast),
+          background-color var(--transition-fast),
+          transform var(--transition-fast),
+          box-shadow var(--transition-fast);
       }
 
       .wf-template-card:hover {
         border-color: var(--color-petrol-900);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px -10px rgba(13, 38, 48, 0.12);
       }
 
       .wf-template-card.is-active {
         background-color: #ffffff;
         border-color: var(--color-petrol-900);
         border-top-color: var(--color-sand-500);
+        box-shadow: 0 10px 24px -10px rgba(13, 38, 48, 0.14);
       }
 
       .wf-template-card__kicker {
@@ -556,6 +627,7 @@
         padding: 0.85rem 0.95rem;
         background-color: var(--color-paper-100);
         border: 1px solid var(--hairline-on-light);
+        border-radius: 6px;
       }
 
       .wf-savings-cell--highlight {
@@ -598,6 +670,56 @@
         color: var(--color-ink-300);
       }
 
+      /* Barra de progreso animada sobre los 5 pasos de automatización */
+      .wf-progress {
+        margin-bottom: 1.1rem;
+        padding: 0.8rem 0.95rem;
+        background-color: var(--color-paper-100);
+        border: 1px solid var(--hairline-on-light);
+        border-radius: 6px;
+      }
+
+      .wf-progress__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 0.45rem;
+      }
+
+      .wf-progress__label {
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: var(--color-ink-700);
+      }
+
+      .wf-progress__pct {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: var(--color-petrol-900);
+      }
+
+      .wf-progress__track {
+        width: 100%;
+        height: 8px;
+        border-radius: 999px;
+        background-color: var(--color-paper-200);
+        overflow: hidden;
+      }
+
+      .wf-progress__fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--color-petrol-900) 0%, var(--color-petrol-700) 65%, var(--color-sand-500) 100%);
+        transition: width 420ms var(--ease-architectural), background 320ms var(--ease-architectural);
+      }
+
+      .wf-progress__fill.is-complete {
+        background: linear-gradient(90deg, var(--color-petrol-900) 0%, #2e674d 100%);
+      }
+
       .wf-pipeline {
         display: flex;
         flex-direction: column;
@@ -620,19 +742,27 @@
 
       .wf-step {
         background-color: var(--color-paper-50);
-        border: 1px solid var(--hairline-on-light-strong);
+        border: 1px solid rgba(17, 35, 43, 0.14);
+        border-radius: 6px;
         padding: 1rem 1.1rem;
-        transition: border-color var(--transition-fast), background-color var(--transition-fast);
+        transition:
+          border-color 240ms var(--ease-architectural),
+          background-color 240ms var(--ease-architectural),
+          box-shadow 260ms var(--ease-architectural);
       }
 
       .wf-step.is-running {
         border-color: var(--color-sand-500);
         background-color: #fbf7ee;
+        box-shadow:
+          0 0 0 2px rgba(201, 186, 155, 0.38),
+          0 10px 22px -10px rgba(13, 38, 48, 0.14);
       }
 
       .wf-step.is-done {
         border-color: #6b9a80;
         background-color: #ffffff;
+        box-shadow: 0 4px 14px -8px rgba(28, 76, 52, 0.12);
       }
 
       .wf-step.is-disabled {
@@ -716,6 +846,11 @@
         background-color: var(--color-paper-100);
         border: 1px solid var(--hairline-on-light);
         border-left: 3px solid var(--color-petrol-900);
+        border-radius: 6px;
+      }
+
+      .wf-outcome--reveal {
+        animation: talvenViewFade 320ms var(--ease-architectural) both;
       }
 
       .wf-outcome--muted {
@@ -745,9 +880,39 @@
         padding: 0.6rem 0.75rem;
         background-color: #ffffff;
         border: 1px solid var(--hairline-on-light-strong);
+        border-radius: 5px;
         font-size: 0.82rem;
         color: var(--color-ink-900);
         line-height: 1.48;
+      }
+
+      @keyframes iaToastIn {
+        from {
+          opacity: 0;
+          transform: translate(-50%, 8px);
+        }
+        to {
+          opacity: 1;
+          transform: translate(-50%, 0);
+        }
+      }
+
+      .demo-toast {
+        animation: iaToastIn 220ms var(--ease-architectural) both;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .wa-status-dot,
+        .wa-bubble--animate,
+        .wa-typing-bubble,
+        .wf-outcome--reveal,
+        .demo-toast {
+          animation: none !important;
+        }
+
+        .wf-progress__fill {
+          transition: none !important;
+        }
       }
 
       @media (max-width: 1040px) {
@@ -963,7 +1128,7 @@
 
             <!-- Columna derecha: Qué hizo el asistente por detrás + Consultas guardadas -->
             <div class="ia-right-stack">
-              <div class="panel-box">
+              <div class="panel-box" id="behind-panel-box">
                 <div class="panel-box__head">
                   <div>
                     <h2 class="panel-box__title">Qué hizo el asistente por detrás</h2>
@@ -1167,6 +1332,23 @@
                   </p>
                 </div>
                 <span class="pill-status pill-status--warn" id="wf-pipeline-badge">Pendiente</span>
+              </div>
+
+              <div class="wf-progress" aria-label="Progreso de la automatización">
+                <div class="wf-progress__head">
+                  <span class="wf-progress__label" id="wf-progress-label">Progreso de ejecución</span>
+                  <span class="wf-progress__pct" id="wf-progress-pct">0%</span>
+                </div>
+                <div
+                  class="wf-progress__track"
+                  role="progressbar"
+                  id="wf-progress-bar"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="0"
+                >
+                  <div class="wf-progress__fill" id="wf-progress-fill" style="width: 0%"></div>
+                </div>
               </div>
 
               <div class="wf-pipeline" id="wf-pipeline-list" aria-live="polite"></div>

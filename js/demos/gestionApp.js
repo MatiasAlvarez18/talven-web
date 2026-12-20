@@ -27,6 +27,11 @@ const uiState = {
   editingProductId: null,
   historySearch: '',
   lastImportPreview: null,
+  lastTicketProductId: null,
+  lastTicketActionType: null,
+  lastTicketSubtotal: 0,
+  lastTicketTotal: 0,
+  flashAbmProductIds: new Set(),
   ticket: {
     cliente: 'Consumidor Final',
     medioPago: 'Efectivo',
@@ -203,6 +208,20 @@ function showToast(message) {
   }, 3200);
 }
 
+function triggerViewAnimate(element) {
+  if (!element) return;
+  element.classList.remove('view-animate');
+  void element.offsetWidth;
+  element.classList.add('view-animate');
+}
+
+function triggerElementFlash(element, className) {
+  if (!element) return;
+  element.classList.remove(className);
+  void element.offsetWidth;
+  element.classList.add(className);
+}
+
 function syncWhatsAppLink() {
   const rubro = getCurrentRubro();
   const msg = `Hola TALVEN, probé la Aplicación de Gestión Operativa / POS en el rubro ${rubro.label} y quiero evaluar cómo implementarla en mi negocio.`;
@@ -303,6 +322,11 @@ function renderTicketPane() {
     })
     .filter(Boolean);
 
+  const animatedId = uiState.lastTicketProductId;
+  const animatedType = uiState.lastTicketActionType;
+  uiState.lastTicketProductId = null;
+  uiState.lastTicketActionType = null;
+
   if (uiState.ticket.items.length === 0) {
     dom.ticketItemsList.innerHTML = `
       <div class="ticket-empty">
@@ -312,9 +336,15 @@ function renderTicketPane() {
     `;
   } else {
     dom.ticketItemsList.innerHTML = uiState.ticket.items
-      .map(
-        (item) => `
-        <div class="ticket-row">
+      .map((item) => {
+        const rowAnimClass =
+          item.productId === animatedId
+            ? animatedType === 'new'
+              ? ' ticket-row--new'
+              : ' ticket-row--updated'
+            : '';
+        return `
+        <div class="ticket-row${rowAnimClass}">
           <div class="ticket-row__top">
             <div>
               <p class="ticket-row__name">${escapeHtml(item.nombre)}</p>
@@ -333,12 +363,21 @@ function renderTicketPane() {
             <span class="ticket-row__subtotal">${escapeHtml(formatARS(item.precio * item.cantidad))}</span>
           </div>
         </div>
-      `
-      )
+      `;
+      })
       .join('');
+
+    if (animatedType === 'new') {
+      dom.ticketItemsList.scrollTop = dom.ticketItemsList.scrollHeight;
+    }
   }
 
   const totals = computeTicketTotals();
+  const subtotalChanged = totals.subtotal !== uiState.lastTicketSubtotal;
+  const totalChanged = totals.total !== uiState.lastTicketTotal;
+  uiState.lastTicketSubtotal = totals.subtotal;
+  uiState.lastTicketTotal = totals.total;
+
   dom.ticketSubtotal.textContent = formatARS(totals.subtotal);
   if (totals.descuentoPct > 0) {
     dom.ticketDiscountRow.hidden = false;
@@ -348,6 +387,13 @@ function renderTicketPane() {
     dom.ticketDiscountRow.hidden = true;
   }
   dom.ticketTotal.textContent = formatARS(totals.total);
+
+  if (subtotalChanged && totals.subtotal > 0) {
+    triggerElementFlash(dom.ticketSubtotal, 'ticket-total-flash');
+  }
+  if (totalChanged && totals.total > 0) {
+    triggerElementFlash(dom.ticketTotal, 'ticket-total-flash');
+  }
 
   const hasItems = uiState.ticket.items.length > 0;
   dom.ticketConfirmPdfBtn.disabled = !hasItems;
@@ -381,6 +427,8 @@ function addProductToTicket(productId) {
       return;
     }
     existing.cantidad += 1;
+    uiState.lastTicketProductId = product.id;
+    uiState.lastTicketActionType = 'updated';
   } else {
     uiState.ticket.items.push({
       productId: product.id,
@@ -389,6 +437,8 @@ function addProductToTicket(productId) {
       precio: product.precio,
       cantidad: 1
     });
+    uiState.lastTicketProductId = product.id;
+    uiState.lastTicketActionType = 'new';
   }
 
   renderTicketPane();
@@ -690,14 +740,16 @@ function getFilteredAbmProducts() {
 
 function buildAbmTableMarkup(products) {
   if (!products.length) {
+    uiState.flashAbmProductIds.clear();
     return '<p class="empty-state">No se encontraron artículos en el catálogo.</p>';
   }
 
   const rows = products
     .map((p) => {
       const status = getProductStatus(p);
+      const flashAttr = uiState.flashAbmProductIds.has(p.id) ? ' class="row-flash"' : '';
       return `
-        <tr>
+        <tr${flashAttr}>
           <td class="cell-mono">${escapeHtml(p.sku)}</td>
           <td>
             <strong>${escapeHtml(p.nombre)}</strong>
@@ -722,6 +774,8 @@ function buildAbmTableMarkup(products) {
       `;
     })
     .join('');
+
+  uiState.flashAbmProductIds.clear();
 
   return `
     <div class="table-wrap">
@@ -919,10 +973,12 @@ function handleAbmFormSubmit(event) {
     editing.stock = stock;
     editing.minimo = minimo;
     uiState.editingProductId = null;
+    uiState.flashAbmProductIds.add(editing.id);
     showToast(`Artículo ${sku} actualizado.`);
   } else {
+    const createdId = generateNextId(rubro.products, 'PRD', 600);
     rubro.products.unshift({
-      id: generateNextId(rubro.products, 'PRD', 600),
+      id: createdId,
       sku,
       nombre,
       categoria,
@@ -932,6 +988,7 @@ function handleAbmFormSubmit(event) {
       stock,
       minimo
     });
+    uiState.flashAbmProductIds.add(createdId);
     showToast(`Artículo ${sku} agregado al catálogo.`);
   }
 
@@ -1434,17 +1491,20 @@ function openConfirmModal(title, message, confirmLabel, onConfirm) {
    Renderizado de modo activo, delegación de eventos y atajos de teclado
    ========================================================================== */
 
-function renderActiveMode() {
+function renderActiveMode(animate = false) {
   updateWindowChrome();
   if (uiState.activeMode === 'mostrador') renderMostradorMode();
   else if (uiState.activeMode === 'abm') renderAbmMode();
   else if (uiState.activeMode === 'historial') renderHistorialMode();
   else if (uiState.activeMode === 'archivos') renderArchivosMode();
+  if (animate) {
+    triggerViewAnimate(dom.modeContent);
+  }
 }
 
 function switchMode(mode) {
   uiState.activeMode = mode;
-  renderActiveMode();
+  renderActiveMode(true);
 }
 
 function handleModeContentClick(event) {
@@ -1452,6 +1512,10 @@ function handleModeContentClick(event) {
 
   const posCard = event.target.closest('[data-pos-add]');
   if (posCard) {
+    if (!posCard.classList.contains('is-out')) {
+      posCard.classList.add('is-clicked');
+      setTimeout(() => posCard.classList.remove('is-clicked'), 240);
+    }
     addProductToTicket(posCard.dataset.posAdd);
     return;
   }
@@ -1468,6 +1532,7 @@ function handleModeContentClick(event) {
       const next = Math.max(0, product.stock + delta);
       if (next === product.stock) return;
       product.stock = next;
+      uiState.flashAbmProductIds.add(product.id);
       persistState();
       updateWindowChrome();
       renderTicketPane();
@@ -1564,6 +1629,8 @@ function handleTicketListClick(event) {
       uiState.ticket.items = uiState.ticket.items.filter((line) => line.productId !== id);
     } else {
       item.cantidad -= 1;
+      uiState.lastTicketProductId = id;
+      uiState.lastTicketActionType = 'updated';
     }
     renderTicketPane();
     return;
@@ -1576,6 +1643,8 @@ function handleTicketListClick(event) {
       return;
     }
     item.cantidad += 1;
+    uiState.lastTicketProductId = id;
+    uiState.lastTicketActionType = 'updated';
     renderTicketPane();
   }
 }
@@ -1673,7 +1742,7 @@ function init() {
     uiState.lastImportPreview = null;
     clearTicket(true);
     persistState();
-    renderActiveMode();
+    renderActiveMode(true);
     showToast(`Rubro cambiado a ${getCurrentRubro().label}.`);
   });
 
@@ -1694,7 +1763,7 @@ function init() {
         uiState.lastImportPreview = null;
         clearTicket(true);
         persistState();
-        renderActiveMode();
+        renderActiveMode(true);
         showToast('Datos de demostración restaurados.');
       }
     );
@@ -1725,7 +1794,7 @@ function init() {
 
   populateTicketControls();
   renderTicketPane();
-  renderActiveMode();
+  renderActiveMode(false);
 }
 
 init();

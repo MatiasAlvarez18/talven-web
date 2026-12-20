@@ -23,6 +23,7 @@ function bootstrapApp() {
   initServicesShowcase();
   initScopeDiagnostic();
   initFaqAccordion();
+  initScrollChrome();
   initRevealObserver();
 }
 
@@ -66,14 +67,89 @@ function hydrateContactDetails() {
   });
 }
 
-function initRevealObserver() {
-  const elements = Array.from(document.querySelectorAll('.reveal'));
-  if (elements.length === 0 || typeof IntersectionObserver === 'undefined') return;
+/**
+ * Sincroniza la barra de progreso de lectura y la elevación del encabezado al desplazarse.
+ *
+ * Precondiciones:
+ * - El documento contiene opcionalmente `[data-scroll-progress]` y `.site-header`.
+ *
+ * Postcondiciones:
+ * - `[data-scroll-progress]` refleja el avance vertical mediante `scaleX` en cada frame de scroll.
+ * - `.site-header` alterna `.is-scrolled` cuando `window.scrollY > 24`.
+ */
+export function initScrollChrome() {
+  const progressBar = document.querySelector('[data-scroll-progress]');
+  const header = document.querySelector('.site-header');
+  if (!progressBar && !header) return;
+
+  let ticking = false;
+
+  const update = () => {
+    ticking = false;
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+
+    if (progressBar) {
+      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = scrollableHeight > 0 ? Math.min(1, Math.max(0, scrollY / scrollableHeight)) : 0;
+      progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    }
+
+    if (header) {
+      header.classList.toggle('is-scrolled', scrollY > 24);
+    }
+  };
+
+  const requestUpdate = () => {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(update);
+  };
+
+  update();
+  window.addEventListener('scroll', requestUpdate, { passive: true });
+  window.addEventListener('resize', requestUpdate, { passive: true });
+}
+
+/**
+ * Configura el revelado progresivo para bloques `.reveal` y grillas `.stagger-group`.
+ *
+ * Precondiciones:
+ * - Los bloques dinámicos de la página ya fueron montados en el DOM.
+ *
+ * Postcondiciones:
+ * - Los elementos visibles en el pliegue inicial permanecen visibles de inmediato sin parpadeos.
+ * - Los elementos estrictamente debajo del pliegue pasan de `.is-pending` a `.is-visible` al interceptar el viewport.
+ */
+export function initRevealObserver() {
+  const elements = Array.from(document.querySelectorAll('.reveal, .stagger-group'));
+  if (elements.length === 0) return;
+
+  const prefersReducedMotion =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
+    elements.forEach((el) => {
+      el.classList.remove('is-pending');
+      el.classList.add('is-visible');
+    });
+    return;
+  }
 
   const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-  const pending = elements.filter((el) => el.getBoundingClientRect().top > viewportHeight * 0.95);
+  const pending = [];
 
-  pending.forEach((el) => el.classList.add('is-pending'));
+  elements.forEach((el) => {
+    if (el.getBoundingClientRect().top > viewportHeight * 0.95) {
+      el.classList.add('is-pending');
+      pending.push(el);
+    } else {
+      el.classList.remove('is-pending');
+      el.classList.add('is-visible');
+    }
+  });
+
+  if (pending.length === 0) return;
 
   const observer = new IntersectionObserver(
     (entries, obs) => {
@@ -84,7 +160,7 @@ function initRevealObserver() {
         obs.unobserve(entry.target);
       });
     },
-    { threshold: 0.08 }
+    { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
   );
 
   pending.forEach((el) => observer.observe(el));

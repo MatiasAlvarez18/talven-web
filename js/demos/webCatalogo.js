@@ -1,6 +1,6 @@
 /**
  * Controlador interactivo del sitio comercial adaptable por rubro (Demo Web 01 — TALVEN).
- * Cambia de forma integral la identidad visual, tipografía, catálogo, ilustraciones SVG,
+ * Cambia de forma integral la identidad visual, tipografía, fotografía editorial de producto,
  * contexto de carrito persistido por rubro, confirmación en pantalla y envío por WhatsApp.
  */
 
@@ -23,6 +23,9 @@ export const RUBRO_CATALOGS = Object.freeze({
     heroTitle: 'Objetos nobles y mobiliario pensado para durar en casa.',
     heroLead:
       'Explorá nuestras líneas de iluminación, muebles en madera maciza y textiles de telar nacional. Armá tu pedido online, revisá medidas y confirmalo directo por WhatsApp.',
+    heroImage: '../assets/images/demos/cat-hogar-hero.jpg',
+    heroImageAlt: 'Ambiente editorial de Casa Sur con mobiliario en madera maciza, textiles crudos e iluminación cálida',
+    heroPhotoBadge: 'Showroom Palermo · Colección Permanente',
     stat1Label: 'Catálogo activo',
     stat2Label: 'Envío bonificado',
     stat3Label: 'Despacho directo',
@@ -52,7 +55,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Portalámpara', value: 'E27 LED cálida 2700K incluida' },
           { label: 'Despacho', value: '48 h hábiles desde CABA' }
         ],
-        svgType: 'lamp-arc'
+        image: '../assets/images/demos/prod-hogar-lampara.jpg',
+        imagePos: 'center center'
       },
       {
         id: 'cs-mob-04',
@@ -73,7 +77,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Peso aprox.', value: '11,4 kg (se entrega armada)' },
           { label: 'Garantía', value: '24 meses por defectos estructurales' }
         ],
-        svgType: 'table-side'
+        image: '../assets/images/demos/prod-hogar-mesa.jpg',
+        imagePos: 'center center'
       },
       {
         id: 'cs-esc-07',
@@ -94,7 +99,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Terminación', value: 'Pintura epoxi arena / nogal' },
           { label: 'Despacho', value: 'Inmediato (24 h hábiles)' }
         ],
-        svgType: 'desk-tray'
+        image: '../assets/images/demos/prod-hogar-escritorio.jpg',
+        imagePos: 'center center'
       },
       {
         id: 'cs-tex-09',
@@ -115,7 +121,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Cuidados', value: 'Lavado suave en frío, secado plano' },
           { label: 'Origen', value: 'Tejeduría Buenos Aires, Argentina' }
         ],
-        svgType: 'textile-throw'
+        image: '../assets/images/demos/prod-hogar-textil.jpg',
+        imagePos: 'center center'
       },
       {
         id: 'cs-ilu-02',
@@ -136,7 +143,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Montaje', value: 'Vertical u horizontal con anclaje oculto' },
           { label: 'Garantía', value: '18 meses sobre módulo LED' }
         ],
-        svgType: 'lamp-linear'
+        image: '../assets/images/demos/prod-hogar-lampara.jpg',
+        imagePos: 'center 25%'
       },
       {
         id: 'cs-mob-08',
@@ -157,7 +165,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Carga máxima', value: '180 kg distribuidos' },
           { label: 'Despacho', value: '72 h hábiles en CABA y GBA' }
         ],
-        svgType: 'bench-wood'
+        image: '../assets/images/demos/cat-hogar-hero.jpg',
+        imagePos: 'center 65%'
       },
       {
         id: 'cs-tex-12',
@@ -178,7 +187,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Cierre', value: 'Invisible en borde inferior' },
           { label: 'Despacho', value: '24 h hábiles' }
         ],
-        svgType: 'cushion-set'
+        image: '../assets/images/demos/prod-hogar-textil.jpg',
+        imagePos: 'center 75%'
       }
     ]
   },
@@ -195,6 +205,9 @@ export const RUBRO_CATALOGS = Object.freeze({
     heroTitle: 'Prendas esenciales de moldería limpia y géneros nobles.',
     heroLead:
       'Diseñamos series cortas en sarga de algodón, lino y paño de lana con calce relajado. Seleccioná tus prendas, consultá tabla de medidas y cerrá tu pedido sin fricción.',
+    heroImage: '../assets/images/demos/cat-indumentaria-hero.jpg',
+    heroImageAlt: 'Editorial de indumentaria urbana minimalista de Atelier Bruma en tonos neutros',
+    heroPhotoBadge: 'Estudio Chacarita · Cápsula Limitada',
     stat1Label: 'Cápsula actual',
     stat2Label: 'Envío sin cargo',
     stat3Label: 'Cambios',
@@ -224,7 +237,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Detalles', value: 'Botones de corozo y costura francesa' },
           { label: 'Confección', value: 'Taller propio en Buenos Aires' }
         ],
-        svgType: 'overshirt'
+        image: '../assets/images/demos/prod-indumentaria-abrigo.jpg',
+        imagePos: 'center center'
       },
       {
         id: 'ab-abr-04',
@@ -245,7 +259,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Largo total', value: '106 cm desde hombro' },
           { label: 'Cuidados', value: 'Limpieza a seco recomendada' }
         ],
-        svgType: 'coat-long'
+        image: '../assets/images/demos/cat-indumentaria-hero.jpg',
+        imagePos: 'center 30%'
       },
       {
         id: 'ab-cam-02',
@@ -266,7 +281,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Calce', value: 'Holgado con espalda con tabla central' },
           { label: 'Despacho', value: '24 h hábiles' }
         ],
-        svgType: 'shirt-clean'
+        image: '../assets/images/demos/prod-indumentaria-camisa.jpg',
+        imagePos: 'center center'
       },
       {
         id: 'ab-cam-06',
@@ -287,7 +303,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Botones', value: 'Nácar natural tono humo' },
           { label: 'Lavado', value: 'Pre-lavada (no encoge)' }
         ],
-        svgType: 'shirt-clean'
+        image: '../assets/images/demos/prod-indumentaria-camisa.jpg',
+        imagePos: 'center 22%'
       },
       {
         id: 'ab-pan-03',
@@ -308,7 +325,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Bolsillos', value: '2 laterales diagonales + 2 ojal traseros' },
           { label: 'Cambios', value: 'Cambio de talle sin cargo en 30 días' }
         ],
-        svgType: 'trousers'
+        image: '../assets/images/demos/prod-indumentaria-pantalon.jpg',
+        imagePos: 'center center'
       },
       {
         id: 'ab-pan-07',
@@ -329,7 +347,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Avíos', value: 'Cierre metálico YKK níquel mate' },
           { label: 'Despacho', value: '24 a 48 h hábiles' }
         ],
-        svgType: 'trousers'
+        image: '../assets/images/demos/prod-indumentaria-pantalon.jpg',
+        imagePos: 'center 75%'
       },
       {
         id: 'ab-acc-05',
@@ -350,7 +369,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Color', value: 'Negro carbón con interior gris' },
           { label: 'Origen', value: 'Marroquinería local CABA' }
         ],
-        svgType: 'tote-bag'
+        image: '../assets/images/demos/prod-indumentaria-accesorio.jpg',
+        imagePos: 'center center'
       }
     ]
   },
@@ -367,6 +387,9 @@ export const RUBRO_CATALOGS = Object.freeze({
     heroTitle: 'Café de especialidad, pan de fermentación lenta y despensa noble.',
     heroLead:
       'Tostamos lotes frescos todas las semanas y horneamos masa madre a diario. Armá tu pedido para retirar por el local o recibir en el día dentro de CABA.',
+    heroImage: '../assets/images/demos/cat-gastronomia-hero.jpg',
+    heroImageAlt: 'Mesa gastronómica de Almacén del Molino con café de especialidad y panificación artesanal',
+    heroPhotoBadge: 'Tostadero Propio · Hornada Diaria',
     stat1Label: 'Productos frescos',
     stat2Label: 'Envío bonificado',
     stat3Label: 'Entregas',
@@ -396,7 +419,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Molienda', value: 'En grano, espresso, moka o filtro' },
           { label: 'Fecha de tueste', value: 'Menos de 5 días al despacho' }
         ],
-        svgType: 'coffee-bag'
+        image: '../assets/images/demos/prod-gastronomia-cafe.jpg',
+        imagePos: 'center center'
       },
       {
         id: 'am-caf-03',
@@ -417,7 +441,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Notas', value: 'Avellana, caramelo y chocolate amargo' },
           { label: 'Rendimiento', value: 'Aprox. 28 a 32 tazas dobles' }
         ],
-        svgType: 'coffee-bag'
+        image: '../assets/images/demos/prod-gastronomia-cafe.jpg',
+        imagePos: 'center 72%'
       },
       {
         id: 'am-pan-02',
@@ -438,7 +463,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Conservación', value: 'Bolsa de lienzo o freezer en rodajas' },
           { label: 'Disponibilidad', value: 'Retiro y envío diario desde 9 h' }
         ],
-        svgType: 'bread-loaf'
+        image: '../assets/images/demos/prod-gastronomia-pan.jpg',
+        imagePos: 'center center'
       },
       {
         id: 'am-pan-05',
@@ -459,7 +485,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Consumo ideal', value: 'Dentro de las 24 h o tibias al horno' },
           { label: 'Alérgenos', value: 'Trigo, lácteos y huevo' }
         ],
-        svgType: 'pastry-box'
+        image: '../assets/images/demos/prod-gastronomia-pan.jpg',
+        imagePos: 'center 22%'
       },
       {
         id: 'am-des-04',
@@ -480,7 +507,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Extracción', value: 'Prensado en frío mecánico' },
           { label: 'Maridaje', value: 'Panificados, vegetales asados y quesos' }
         ],
-        svgType: 'olive-bottle'
+        image: '../assets/images/demos/prod-gastronomia-aceite.jpg',
+        imagePos: 'center center'
       },
       {
         id: 'am-des-07',
@@ -501,7 +529,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Origen', value: 'Lobos, Provincia de Buenos Aires' },
           { label: 'Vencimiento', value: '90 días cerrado en lugar fresco' }
         ],
-        svgType: 'jar-artisan'
+        image: '../assets/images/demos/prod-gastronomia-aceite.jpg',
+        imagePos: 'center 78%'
       },
       {
         id: 'am-cmb-01',
@@ -522,7 +551,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Molienda café', value: 'A elección en las notas del pedido' },
           { label: 'Entrega', value: 'Programable en franja de 2 horas' }
         ],
-        svgType: 'gift-box'
+        image: '../assets/images/demos/cat-gastronomia-hero.jpg',
+        imagePos: 'center 58%'
       }
     ]
   },
@@ -539,6 +569,9 @@ export const RUBRO_CATALOGS = Object.freeze({
     heroTitle: 'Audio preciso y periféricos sobrios para trabajar sin distracciones.',
     heroLead:
       'Equipamiento probado para home office, edición y estudio. Compará especificaciones técnicas, armá tu setup y cerrá el pedido con asesoramiento directo por WhatsApp.',
+    heroImage: '../assets/images/demos/cat-tecnologia-hero.jpg',
+    heroImageAlt: 'Escritorio de estudio contemporáneo de Núcleo Audio & Setup con equipamiento de audio y periféricos',
+    heroPhotoBadge: 'Audio & Setup · Garantía Oficial AR',
     stat1Label: 'Equipos en stock',
     stat2Label: 'Envío asegurado gratis',
     stat3Label: 'Respaldo',
@@ -568,7 +601,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Peso', value: '262 g con estuche rígido incluido' },
           { label: 'Garantía', value: '12 meses oficial en Argentina' }
         ],
-        svgType: 'headphones'
+        image: '../assets/images/demos/prod-tecnologia-audio.jpg',
+        imagePos: 'center center'
       },
       {
         id: 'na-aud-04',
@@ -589,7 +623,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Dimensiones', value: '14 x 21 x 16 cm cada unidad' },
           { label: 'Incluye', value: 'Pads aislantes y cable interconexión' }
         ],
-        svgType: 'speakers'
+        image: '../assets/images/demos/cat-tecnologia-hero.jpg',
+        imagePos: 'left center'
       },
       {
         id: 'na-tec-02',
@@ -610,7 +645,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Compatibilidad', value: 'macOS, Windows y Linux (QMK/VIA)' },
           { label: 'Peso', value: '1,32 kg (cuerpo aluminio CNC)' }
         ],
-        svgType: 'keyboard'
+        image: '../assets/images/demos/prod-tecnologia-teclado.jpg',
+        imagePos: 'center center'
       },
       {
         id: 'na-esc-03',
@@ -631,7 +667,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Material', value: 'Aluminio fundido negro grafito mate' },
           { label: 'Instalación', value: 'Kit completo de llaves y tornillos' }
         ],
-        svgType: 'monitor-arm'
+        image: '../assets/images/demos/prod-tecnologia-soporte.jpg',
+        imagePos: 'center center'
       },
       {
         id: 'na-esc-06',
@@ -652,7 +689,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Color', value: 'Gris antracita melange' },
           { label: 'Despacho', value: '24 h hábiles en tubo protector' }
         ],
-        svgType: 'desk-mat'
+        image: '../assets/images/demos/prod-tecnologia-teclado.jpg',
+        imagePos: 'center 80%'
       },
       {
         id: 'na-con-01',
@@ -673,7 +711,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Cuerpo', value: 'Aluminio disipador con cable trenzado' },
           { label: 'Compatibilidad', value: 'MacBook, Windows USB-C y iPad Pro' }
         ],
-        svgType: 'usb-hub'
+        image: '../assets/images/demos/prod-tecnologia-soporte.jpg',
+        imagePos: 'center 25%'
       },
       {
         id: 'na-con-05',
@@ -694,7 +733,8 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Incluye', value: 'Cable USB-C a USB-C 100W de 1,8 m' },
           { label: 'Garantía', value: '12 meses oficial' }
         ],
-        svgType: 'gan-charger'
+        image: '../assets/images/demos/cat-tecnologia-hero.jpg',
+        imagePos: 'right center'
       }
     ]
   }
@@ -800,164 +840,150 @@ function persistRubroState() {
   });
 }
 
+let activeHeroSlot = 'a';
+let heroSwapToken = 0;
+
 /**
- * Genera una ilustración SVG limpia tematizada con las variables CSS del rubro activo.
+ * Sincroniza la barra superior `.scroll-progress` con el desplazamiento vertical de la página.
  *
  * Precondiciones:
- * - `svgType` es un identificador de diseño válido y `label` describe el producto.
+ * - Existe el elemento `#scroll-progress` en el DOM.
  *
  * Postcondiciones:
- * - Devuelve una cadena SVG accesible que utiliza `--site-brand`, `--site-accent`, `--site-ink` y `--site-border`.
+ * - Actualiza `transform: scaleX(...)` de manera fluida ante eventos `scroll` y `resize`.
  */
-function renderProductSvg(svgType, label) {
-  const commonOpen = `<svg viewBox="0 0 320 200" fill="none" role="img" aria-label="${escapeHtml(label)}">
-    <rect width="320" height="200" fill="var(--site-surface-alt)" />
-    <path d="M0 164H320" stroke="var(--site-border)" stroke-width="1" />`;
+function initScrollProgress() {
+  const bar = document.getElementById('scroll-progress');
+  if (!bar) return;
 
-  const shapes = {
-    'lamp-arc': `
-      <ellipse cx="122" cy="164" rx="44" ry="8" fill="var(--site-brand)" fill-opacity="0.16" />
-      <rect x="92" y="152" width="60" height="12" rx="2" fill="var(--site-brand)" />
-      <path d="M122 152V84C122 50 150 38 186 44C202 47 212 56 216 68" stroke="var(--site-ink)" stroke-width="4" stroke-linecap="round" />
-      <path d="M188 70H244L232 96H200L188 70Z" fill="var(--site-brand)" />
-      <path d="M200 96L180 156H252L232 96H200Z" fill="var(--site-accent)" fill-opacity="0.22" />
-      <circle cx="216" cy="96" r="6" fill="var(--site-accent)" />`,
-    'table-side': `
-      <rect x="76" y="72" width="168" height="14" rx="2" fill="var(--site-brand)" />
-      <rect x="84" y="86" width="152" height="5" fill="var(--site-accent)" fill-opacity="0.5" />
-      <path d="M96 86V162M224 86V162" stroke="var(--site-ink)" stroke-width="3.5" />
-      <path d="M96 132H224" stroke="var(--site-ink)" stroke-width="2" />
-      <rect x="112" y="124" width="96" height="8" fill="var(--site-brand)" fill-opacity="0.25" />`,
-    'desk-tray': `
-      <polygon points="74,122 246,122 232,154 88,154" fill="var(--site-brand)" />
-      <polygon points="88,108 232,108 246,122 74,122" fill="var(--site-accent)" fill-opacity="0.35" stroke="var(--site-ink)" stroke-width="1.5" />
-      <rect x="104" y="84" width="64" height="32" rx="2" fill="var(--site-surface)" stroke="var(--site-ink)" stroke-width="1.5" />
-      <path d="M114 96H156M114 104H144" stroke="var(--site-ink-subtle)" stroke-width="1.5" />
-      <rect x="180" y="96" width="38" height="20" rx="2" fill="var(--site-brand)" fill-opacity="0.25" stroke="var(--site-brand)" stroke-width="1.5" />`,
-    'textile-throw': `
-      <rect x="86" y="48" width="148" height="106" rx="4" fill="var(--site-surface)" stroke="var(--site-brand)" stroke-width="2" />
-      <rect x="98" y="62" width="124" height="20" fill="var(--site-brand)" fill-opacity="0.16" />
-      <rect x="98" y="92" width="124" height="14" fill="var(--site-accent)" fill-opacity="0.34" />
-      <rect x="98" y="116" width="124" height="22" fill="var(--site-brand)" fill-opacity="0.22" />
-      <path d="M96 154V166M112 154V166M128 154V166M144 154V166M160 154V166M176 154V166M192 154V166M208 154V166M224 154V166" stroke="var(--site-ink-muted)" stroke-width="1.8" />`,
-    'lamp-linear': `
-      <rect x="52" y="88" width="216" height="18" rx="3" fill="var(--site-brand)" />
-      <rect x="58" y="106" width="204" height="5" fill="var(--site-accent)" />
-      <polygon points="58,111 262,111 282,158 38,158" fill="var(--site-accent)" fill-opacity="0.18" />
-      <rect x="92" y="76" width="16" height="12" fill="var(--site-ink)" />
-      <rect x="212" y="76" width="16" height="12" fill="var(--site-ink)" />`,
-    'bench-wood': `
-      <rect x="56" y="88" width="208" height="16" rx="2" fill="var(--site-brand)" />
-      <rect x="74" y="104" width="14" height="58" fill="var(--site-ink)" />
-      <rect x="232" y="104" width="14" height="58" fill="var(--site-ink)" />
-      <rect x="88" y="136" width="144" height="8" fill="var(--site-accent)" fill-opacity="0.45" />`,
-    'cushion-set': `
-      <rect x="78" y="64" width="94" height="94" rx="10" fill="var(--site-brand)" fill-opacity="0.88" />
-      <rect x="148" y="74" width="94" height="88" rx="10" fill="var(--site-surface)" stroke="var(--site-brand)" stroke-width="2" />
-      <path d="M164 118H226" stroke="var(--site-accent)" stroke-width="2" stroke-dasharray="4 4" />`,
-    overshirt: `
-      <path d="M126 42L92 58L74 114L96 122L108 86V162H212V86L224 122L246 114L228 58L194 42L160 56L126 42Z" fill="var(--site-brand)" />
-      <path d="M160 56V162" stroke="var(--site-on-brand)" stroke-opacity="0.45" stroke-width="1.5" />
-      <rect x="118" y="84" width="28" height="30" stroke="var(--site-on-brand)" stroke-opacity="0.55" stroke-width="1.5" />
-      <rect x="174" y="84" width="28" height="30" stroke="var(--site-on-brand)" stroke-opacity="0.55" stroke-width="1.5" />
-      <circle cx="160" cy="78" r="2.5" fill="var(--site-accent)" />
-      <circle cx="160" cy="102" r="2.5" fill="var(--site-accent)" />
-      <circle cx="160" cy="126" r="2.5" fill="var(--site-accent)" />`,
-    'coat-long': `
-      <path d="M130 34L94 50L78 118L100 124L110 82L104 174H216L210 82L220 124L242 118L226 50L190 34L160 66L130 34Z" fill="var(--site-ink)" fill-opacity="0.86" />
-      <path d="M130 34L148 82L160 66L172 82L190 34" stroke="var(--site-surface)" stroke-width="1.8" />
-      <path d="M160 66V174" stroke="var(--site-surface)" stroke-opacity="0.4" stroke-width="1.4" />
-      <path d="M116 120H142M178 120H204" stroke="var(--site-accent)" stroke-width="2" />`,
-    'shirt-clean': `
-      <path d="M128 42L96 56L80 112L102 118L112 84V160H208V84L218 118L240 112L224 56L192 42L160 54L128 42Z" fill="var(--site-surface)" stroke="var(--site-brand)" stroke-width="2" />
-      <path d="M128 42L160 64L192 42" stroke="var(--site-accent)" stroke-width="2" />
-      <path d="M160 64V160" stroke="var(--site-border-strong)" stroke-width="1.5" />`,
-    trousers: `
-      <path d="M116 40H204L214 168H172L160 94L148 168H106L116 40Z" fill="var(--site-brand)" />
-      <path d="M116 54H204" stroke="var(--site-on-brand)" stroke-opacity="0.5" stroke-width="1.5" />
-      <path d="M136 54V92M184 54V92" stroke="var(--site-accent)" stroke-width="1.8" />`,
-    'tote-bag': `
-      <path d="M128 74V54C128 38 140 30 160 30C180 30 192 38 192 54V74" stroke="var(--site-ink)" stroke-width="3.5" />
-      <rect x="96" y="72" width="128" height="92" fill="var(--site-brand)" />
-      <rect x="96" y="138" width="128" height="26" fill="var(--site-accent)" fill-opacity="0.7" />
-      <rect x="140" y="94" width="40" height="24" stroke="var(--site-on-brand)" stroke-opacity="0.55" stroke-width="1.5" />`,
-    'coffee-bag': `
-      <path d="M112 46H208L216 164H104L112 46Z" fill="var(--site-brand)" />
-      <rect x="112" y="38" width="96" height="10" fill="var(--site-accent)" />
-      <rect x="122" y="74" width="76" height="58" rx="3" fill="var(--site-surface)" />
-      <path d="M134 94H186M134 106H176M134 118H164" stroke="var(--site-brand)" stroke-width="2" />
-      <circle cx="160" cy="61" r="4" fill="var(--site-accent)" />`,
-    'bread-loaf': `
-      <path d="M74 146C74 96 112 68 160 68C208 68 246 96 246 146C246 156 238 162 226 162H94C82 162 74 156 74 146Z" fill="var(--site-accent)" />
-      <path d="M114 82C126 94 134 108 136 122M152 74C164 88 172 104 174 120M190 84C200 96 206 108 208 122" stroke="var(--site-surface)" stroke-width="3" stroke-linecap="round" />`,
-    'pastry-box': `
-      <rect x="76" y="82" width="168" height="78" rx="4" fill="var(--site-surface)" stroke="var(--site-brand)" stroke-width="2" />
-      <path d="M76 104H244" stroke="var(--site-brand)" stroke-width="2" />
-      <path d="M108 142C116 122 132 122 140 142M144 142C152 122 168 122 176 142M180 142C188 122 204 122 212 142" stroke="var(--site-accent)" stroke-width="4" stroke-linecap="round" />
-      <rect x="136" y="72" width="48" height="10" rx="2" fill="var(--site-accent)" />`,
-    'olive-bottle': `
-      <rect x="148" y="34" width="24" height="14" rx="2" fill="var(--site-accent)" />
-      <path d="M148 48H172V72L192 92V162H128V92L148 72V48Z" fill="var(--site-brand)" />
-      <rect x="136" y="100" width="48" height="44" rx="2" fill="var(--site-surface)" />
-      <circle cx="160" cy="116" r="6" fill="var(--site-accent)" />
-      <path d="M144 132H176" stroke="var(--site-brand)" stroke-width="2" />`,
-    'jar-artisan': `
-      <rect x="116" y="54" width="88" height="14" rx="3" fill="var(--site-brand)" />
-      <rect x="108" y="68" width="104" height="94" rx="14" fill="var(--site-accent)" fill-opacity="0.88" />
-      <rect x="122" y="92" width="76" height="46" rx="3" fill="var(--site-surface)" />
-      <path d="M134 110H186M142 122H178" stroke="var(--site-brand)" stroke-width="2" />`,
-    'gift-box': `
-      <rect x="82" y="68" width="156" height="94" rx="4" fill="var(--site-brand)" />
-      <rect x="76" y="58" width="168" height="22" rx="3" fill="var(--site-accent)" />
-      <rect x="152" y="58" width="16" height="104" fill="var(--site-surface)" fill-opacity="0.85" />
-      <path d="M160 58C144 40 128 42 132 58M160 58C176 40 192 42 188 58" stroke="var(--site-brand)" stroke-width="3" stroke-linecap="round" />`,
-    headphones: `
-      <path d="M104 112V94C104 60 128 40 160 40C192 40 216 60 216 94V112" stroke="var(--site-brand)" stroke-width="8" stroke-linecap="round" />
-      <rect x="88" y="102" width="28" height="54" rx="12" fill="var(--site-brand)" />
-      <rect x="204" y="102" width="28" height="54" rx="12" fill="var(--site-brand)" />
-      <rect x="112" y="108" width="8" height="42" rx="4" fill="var(--site-accent)" />
-      <rect x="200" y="108" width="8" height="42" rx="4" fill="var(--site-accent)" />`,
-    speakers: `
-      <rect x="76" y="54" width="70" height="108" rx="6" fill="var(--site-brand)" />
-      <rect x="174" y="54" width="70" height="108" rx="6" fill="var(--site-brand)" />
-      <circle cx="111" cy="84" r="11" fill="var(--site-accent)" />
-      <circle cx="111" cy="126" r="20" stroke="var(--site-surface)" stroke-width="2.5" />
-      <circle cx="111" cy="126" r="7" fill="var(--site-surface)" fill-opacity="0.7" />
-      <circle cx="209" cy="84" r="11" fill="var(--site-accent)" />
-      <circle cx="209" cy="126" r="20" stroke="var(--site-surface)" stroke-width="2.5" />
-      <circle cx="209" cy="126" r="7" fill="var(--site-surface)" fill-opacity="0.7" />`,
-    keyboard: `
-      <rect x="52" y="66" width="216" height="82" rx="8" fill="var(--site-brand)" />
-      <rect x="64" y="78" width="160" height="12" rx="2" fill="var(--site-surface)" fill-opacity="0.88" />
-      <rect x="64" y="96" width="192" height="12" rx="2" fill="var(--site-surface)" fill-opacity="0.78" />
-      <rect x="64" y="114" width="192" height="12" rx="2" fill="var(--site-surface)" fill-opacity="0.78" />
-      <rect x="96" y="132" width="110" height="10" rx="2" fill="var(--site-accent)" />
-      <circle cx="242" cy="84" r="7" fill="var(--site-accent)" />`,
-    'monitor-arm': `
-      <rect x="86" y="42" width="148" height="84" rx="4" fill="var(--site-brand)" />
-      <rect x="94" y="50" width="132" height="68" rx="2" fill="var(--site-accent)" fill-opacity="0.22" />
-      <path d="M160 126V146L194 162" stroke="var(--site-ink)" stroke-width="6" stroke-linecap="round" />
-      <rect x="180" y="156" width="34" height="10" rx="2" fill="var(--site-accent)" />`,
-    'desk-mat': `
-      <rect x="46" y="64" width="228" height="92" rx="6" fill="var(--site-brand)" fill-opacity="0.88" />
-      <rect x="74" y="88" width="116" height="44" rx="4" fill="var(--site-surface)" fill-opacity="0.2" stroke="var(--site-surface)" stroke-width="1.5" />
-      <rect x="208" y="94" width="24" height="36" rx="12" fill="var(--site-accent)" />`,
-    'usb-hub': `
-      <rect x="78" y="84" width="164" height="44" rx="8" fill="var(--site-brand)" />
-      <rect x="96" y="100" width="18" height="10" rx="2" fill="var(--site-surface)" />
-      <rect x="124" y="100" width="18" height="10" rx="2" fill="var(--site-surface)" />
-      <rect x="152" y="100" width="24" height="10" rx="2" fill="var(--site-accent)" />
-      <rect x="186" y="100" width="16" height="10" rx="2" fill="var(--site-surface)" />
-      <rect x="210" y="100" width="16" height="10" rx="2" fill="var(--site-surface)" />
-      <path d="M78 106H52" stroke="var(--site-accent)" stroke-width="4" stroke-linecap="round" />`,
-    'gan-charger': `
-      <rect x="114" y="56" width="92" height="98" rx="12" fill="var(--site-brand)" />
-      <rect x="136" y="80" width="48" height="10" rx="5" fill="var(--site-accent)" />
-      <rect x="136" y="100" width="48" height="10" rx="5" fill="var(--site-surface)" />
-      <rect x="142" y="120" width="36" height="10" rx="2" fill="var(--site-surface)" fill-opacity="0.7" />`
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+    bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
   };
 
-  return `${commonOpen}${shapes[svgType] || shapes['lamp-arc']}</svg>`;
+  const requestUpdate = () => {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(update);
+  };
+
+  window.addEventListener('scroll', requestUpdate, { passive: true });
+  window.addEventListener('resize', requestUpdate, { passive: true });
+  update();
+}
+
+/**
+ * Ejecuta una transición crossfade con zoom-settle suave en la fotografía principal del hero.
+ *
+ * Precondiciones:
+ * - `rubro` contiene `heroImage`, `heroImageAlt`, `heroPhotoBadge` y `brandName`.
+ * - Existen `#hero-photo-a` y `#hero-photo-b` en el DOM.
+ *
+ * Postcondiciones:
+ * - Muestra la fotografía real del rubro activo sin parpadeos y actualiza el epígrafe editorial.
+ */
+function updateHeroPhoto(rubro, isInitial = false) {
+  const imgA = document.getElementById('hero-photo-a');
+  const imgB = document.getElementById('hero-photo-b');
+  const badgeEl = document.getElementById('hero-photo-badge');
+  const metaEl = document.getElementById('hero-photo-meta');
+
+  if (badgeEl) badgeEl.textContent = rubro.heroPhotoBadge;
+  if (metaEl) metaEl.textContent = rubro.brandName;
+  if (!imgA || !imgB) return;
+
+  const token = ++heroSwapToken;
+  const currentImg = activeHeroSlot === 'a' ? imgA : imgB;
+  const nextImg = activeHeroSlot === 'a' ? imgB : imgA;
+
+  if (isInitial) {
+    currentImg.classList.remove('is-active');
+    currentImg.src = rubro.heroImage;
+    currentImg.alt = rubro.heroImageAlt;
+    currentImg.removeAttribute('aria-hidden');
+    nextImg.classList.remove('is-active');
+    nextImg.setAttribute('aria-hidden', 'true');
+    void currentImg.offsetWidth;
+    window.requestAnimationFrame(() => {
+      if (token === heroSwapToken) {
+        currentImg.classList.add('is-active');
+      }
+    });
+    return;
+  }
+
+  const commitSwap = () => {
+    if (token !== heroSwapToken) return;
+    nextImg.src = rubro.heroImage;
+    nextImg.alt = rubro.heroImageAlt;
+    nextImg.removeAttribute('aria-hidden');
+    nextImg.classList.remove('is-active');
+    void nextImg.offsetWidth;
+    nextImg.classList.add('is-active');
+
+    currentImg.classList.remove('is-active');
+    currentImg.setAttribute('aria-hidden', 'true');
+    activeHeroSlot = activeHeroSlot === 'a' ? 'b' : 'a';
+  };
+
+  const preloader = new Image();
+  preloader.onload = commitSwap;
+  preloader.onerror = commitSwap;
+  preloader.src = rubro.heroImage;
+  if (preloader.complete) {
+    commitSwap();
+  }
+}
+
+/**
+ * Genera el marcado HTML de la fotografía real de un producto para tarjeta o modal.
+ *
+ * Precondiciones:
+ * - `product` contiene `image`, `name`, `category` y `tag`.
+ *
+ * Postcondiciones:
+ * - Devuelve una etiqueta `<img>` con `object-position` opcional y carga diferida en grilla.
+ */
+function renderProductPhoto(product, isModal = false) {
+  const pos = product.imagePos || 'center center';
+  const imgClass = isModal ? 'site-modal__img' : 'product-card__img';
+  const loadingAttr = isModal ? 'eager' : 'lazy';
+  const imgHtml = `<img
+    class="${imgClass}"
+    src="${escapeHtml(product.image)}"
+    alt="${escapeHtml(product.name)} — ${escapeHtml(product.category)}"
+    loading="${loadingAttr}"
+    decoding="async"
+    style="object-position: ${escapeHtml(pos)}"
+  />`;
+
+  if (isModal) {
+    return `${imgHtml}<span class="site-modal__preview-badge">${escapeHtml(product.tag)} · ${escapeHtml(product.category)}</span>`;
+  }
+  return imgHtml;
+}
+
+/**
+ * Aplica un pulso breve sobre los contadores del carrito al sumar ítems.
+ *
+ * Precondiciones:
+ * - Existen `#nav-cart-count` y/o `#order-count-badge` en el DOM.
+ *
+ * Postcondiciones:
+ * - Reinicia la animación `.is-cart-pulse` en ambos contadores.
+ */
+function pulseCartCounters() {
+  const targets = [document.getElementById('nav-cart-count'), document.getElementById('order-count-badge')];
+  targets.forEach((el) => {
+    if (!el) return;
+    el.classList.remove('is-cart-pulse');
+    void el.offsetWidth;
+    el.classList.add('is-cart-pulse');
+  });
 }
 
 /**
@@ -1097,7 +1123,7 @@ function buildOrderWhatsAppMessage(summary) {
  * Postcondiciones:
  * - Actualiza `data-theme`, `<title>`, marca, hero, indicadores, placeholders y enlace CTA de TALVEN.
  */
-function renderRubroIdentity() {
+function renderRubroIdentity(isInitial = false) {
   const rubro = getActiveRubro();
   const stage = document.getElementById('site-stage');
   if (stage) {
@@ -1124,6 +1150,8 @@ function renderRubroIdentity() {
   setText('stat-3-label', rubro.stat3Label);
   setText('stat-3-value', rubro.stat3Value);
   setText('order-panel-kicker', `${rubro.brandName} · Pedido online`);
+
+  updateHeroPhoto(rubro, isInitial);
 
   const searchInput = document.getElementById('catalog-search');
   if (searchInput) {
@@ -1190,7 +1218,16 @@ function renderCategories() {
     .join('');
 }
 
-function renderProductGrid() {
+/**
+ * Renderiza la grilla de productos con fotografía real y revelado escalonado opcional.
+ *
+ * Precondiciones:
+ * - Existe `#product-grid` en el DOM y `state` refleja rubro, filtros y carrito vigentes.
+ *
+ * Postcondiciones:
+ * - Actualiza las tarjetas visibles y el contador `#results-meta`.
+ */
+function renderProductGrid({ animate = false } = {}) {
   const grid = document.getElementById('product-grid');
   const meta = document.getElementById('results-meta');
   if (!grid) return;
@@ -1217,17 +1254,23 @@ function renderProductGrid() {
   }
 
   grid.innerHTML = products
-    .map((product) => {
+    .map((product, index) => {
       const inCartQty = state.cart[product.id] || 0;
       const addLabel = inCartQty > 0 ? `Sumar otro (${inCartQty})` : 'Agregar al pedido';
+      const staggerClass = animate ? ' product-card--stagger' : '';
+      const staggerStyle = animate ? ` style="--stagger-index: ${Math.min(index, 7)}"` : '';
 
       return `
-        <article class="product-card">
+        <article class="product-card${staggerClass}"${staggerStyle}>
           <div class="product-card__visual" data-open-modal="${escapeHtml(product.id)}" role="button" tabindex="0" aria-label="Ver ficha de ${escapeHtml(
             product.name
           )}">
-            ${renderProductSvg(product.svgType, product.name)}
+            ${renderProductPhoto(product, false)}
             <span class="product-card__tag">${escapeHtml(product.tag)}</span>
+            <div class="product-card__caption">
+              <span>${escapeHtml(product.sku)}</span>
+              <span class="product-card__quick-hint">Ver ficha</span>
+            </div>
           </div>
 
           <div class="product-card__body">
@@ -1408,15 +1451,18 @@ function updateItemQuantity(productId, delta) {
 
   state.lastConfirmedOrder = null;
   persistRubroState();
-  renderProductGrid();
+  renderProductGrid({ animate: false });
   renderOrderPanel();
+  if (delta > 0) {
+    pulseCartCounters();
+  }
 }
 
 function removeItem(productId) {
   delete state.cart[productId];
   state.lastConfirmedOrder = null;
   persistRubroState();
-  renderProductGrid();
+  renderProductGrid({ animate: false });
   renderOrderPanel();
 }
 
@@ -1453,6 +1499,14 @@ function confirmTestOrder() {
 
   persistRubroState();
   renderOrderPanel();
+
+  const banner = document.getElementById('order-confirm-banner');
+  if (banner) {
+    banner.classList.remove('is-confirmed');
+    void banner.offsetWidth;
+    banner.classList.add('is-confirmed');
+  }
+
   showToast(`Pedido #${state.lastConfirmedOrder.code} confirmado en pantalla.`);
 }
 
@@ -1463,7 +1517,7 @@ function confirmTestOrder() {
  * - `productId` existe dentro del catálogo del rubro activo.
  *
  * Postcondiciones:
- * - Muestra el modal con ilustración SVG, especificaciones y selector de cantidad, moviendo foco al botón cerrar.
+ * - Muestra el modal con fotografía real, especificaciones y selector de cantidad, moviendo foco al botón cerrar.
  */
 function openProductModal(productId) {
   const rubro = getActiveRubro();
@@ -1479,7 +1533,7 @@ function openProductModal(productId) {
 
   document.getElementById('modal-product-sku').textContent = `${product.category} · ${product.sku}`;
   document.getElementById('modal-product-title').textContent = product.name;
-  document.getElementById('modal-product-preview').innerHTML = renderProductSvg(product.svgType, product.name);
+  document.getElementById('modal-product-preview').innerHTML = renderProductPhoto(product, true);
   document.getElementById('modal-product-desc').textContent = product.longDesc;
   document.getElementById('modal-product-price').textContent = formatArs(product.price);
   document.getElementById('modal-qty-val').textContent = '1';
@@ -1514,10 +1568,10 @@ function closeProductModal() {
  * - `nextRubroId` es una clave válida de `RUBRO_CATALOGS`.
  *
  * Postcondiciones:
- * - Actualiza tema visual, reinicia filtros de búsqueda/categoría, carga el carrito del rubro destino
- *   y vuelve a renderizar toda la interfaz.
+ * - Actualiza tema visual, fotografía del hero con crossfade, reinicia filtros,
+ *   carga el carrito del rubro destino y vuelve a renderizar la interfaz con revelado escalonado.
  */
-function switchRubro(nextRubroId, notify = true) {
+function switchRubro(nextRubroId, notify = true, isInitial = false) {
   if (!RUBRO_CATALOGS[nextRubroId]) return;
 
   closeProductModal();
@@ -1535,9 +1589,9 @@ function switchRubro(nextRubroId, notify = true) {
   const sortEl = document.getElementById('catalog-sort');
   if (sortEl) sortEl.value = 'featured';
 
-  renderRubroIdentity();
+  renderRubroIdentity(isInitial);
   renderCategories();
-  renderProductGrid();
+  renderProductGrid({ animate: true });
   renderOrderPanel();
 
   if (notify) {
@@ -1548,7 +1602,7 @@ function switchRubro(nextRubroId, notify = true) {
 
 function bindEvents() {
   document.getElementById('rubro-select')?.addEventListener('change', (event) => {
-    switchRubro(event.target.value, true);
+    switchRubro(event.target.value, true, false);
   });
 
   const searchInput = document.getElementById('catalog-search');
@@ -1557,7 +1611,7 @@ function bindEvents() {
   searchInput?.addEventListener('input', (event) => {
     state.search = event.target.value;
     if (clearSearchBtn) clearSearchBtn.hidden = state.search.length === 0;
-    renderProductGrid();
+    renderProductGrid({ animate: false });
   });
 
   clearSearchBtn?.addEventListener('click', () => {
@@ -1567,12 +1621,12 @@ function bindEvents() {
       searchInput.focus();
     }
     clearSearchBtn.hidden = true;
-    renderProductGrid();
+    renderProductGrid({ animate: true });
   });
 
   document.getElementById('catalog-sort')?.addEventListener('change', (event) => {
     state.sort = event.target.value;
-    renderProductGrid();
+    renderProductGrid({ animate: true });
   });
 
   document.getElementById('category-filters')?.addEventListener('click', (event) => {
@@ -1580,7 +1634,7 @@ function bindEvents() {
     if (!btn) return;
     state.category = btn.getAttribute('data-category') || 'Todas';
     renderCategories();
-    renderProductGrid();
+    renderProductGrid({ animate: true });
   });
 
   document.getElementById('product-grid')?.addEventListener('click', (event) => {
@@ -1591,7 +1645,7 @@ function bindEvents() {
       if (searchInput) searchInput.value = '';
       if (clearSearchBtn) clearSearchBtn.hidden = true;
       renderCategories();
-      renderProductGrid();
+      renderProductGrid({ animate: true });
       return;
     }
 
@@ -1654,7 +1708,7 @@ function bindEvents() {
     state.cart = {};
     state.lastConfirmedOrder = null;
     persistRubroState();
-    renderProductGrid();
+    renderProductGrid({ animate: false });
     renderOrderPanel();
     showToast('Pedido vaciado.');
   });
@@ -1695,6 +1749,7 @@ function bindEvents() {
 
 function init() {
   hydrateStaticWhatsAppLinks(document);
+  initScrollProgress();
 
   const params = new URLSearchParams(window.location.search);
   const queryRubro = params.get('rubro');
@@ -1707,7 +1762,7 @@ function init() {
         : DEFAULT_RUBRO_ID;
 
   bindEvents();
-  switchRubro(initialRubro, false);
+  switchRubro(initialRubro, false, true);
 }
 
 init();
