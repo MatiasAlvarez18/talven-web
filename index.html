@@ -36,6 +36,7 @@
     <link rel="stylesheet" href="css/components.css" />
     <link rel="stylesheet" href="css/sections.css" />
     <link rel="stylesheet" href="css/demos.css" />
+    <link rel="stylesheet" href="css/motion.css" />
 
     <script type="application/ld+json">
       {
@@ -52,6 +53,7 @@
     </script>
   </head>
   <body>
+    <div class="scroll-progress" data-scroll-progress aria-hidden="true"></div>
     <!-- Definición reutilizable de íconos vectoriales (marca Torii e ícono de WhatsApp) -->
     <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
       <symbol id="icon-torii" viewBox="0 0 48 48">
@@ -269,7 +271,7 @@
       <!-- 2. Resumen de los tres pilares -->
       <section class="overview-strip" aria-label="Resumen de áreas de servicio">
         <div class="container">
-          <div class="overview-strip__grid" data-overview-strip>
+          <div class="overview-strip__grid stagger-group" data-overview-strip>
             <noscript>
               <p style="padding-block: 2rem">
                 Nuestros tres pilares: 01 Sistemas de Gestión, 02 Desarrollo Web y 03 Automatizaciones con IA.
@@ -313,9 +315,19 @@
             </p>
           </header>
 
-          <div class="demo-hub-grid reveal">
+          <div class="demo-hub-grid stagger-group">
             <article class="demo-card">
               <div>
+                <div class="demo-card__media">
+                  <img
+                    class="demo-card__thumb"
+                    src="assets/images/pillar-management.jpg"
+                    alt="Espacio operativo ordenado que representa los sistemas de gestión comercial, stock y ventas"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="demo-card__media-tag">WEB + APP &middot; 6 RUBROS</span>
+                </div>
                 <div class="demo-card__meta">
                   <span>01 / GESTIÓN</span>
                   <span>6 RUBROS</span>
@@ -339,6 +351,16 @@
 
             <article class="demo-card">
               <div>
+                <div class="demo-card__media">
+                  <img
+                    class="demo-card__thumb"
+                    src="assets/images/demos/cat-hogar-hero.jpg"
+                    alt="Interior editorial minimalista que ilustra el diseño adaptable de los sitios web interactivos"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="demo-card__media-tag">4 IDENTIDADES POR SITIO</span>
+                </div>
                 <div class="demo-card__meta">
                   <span>02 / DIGITAL</span>
                   <span>DISEÑO POR RUBRO</span>
@@ -362,6 +384,16 @@
 
             <article class="demo-card">
               <div>
+                <div class="demo-card__media">
+                  <img
+                    class="demo-card__thumb"
+                    src="assets/images/pillar-automation.jpg"
+                    alt="Estructura arquitectónica minimalista que representa automatizaciones con inteligencia artificial"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="demo-card__media-tag">WHATSAPP + FLUJOS</span>
+                </div>
                 <div class="demo-card__meta">
                   <span>03 / AUTOMATIZACIÓN</span>
                   <span>SUITE IA</span>
@@ -461,7 +493,7 @@
             </p>
           </header>
 
-          <div class="process-grid reveal" data-process-grid></div>
+          <div class="process-grid stagger-group" data-process-grid></div>
         </div>
       </section>
 
