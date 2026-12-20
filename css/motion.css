@@ -37,11 +37,11 @@
   box-shadow: 0 10px 28px rgba(4, 15, 20, 0.22);
 }
 
-/* Coreografía de entrada del Hero */
+/* Coreografía de entrada del Hero (visible desde el primer cuadro, con asentado suave) */
 @keyframes talvenFadeUp {
   from {
-    opacity: 0;
-    transform: translateY(18px);
+    opacity: 0.78;
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -51,8 +51,8 @@
 
 @keyframes talvenFrameSettle {
   from {
-    opacity: 0;
-    transform: scale(1.03);
+    opacity: 0.85;
+    transform: scale(1.02);
   }
   to {
     opacity: 1;
@@ -62,8 +62,8 @@
 
 @keyframes talvenViewFade {
   from {
-    opacity: 0;
-    transform: translateY(8px);
+    opacity: 0.4;
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -103,29 +103,29 @@
 }
 
 .hero .eyebrow {
-  animation: talvenFadeUp 520ms var(--ease-architectural) 40ms both;
+  animation: talvenFadeUp 420ms var(--ease-architectural) 0ms both;
 }
 
 .hero__title {
-  animation: talvenFadeUp 620ms var(--ease-architectural) 110ms both;
+  animation: talvenFadeUp 480ms var(--ease-architectural) 40ms both;
 }
 
 .hero__lead {
-  animation: talvenFadeUp 620ms var(--ease-architectural) 190ms both;
+  animation: talvenFadeUp 480ms var(--ease-architectural) 80ms both;
 }
 
 .hero__actions {
-  animation: talvenFadeUp 620ms var(--ease-architectural) 260ms both;
+  animation: talvenFadeUp 480ms var(--ease-architectural) 110ms both;
 }
 
 .hero__index {
-  animation: talvenFadeUp 620ms var(--ease-architectural) 330ms both;
+  animation: talvenFadeUp 480ms var(--ease-architectural) 140ms both;
 }
 
 .hero__frame {
   overflow: hidden;
   box-shadow: 0 24px 60px rgba(4, 14, 19, 0.36);
-  animation: talvenFrameSettle 760ms var(--ease-architectural) 160ms both;
+  animation: talvenFrameSettle 560ms var(--ease-architectural) 60ms both;
 }
 
 /* Zoom editorial suave sobre fotografías */

@@ -24,8 +24,10 @@
     <link rel="stylesheet" href="../css/components.css" />
     <link rel="stylesheet" href="../css/sections.css" />
     <link rel="stylesheet" href="../css/demos.css" />
+    <link rel="stylesheet" href="../css/motion.css" />
   </head>
   <body>
+    <div class="scroll-progress" data-scroll-progress aria-hidden="true"></div>
     <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
       <symbol id="icon-whatsapp" viewBox="0 0 24 24">
         <path
@@ -102,9 +104,19 @@
             </p>
           </header>
 
-          <div class="demo-hub-grid demo-hub-grid--two">
+          <div class="demo-hub-grid demo-hub-grid--two stagger-group">
             <article class="demo-card">
               <div>
+                <div class="demo-card__media">
+                  <img
+                    class="demo-card__thumb"
+                    src="../assets/images/pillar-management.jpg"
+                    alt="Espacio de gestión ordenado que representa el sistema administrativo web multi-módulo"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="demo-card__media-tag">PANEL WEB &middot; 6 RUBROS</span>
+                </div>
                 <div class="demo-card__meta">
                   <span>01 / GESTIÓN WEB</span>
                   <span>PANEL ADMINISTRATIVO</span>
@@ -131,6 +143,16 @@
 
             <article class="demo-card">
               <div>
+                <div class="demo-card__media">
+                  <img
+                    class="demo-card__thumb"
+                    src="../assets/images/demos/cat-tecnologia-hero.jpg"
+                    alt="Estación de trabajo equipada con tecnología de precisión para operación en mostrador y caja rápida"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="demo-card__media-tag">APLICACIÓN DE MOSTRADOR</span>
+                </div>
                 <div class="demo-card__meta">
                   <span>01 / GESTIÓN APP</span>
                   <span>APLICACIÓN OPERATIVA</span>
@@ -172,9 +194,19 @@
             </p>
           </header>
 
-          <div class="demo-hub-grid demo-hub-grid--two">
+          <div class="demo-hub-grid demo-hub-grid--two stagger-group">
             <article class="demo-card">
               <div>
+                <div class="demo-card__media">
+                  <img
+                    class="demo-card__thumb"
+                    src="../assets/images/demos/cat-hogar-hero.jpg"
+                    alt="Escena editorial minimalista de mobiliario y objetos de hogar para catálogo comercial web"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="demo-card__media-tag">4 RUBROS COMERCIALES</span>
+                </div>
                 <div class="demo-card__meta">
                   <span>02 / CATÁLOGO COMERCIAL</span>
                   <span>4 RUBROS VISUALES</span>
@@ -201,6 +233,16 @@
 
             <article class="demo-card">
               <div>
+                <div class="demo-card__media">
+                  <img
+                    class="demo-card__thumb"
+                    src="../assets/images/demos/inst-contable.jpg"
+                    alt="Estudio profesional sobrio que representa sitios web institucionales para servicios y consultorios"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="demo-card__media-tag">4 RUBROS PROFESIONALES</span>
+                </div>
                 <div class="demo-card__meta">
                   <span>02 / SITIO INSTITUCIONAL</span>
                   <span>4 RUBROS PROFESIONALES</span>
@@ -231,7 +273,7 @@
       <!-- 03 Automatizaciones con IA -->
       <section class="section section--dark">
         <div class="container">
-          <article class="demo-card demo-card--dark">
+          <article class="demo-card demo-card--dark reveal">
             <div class="demo-card__wide-inner">
               <div>
                 <div class="demo-card__meta">
@@ -246,7 +288,13 @@
                   resuelve la automatización en su día a día, sin pantallas de código ni cajas
                   negras.
                 </p>
-                <div style="margin-top: 1.4rem">
+                <ul class="demo-card__features" style="margin-top: 1.25rem">
+                  <li>Simulador de WhatsApp para probar consultas reales de stock, precios, horarios o reclamos</li>
+                  <li>Explicación simple paso a paso de lo que el asistente entendió y resolvió por detrás</li>
+                  <li>Registro automático de consultas descargable en planilla CSV y derivación humana</li>
+                  <li>3 automatizaciones cotidianas editables con ahorro semanal estimado de horas</li>
+                </ul>
+                <div style="margin-top: 1.5rem">
                   <a class="btn btn--primary" href="ia-automatizacion.html">
                     <span>Abrir Suite de IA y Flujos</span>
                     <span aria-hidden="true">&#8594;</span>
@@ -254,12 +302,25 @@
                 </div>
               </div>
 
-              <ul class="demo-card__features" style="border-top: 0; padding-top: 0">
-                <li>Simulador de WhatsApp para probar consultas reales de stock, precios, horarios o reclamos</li>
-                <li>Explicación simple paso a paso de lo que el asistente entendió y resolvió por detrás</li>
-                <li>Registro automático de consultas descargable en planilla CSV y derivación humana</li>
-                <li>3 automatizaciones cotidianas editables con ahorro semanal estimado de horas</li>
-              </ul>
+              <figure
+                class="media-frame"
+                style="border: 1px solid var(--hairline-on-dark-strong); padding: 0.6rem; background-color: var(--color-petrol-950); box-shadow: 0 20px 44px rgba(4, 14, 19, 0.34)"
+              >
+                <div style="position: relative; overflow: hidden; aspect-ratio: 16 / 10; background-color: var(--color-petrol-900)">
+                  <img
+                    class="demo-card__thumb"
+                    src="../assets/images/pillar-automation.jpg"
+                    alt="Estructura arquitectónica minimalista que representa flujos automatizados y asistente de WhatsApp"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="demo-card__media-tag">WHATSAPP + 3 FLUJOS</span>
+                </div>
+                <figcaption class="hero__caption">
+                  <span>Asistente y flujos cotidianos</span>
+                  <span>03 / SUITE IA</span>
+                </figcaption>
+              </figure>
             </div>
           </article>
         </div>
@@ -276,5 +337,64 @@
     </footer>
 
     <script type="module" src="../js/demos/hub.js"></script>
+    <script>
+      (() => {
+        const progressBar = document.querySelector('[data-scroll-progress]');
+        if (progressBar) {
+          let ticking = false;
+          const updateProgress = () => {
+            ticking = false;
+            const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+            const ratio = scrollable > 0 ? Math.min(1, Math.max(0, (window.scrollY || 0) / scrollable)) : 0;
+            progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+          };
+          const scheduleUpdate = () => {
+            if (ticking) return;
+            ticking = true;
+            window.requestAnimationFrame(updateProgress);
+          };
+          updateProgress();
+          window.addEventListener('scroll', scheduleUpdate, { passive: true });
+          window.addEventListener('resize', scheduleUpdate, { passive: true });
+        }
+
+        const targets = Array.from(document.querySelectorAll('.reveal, .stagger-group'));
+        if (targets.length === 0) return;
+
+        const reduced =
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (reduced || typeof IntersectionObserver === 'undefined') {
+          targets.forEach((el) => el.classList.add('is-visible'));
+          return;
+        }
+
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        const pending = [];
+        targets.forEach((el) => {
+          if (el.getBoundingClientRect().top > vh * 0.95) {
+            el.classList.add('is-pending');
+            pending.push(el);
+          } else {
+            el.classList.add('is-visible');
+          }
+        });
+
+        if (pending.length === 0) return;
+        const observer = new IntersectionObserver(
+          (entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.remove('is-pending');
+              entry.target.classList.add('is-visible');
+              obs.unobserve(entry.target);
+            });
+          },
+          { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+        );
+        pending.forEach((el) => observer.observe(el));
+      })();
+    </script>
   </body>
 </html>
