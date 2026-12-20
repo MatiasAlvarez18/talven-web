@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="../css/base.css" />
     <link rel="stylesheet" href="../css/components.css" />
     <link rel="stylesheet" href="../css/demos.css" />
+    <link rel="stylesheet" href="../css/motion.css" />
 
     <style>
       .container {
@@ -93,27 +94,53 @@
         --site-font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
         --site-font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         --site-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-        --site-radius: 2px;
-        --site-radius-btn: 2px;
+        --site-radius: 4px;
+        --site-radius-btn: 4px;
         --site-heading-weight: 500;
         --site-heading-tracking: -0.02em;
+        --site-subnav-bg: #16243a;
+        --site-subnav-ink: #f7f8fa;
+        --site-subnav-muted: #c5cfdc;
+        --site-subnav-border: rgba(247, 248, 250, 0.16);
+        --site-subnav-mark-border: #d6ba91;
+        --site-subnav-mark-ink: #d6ba91;
+        --site-hero-bg: #16243a;
+        --site-hero-ink: #f7f8fa;
+        --site-hero-muted: #c5cfdc;
+        --site-hero-eyebrow: #d6ba91;
+        --site-hero-border: rgba(247, 248, 250, 0.18);
+        --site-cred-bg: rgba(14, 24, 40, 0.94);
+        --site-cred-ink: #f7f8fa;
+        --site-cred-label: #d6ba91;
+        --site-cred-border: rgba(214, 186, 145, 0.34);
+        --site-cred-divider: rgba(247, 248, 250, 0.14);
+        --site-card-shadow: 0 2px 12px rgba(22, 36, 58, 0.04);
+        --site-card-shadow-hover: 0 14px 32px rgba(22, 36, 58, 0.1);
+        --site-hero-shadow: 0 24px 56px rgba(6, 13, 24, 0.44);
+        --site-progress-bg: linear-gradient(90deg, #947244, #d6ba91);
 
         background-color: var(--site-bg);
         color: var(--site-ink);
         font-family: var(--site-font-body);
         min-height: calc(100vh - 58px);
-        transition: background-color 240ms ease, color 240ms ease;
+        transition: background-color 280ms ease, color 280ms ease;
       }
 
-      /* Tema 1: Estudio Vera & Asociados (Estudio Contable y Fiscal) — Azul marino, alabastro y bronce */
+      /* Barra superior de progreso sincronizada con el acento de la profesión activa */
+      .site-stage .scroll-progress {
+        height: 2.5px;
+        background: var(--site-progress-bg);
+      }
+
+      /* Tema 1: Estudio Vera & Asociados (Estudio Contable y Fiscal) — Azul marino, alabastro, bronce y 4px */
       .site-stage[data-theme='contable'] {
-        --site-bg: #f7f8fa;
+        --site-bg: #f6f7fa;
         --site-surface: #ffffff;
-        --site-surface-alt: #eceff4;
+        --site-surface-alt: #ebeef4;
         --site-brand: #16243a;
         --site-brand-hover: #213554;
         --site-brand-deep: #0f1a2b;
-        --site-brand-soft: rgba(22, 36, 58, 0.08);
+        --site-brand-soft: rgba(22, 36, 58, 0.07);
         --site-accent: #947244;
         --site-accent-light: #d6ba91;
         --site-ink: #16202e;
@@ -122,91 +149,171 @@
         --site-on-brand: #f7f8fa;
         --site-on-brand-muted: #c5cfdc;
         --site-border: rgba(22, 36, 58, 0.12);
-        --site-border-strong: rgba(22, 36, 58, 0.24);
+        --site-border-strong: rgba(22, 36, 58, 0.22);
         --site-on-dark-border: rgba(247, 248, 250, 0.18);
         --site-font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
-        --site-radius: 2px;
-        --site-radius-btn: 2px;
+        --site-radius: 4px;
+        --site-radius-btn: 4px;
         --site-heading-weight: 500;
         --site-heading-tracking: -0.02em;
+        --site-subnav-bg: #16243a;
+        --site-subnav-ink: #f7f8fa;
+        --site-subnav-muted: #c5cfdc;
+        --site-subnav-border: rgba(247, 248, 250, 0.16);
+        --site-subnav-mark-border: #d6ba91;
+        --site-subnav-mark-ink: #d6ba91;
+        --site-hero-bg: #16243a;
+        --site-hero-ink: #f7f8fa;
+        --site-hero-muted: #c5cfdc;
+        --site-hero-eyebrow: #d6ba91;
+        --site-hero-border: rgba(247, 248, 250, 0.18);
+        --site-cred-bg: rgba(14, 24, 40, 0.94);
+        --site-cred-ink: #f7f8fa;
+        --site-cred-label: #d6ba91;
+        --site-cred-border: rgba(214, 186, 145, 0.36);
+        --site-cred-divider: rgba(247, 248, 250, 0.14);
+        --site-card-shadow: 0 2px 12px rgba(22, 36, 58, 0.04);
+        --site-card-shadow-hover: 0 14px 32px rgba(22, 36, 58, 0.1);
+        --site-hero-shadow: 0 24px 56px rgba(6, 13, 24, 0.44);
+        --site-progress-bg: linear-gradient(90deg, #947244, #d6ba91);
       }
 
-      /* Tema 2: Centro Dental Alvear (Consultorio Odontológico) — Verde clínico, blanco y eucalipto */
+      /* Tema 2: Centro Dental Alvear (Consultorio Odontológico) — Blanco clínico luminoso y tarjetas 14px */
       .site-stage[data-theme='salud'] {
         --site-bg: #ffffff;
         --site-surface: #ffffff;
-        --site-surface-alt: #eaf4f3;
+        --site-surface-alt: #eff7f6;
         --site-brand: #165a62;
         --site-brand-hover: #10474e;
         --site-brand-deep: #0e3d43;
-        --site-brand-soft: rgba(22, 90, 98, 0.09);
+        --site-brand-soft: rgba(22, 90, 98, 0.08);
         --site-accent: #b96f52;
-        --site-accent-light: #efc3b1;
-        --site-ink: #132c30;
-        --site-ink-muted: #415c60;
-        --site-ink-subtle: #678084;
+        --site-accent-light: #f0c5b3;
+        --site-ink: #112b2f;
+        --site-ink-muted: #3f5c60;
+        --site-ink-subtle: #658084;
         --site-on-brand: #ffffff;
         --site-on-brand-muted: #cde4e7;
-        --site-border: rgba(22, 90, 98, 0.13);
-        --site-border-strong: rgba(22, 90, 98, 0.26);
+        --site-border: rgba(22, 90, 98, 0.12);
+        --site-border-strong: rgba(22, 90, 98, 0.22);
         --site-on-dark-border: rgba(255, 255, 255, 0.2);
         --site-font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-        --site-radius: 8px;
-        --site-radius-btn: 6px;
+        --site-radius: 14px;
+        --site-radius-btn: 10px;
         --site-heading-weight: 600;
         --site-heading-tracking: -0.025em;
+        --site-subnav-bg: #ffffff;
+        --site-subnav-ink: #112b2f;
+        --site-subnav-muted: #426065;
+        --site-subnav-border: rgba(22, 90, 98, 0.12);
+        --site-subnav-mark-border: #165a62;
+        --site-subnav-mark-ink: #165a62;
+        --site-hero-bg: #eff7f7;
+        --site-hero-ink: #112b2f;
+        --site-hero-muted: #3f5c60;
+        --site-hero-eyebrow: #165a62;
+        --site-hero-border: rgba(22, 90, 98, 0.16);
+        --site-cred-bg: rgba(255, 255, 255, 0.96);
+        --site-cred-ink: #112b2f;
+        --site-cred-label: #165a62;
+        --site-cred-border: rgba(22, 90, 98, 0.18);
+        --site-cred-divider: rgba(22, 90, 98, 0.12);
+        --site-card-shadow: 0 4px 20px rgba(22, 90, 98, 0.06);
+        --site-card-shadow-hover: 0 18px 36px rgba(22, 90, 98, 0.12);
+        --site-hero-shadow: 0 22px 48px rgba(22, 90, 98, 0.16);
+        --site-progress-bg: linear-gradient(90deg, #165a62, #38929b);
       }
 
-      /* Tema 3: Méndez + Obra (Estudio de Arquitectura) — Hormigón, travertino y ladrillo */
+      /* Tema 3: Méndez + Obra (Estudio de Arquitectura) — Grilla suiza 0px, hormigón y travertino */
       .site-stage[data-theme='arquitectura'] {
-        --site-bg: #f5f2ec;
-        --site-surface: #fcfbf8;
-        --site-surface-alt: #eae4da;
-        --site-brand: #262422;
-        --site-brand-hover: #393633;
-        --site-brand-deep: #1a1816;
-        --site-brand-soft: rgba(38, 36, 34, 0.08);
-        --site-accent: #a45238;
-        --site-accent-light: #e0a692;
-        --site-ink: #262422;
-        --site-ink-muted: #57524c;
-        --site-ink-subtle: #7a746d;
+        --site-bg: #f4f0e8;
+        --site-surface: #fbf9f5;
+        --site-surface-alt: #e9e2d6;
+        --site-brand: #22201e;
+        --site-brand-hover: #363330;
+        --site-brand-deep: #171513;
+        --site-brand-soft: rgba(34, 32, 30, 0.07);
+        --site-accent: #ab5337;
+        --site-accent-light: #e4ab97;
+        --site-ink: #22201e;
+        --site-ink-muted: #565049;
+        --site-ink-subtle: #78726a;
         --site-on-brand: #f5f2ec;
         --site-on-brand-muted: #cfc9bf;
-        --site-border: rgba(38, 36, 34, 0.13);
-        --site-border-strong: rgba(38, 36, 34, 0.28);
+        --site-border: rgba(34, 32, 30, 0.16);
+        --site-border-strong: rgba(34, 32, 30, 0.34);
         --site-on-dark-border: rgba(245, 242, 236, 0.18);
         --site-font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         --site-radius: 0px;
         --site-radius-btn: 0px;
         --site-heading-weight: 600;
-        --site-heading-tracking: -0.03em;
+        --site-heading-tracking: -0.032em;
+        --site-subnav-bg: #22201e;
+        --site-subnav-ink: #f5f2ec;
+        --site-subnav-muted: #cfc9bf;
+        --site-subnav-border: rgba(245, 242, 236, 0.16);
+        --site-subnav-mark-border: #e4ab97;
+        --site-subnav-mark-ink: #e4ab97;
+        --site-hero-bg: #22201e;
+        --site-hero-ink: #f5f2ec;
+        --site-hero-muted: #cfc9bf;
+        --site-hero-eyebrow: #e4ab97;
+        --site-hero-border: rgba(245, 242, 236, 0.2);
+        --site-cred-bg: rgba(23, 21, 19, 0.95);
+        --site-cred-ink: #f5f2ec;
+        --site-cred-label: #e4ab97;
+        --site-cred-border: rgba(245, 242, 236, 0.26);
+        --site-cred-divider: rgba(245, 242, 236, 0.14);
+        --site-card-shadow: none;
+        --site-card-shadow-hover: 0 16px 32px rgba(23, 21, 19, 0.11);
+        --site-hero-shadow: 0 26px 52px rgba(0, 0, 0, 0.42);
+        --site-progress-bg: linear-gradient(90deg, #ab5337, #e4ab97);
       }
 
-      /* Tema 4: Ríos & Socios (Estudio Jurídico) — Borgoña, marfil y oro viejo */
+      /* Tema 4: Ríos & Socios (Estudio Jurídico) — Marfil clásico, borgoña profundo y porte serif */
       .site-stage[data-theme='juridico'] {
-        --site-bg: #faf8f4;
+        --site-bg: #faf7f2;
         --site-surface: #ffffff;
-        --site-surface-alt: #f2ecea;
+        --site-surface-alt: #f2ebe8;
         --site-brand: #4a1f29;
         --site-brand-hover: #3b1720;
         --site-brand-deep: #32121a;
         --site-brand-soft: rgba(74, 31, 41, 0.08);
         --site-accent: #9e7f47;
-        --site-accent-light: #dec89c;
+        --site-accent-light: #e2cca2;
         --site-ink: #24181b;
         --site-ink-muted: #58464a;
         --site-ink-subtle: #7f6d71;
         --site-on-brand: #faf8f4;
-        --site-on-brand-muted: #dfcfd3;
+        --site-on-brand-muted: #e3d3d7;
         --site-border: rgba(74, 31, 41, 0.13);
-        --site-border-strong: rgba(74, 31, 41, 0.25);
+        --site-border-strong: rgba(74, 31, 41, 0.26);
         --site-on-dark-border: rgba(250, 248, 244, 0.18);
         --site-font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
-        --site-radius: 2px;
-        --site-radius-btn: 2px;
+        --site-radius: 3px;
+        --site-radius-btn: 3px;
         --site-heading-weight: 500;
         --site-heading-tracking: -0.015em;
+        --site-subnav-bg: #4a1f29;
+        --site-subnav-ink: #faf8f4;
+        --site-subnav-muted: #e3d3d7;
+        --site-subnav-border: rgba(250, 248, 244, 0.16);
+        --site-subnav-mark-border: #e2cca2;
+        --site-subnav-mark-ink: #e2cca2;
+        --site-hero-bg: #4a1f29;
+        --site-hero-ink: #faf8f4;
+        --site-hero-muted: #e3d3d7;
+        --site-hero-eyebrow: #e2cca2;
+        --site-hero-border: rgba(250, 248, 244, 0.2);
+        --site-cred-bg: rgba(44, 16, 23, 0.95);
+        --site-cred-ink: #faf8f4;
+        --site-cred-label: #e2cca2;
+        --site-cred-border: rgba(226, 204, 162, 0.42);
+        --site-cred-divider: rgba(250, 248, 244, 0.15);
+        --site-card-shadow: 0 2px 12px rgba(74, 31, 41, 0.05);
+        --site-card-shadow-hover: 0 16px 34px rgba(74, 31, 41, 0.12);
+        --site-hero-shadow: 0 26px 56px rgba(32, 9, 15, 0.45);
+        --site-progress-bg: linear-gradient(90deg, #9e7f47, #e2cca2);
       }
 
       .site-stage h1,
@@ -230,9 +337,10 @@
 
       /* Navegación propia del sitio institucional */
       .inst-subnav {
-        background-color: var(--site-brand);
-        border-bottom: 1px solid var(--site-on-dark-border);
-        color: var(--site-on-brand);
+        background-color: var(--site-subnav-bg);
+        border-bottom: 1px solid var(--site-subnav-border);
+        color: var(--site-subnav-ink);
+        transition: background-color 280ms ease, color 280ms ease;
       }
 
       .inst-subnav__inner {
@@ -253,21 +361,21 @@
       .inst-brand__mark {
         width: 38px;
         height: 38px;
-        border: 1px solid var(--site-accent-light);
+        border: 1px solid var(--site-subnav-mark-border);
         border-radius: var(--site-radius);
         display: grid;
         place-items: center;
         font-family: var(--site-font-mono);
         font-size: 0.72rem;
         letter-spacing: 0.08em;
-        color: var(--site-accent-light);
+        color: var(--site-subnav-mark-ink);
       }
 
       .inst-brand__name {
         font-family: var(--site-font-display);
         font-size: 1.15rem;
         font-weight: 600;
-        color: var(--site-on-brand);
+        color: var(--site-subnav-ink);
         line-height: 1.15;
       }
 
@@ -276,7 +384,7 @@
         font-size: 0.65rem;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--site-on-brand-muted);
+        color: var(--site-subnav-muted);
         margin-top: 0.15rem;
       }
 
@@ -286,11 +394,15 @@
         gap: 1.4rem;
         flex-wrap: wrap;
         font-size: 0.875rem;
-        color: var(--site-on-brand-muted);
+        color: var(--site-subnav-muted);
+      }
+
+      .inst-nav-links a {
+        transition: color 180ms ease;
       }
 
       .inst-nav-links a:hover {
-        color: var(--site-accent-light);
+        color: var(--site-subnav-mark-ink);
       }
 
       /* Botones propios del sitio institucional */
@@ -307,7 +419,20 @@
         font-weight: 500;
         cursor: pointer;
         white-space: nowrap;
-        transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+        transition:
+          background-color 180ms ease,
+          color 180ms ease,
+          border-color 180ms ease,
+          transform 180ms var(--ease-architectural),
+          box-shadow 180ms var(--ease-architectural);
+      }
+
+      .site-btn:hover {
+        transform: translateY(-1px);
+      }
+
+      .site-btn:active {
+        transform: translateY(0) scale(0.985);
       }
 
       .site-btn--brand {
@@ -319,6 +444,7 @@
       .site-btn--brand:hover {
         background-color: var(--site-brand-hover);
         border-color: var(--site-brand-hover);
+        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14);
       }
 
       .site-btn--accent {
@@ -328,18 +454,19 @@
       }
 
       .site-btn--accent:hover {
-        filter: brightness(0.92);
+        filter: brightness(0.93);
+        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.16);
       }
 
       .site-btn--ghost-light {
         background-color: transparent;
-        border-color: var(--site-on-dark-border);
-        color: var(--site-on-brand);
+        border-color: var(--site-hero-border);
+        color: var(--site-hero-ink);
       }
 
       .site-btn--ghost-light:hover {
-        border-color: var(--site-accent-light);
-        color: var(--site-accent-light);
+        border-color: var(--site-hero-eyebrow);
+        color: var(--site-hero-eyebrow);
       }
 
       .site-btn--outline {
@@ -381,35 +508,40 @@
         color: var(--site-accent-light);
       }
 
-      /* Hero institucional */
+      .inst-eyebrow--hero {
+        color: var(--site-hero-eyebrow);
+      }
+
+      /* Hero institucional editorial con fotografía real y credenciales ancladas */
       .inst-hero {
-        background-color: var(--site-brand);
-        color: var(--site-on-brand);
-        padding-block: clamp(3rem, 6vw, 4.85rem);
-        border-bottom: 1px solid var(--site-on-dark-border);
+        background-color: var(--site-hero-bg);
+        color: var(--site-hero-ink);
+        padding-block: clamp(2.75rem, 5.5vw, 4.5rem);
+        border-bottom: 1px solid var(--site-hero-border);
+        transition: background-color 300ms var(--ease-architectural), color 260ms ease;
       }
 
       .inst-hero__grid {
         display: grid;
-        grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.78fr);
+        grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
         gap: 2.5rem 3.5rem;
         align-items: center;
       }
 
       .inst-hero__title {
         margin-top: 0.9rem;
-        font-size: clamp(2.05rem, 3.8vw, 3.05rem);
-        line-height: 1.1;
-        color: var(--site-on-brand);
-        max-width: 20ch;
+        font-size: clamp(2rem, 3.6vw, 3.05rem);
+        line-height: 1.09;
+        color: var(--site-hero-ink);
+        max-width: 19ch;
       }
 
       .inst-hero__lead {
         margin-top: 1.05rem;
-        font-size: 1rem;
-        line-height: 1.62;
-        color: var(--site-on-brand-muted);
-        max-width: 56ch;
+        font-size: 0.99rem;
+        line-height: 1.64;
+        color: var(--site-hero-muted);
+        max-width: 54ch;
       }
 
       .inst-hero__cta {
@@ -419,43 +551,133 @@
         gap: 0.75rem;
       }
 
-      .inst-credential-card {
-        background-color: var(--site-brand-deep);
-        border: 1px solid var(--site-on-dark-border);
-        border-radius: var(--site-radius);
-        padding: 1.5rem;
+      .inst-hero__showcase {
+        position: relative;
         display: flex;
         flex-direction: column;
-        gap: 1.05rem;
+      }
+
+      .inst-hero__photo-frame {
+        position: relative;
+        aspect-ratio: 16 / 11;
+        border-radius: var(--site-radius);
+        border: 1px solid var(--site-hero-border);
+        background-color: var(--site-brand-deep);
+        overflow: hidden;
+        box-shadow: var(--site-hero-shadow);
+      }
+
+      .inst-hero__photo-frame::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(10, 14, 18, 0.14) 0%, transparent 45%, rgba(10, 14, 18, 0.54) 100%);
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      .inst-hero__photo {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        opacity: 0;
+        transform: scale(1.06);
+        transition: opacity 520ms var(--ease-architectural), transform 920ms var(--ease-architectural);
+        will-change: opacity, transform;
+      }
+
+      .inst-hero__photo.is-active {
+        opacity: 1;
+        transform: scale(1);
+        z-index: 1;
+      }
+
+      .inst-hero__photo-frame:hover .inst-hero__photo.is-active {
+        transform: scale(1.03);
+      }
+
+      .inst-hero__photo-tag {
+        position: absolute;
+        top: 0.95rem;
+        left: 0.95rem;
+        z-index: 3;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.34rem 0.7rem;
+        background-color: rgba(14, 18, 24, 0.74);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: var(--site-radius-btn);
+        font-family: var(--site-font-mono);
+        font-size: 0.65rem;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: #fcfaf7;
+      }
+
+      .inst-hero__photo-tag::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background-color: var(--site-accent-light);
+        flex-shrink: 0;
+      }
+
+      .inst-credential-card {
+        position: relative;
+        z-index: 4;
+        margin: -3.1rem 1.15rem 0;
+        background-color: var(--site-cred-bg);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--site-cred-border);
+        border-radius: var(--site-radius);
+        padding: 1.15rem 1.3rem;
+        box-shadow: 0 18px 40px rgba(8, 12, 18, 0.24);
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.85rem 1.35rem;
+      }
+
+      .site-stage[data-theme='juridico'] .inst-credential-card {
+        box-shadow: 0 18px 40px rgba(24, 6, 10, 0.34), inset 0 0 0 1px rgba(226, 204, 162, 0.16);
+      }
+
+      .site-stage[data-theme='salud'] .inst-credential-card {
+        box-shadow: 0 16px 36px rgba(22, 90, 98, 0.14);
       }
 
       .inst-credential-row {
-        padding-bottom: 0.95rem;
-        border-bottom: 1px solid var(--site-on-dark-border);
+        padding-bottom: 0.65rem;
+        border-bottom: 1px solid var(--site-cred-divider);
         display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        gap: 1rem;
+        flex-direction: column;
+        gap: 0.22rem;
       }
 
-      .inst-credential-row:last-child {
+      .inst-credential-row:nth-last-child(-n + 2) {
         padding-bottom: 0;
         border-bottom: 0;
       }
 
       .inst-credential-row__k {
         font-family: var(--site-font-mono);
-        font-size: 0.68rem;
+        font-size: 0.63rem;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--site-accent-light);
+        color: var(--site-cred-label);
       }
 
       .inst-credential-row__v {
         font-family: var(--site-font-display);
-        font-size: 1.02rem;
-        color: var(--site-on-brand);
-        text-align: right;
+        font-size: 0.96rem;
+        font-weight: 500;
+        color: var(--site-cred-ink);
+        line-height: 1.25;
       }
 
       /* Pilares institucionales */
@@ -465,13 +687,37 @@
         border: 1px solid var(--site-border-strong);
         border-radius: var(--site-radius);
         background-color: var(--site-surface);
+        box-shadow: var(--site-card-shadow);
         overflow: hidden;
         margin-bottom: 2.5rem;
       }
 
       .pillar-cell {
+        position: relative;
         padding: 1.5rem;
         border-right: 1px solid var(--site-border);
+        transition: background-color 220ms ease, transform 220ms var(--ease-architectural);
+      }
+
+      .pillar-cell::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background-color: var(--site-accent);
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 280ms var(--ease-architectural);
+      }
+
+      .pillar-cell:hover {
+        background-color: var(--site-brand-soft);
+      }
+
+      .pillar-cell:hover::before {
+        transform: scaleX(1);
       }
 
       .pillar-cell:last-child {
@@ -531,7 +777,8 @@
       }
 
       .service-tab-btn {
-        padding: 1rem 1.1rem;
+        position: relative;
+        padding: 1rem 1.15rem;
         background: transparent;
         border: 0;
         border-right: 1px solid var(--site-border);
@@ -540,7 +787,23 @@
         display: flex;
         flex-direction: column;
         gap: 0.25rem;
-        transition: background-color 160ms ease, color 160ms ease;
+        transition:
+          background-color 200ms ease,
+          color 200ms ease,
+          transform 200ms var(--ease-architectural);
+      }
+
+      .service-tab-btn::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 2.5px;
+        background-color: var(--site-accent);
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 240ms var(--ease-architectural);
       }
 
       .service-tab-btn:last-child {
@@ -566,6 +829,11 @@
         background-color: var(--site-brand-soft);
       }
 
+      .service-tab-btn:hover::after,
+      .service-tab-btn.is-active::after {
+        transform: scaleX(1);
+      }
+
       .service-tab-btn.is-active {
         background-color: var(--site-brand);
         color: var(--site-on-brand);
@@ -585,11 +853,25 @@
         border-top: 0;
         border-bottom-left-radius: var(--site-radius);
         border-bottom-right-radius: var(--site-radius);
+        box-shadow: var(--site-card-shadow);
         padding: clamp(1.5rem, 3.5vw, 2.25rem);
         display: grid;
         grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
         gap: 2rem;
         align-items: start;
+        transition: box-shadow 240ms ease, border-color 240ms ease;
+      }
+
+      .service-panel:hover {
+        box-shadow: var(--site-card-shadow-hover);
+      }
+
+      .service-panel.is-switching > * {
+        animation: instPanelReveal 300ms var(--ease-architectural) both;
+      }
+
+      .service-panel.is-switching > *:nth-child(2) {
+        animation-delay: 55ms;
       }
 
       .service-panel__title {
@@ -657,7 +939,13 @@
         background-color: var(--site-surface);
         border: 1px solid var(--site-border-strong);
         border-radius: var(--site-radius);
+        box-shadow: var(--site-card-shadow);
         padding: clamp(1.35rem, 2.8vw, 1.85rem);
+        transition: box-shadow 240ms ease, border-color 240ms ease;
+      }
+
+      .inst-card:hover {
+        box-shadow: var(--site-card-shadow-hover);
       }
 
       .site-field {
@@ -733,18 +1021,30 @@
         text-align: center;
         cursor: pointer;
         border-radius: var(--site-radius-btn);
-        transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+        transition:
+          background-color 180ms ease,
+          color 180ms ease,
+          border-color 180ms ease,
+          transform 180ms var(--ease-architectural),
+          box-shadow 180ms var(--ease-architectural);
       }
 
       .seg-btn:hover {
         border-color: var(--site-brand);
         color: var(--site-ink);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.07);
+      }
+
+      .seg-btn:active {
+        transform: translateY(0) scale(0.985);
       }
 
       .seg-btn.is-active {
         background-color: var(--site-brand);
         border-color: var(--site-brand);
         color: var(--site-on-brand);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
       }
 
       .range-row {
@@ -782,6 +1082,11 @@
         cursor: pointer;
         font-size: 0.875rem;
         color: var(--site-ink);
+        transition: border-color 180ms ease, background-color 180ms ease;
+      }
+
+      .check-option:hover {
+        border-color: var(--site-brand);
       }
 
       .check-option input {
@@ -794,6 +1099,7 @@
         color: var(--site-on-brand);
         border: 1px solid var(--site-on-dark-border);
         border-radius: var(--site-radius);
+        box-shadow: var(--site-card-shadow-hover);
         padding: 1.65rem;
         display: flex;
         flex-direction: column;
@@ -811,6 +1117,10 @@
         font-size: clamp(1.55rem, 2.5vw, 2.05rem);
         font-weight: 600;
         color: var(--site-accent-light);
+      }
+
+      .estimator-price__range.is-updated {
+        animation: instPriceTick 280ms var(--ease-architectural);
       }
 
       .estimator-price__note {
@@ -867,17 +1177,29 @@
         align-items: center;
         gap: 0.15rem;
         color: var(--site-ink);
-        transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+        transition:
+          background-color 180ms ease,
+          border-color 180ms ease,
+          color 180ms ease,
+          transform 180ms var(--ease-architectural),
+          box-shadow 180ms var(--ease-architectural);
       }
 
       .date-btn:hover {
         border-color: var(--site-brand);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+      }
+
+      .date-btn:active {
+        transform: translateY(0) scale(0.98);
       }
 
       .date-btn.is-active {
         background-color: var(--site-brand);
         border-color: var(--site-brand);
         color: var(--site-on-brand);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
       }
 
       .date-btn__day {
@@ -910,17 +1232,29 @@
         color: var(--site-ink);
         cursor: pointer;
         text-align: center;
-        transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+        transition:
+          background-color 180ms ease,
+          color 180ms ease,
+          border-color 180ms ease,
+          transform 180ms var(--ease-architectural),
+          box-shadow 180ms var(--ease-architectural);
       }
 
       .slot-btn:hover:not(:disabled) {
         border-color: var(--site-brand);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+      }
+
+      .slot-btn:active:not(:disabled) {
+        transform: translateY(0) scale(0.98);
       }
 
       .slot-btn.is-active {
         background-color: var(--site-brand);
         border-color: var(--site-brand);
         color: var(--site-on-brand);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
       }
 
       .slot-btn:disabled {
@@ -928,7 +1262,7 @@
         color: var(--site-ink-subtle);
         text-decoration: line-through;
         cursor: not-allowed;
-        opacity: 0.7;
+        opacity: 0.68;
       }
 
       .form-feedback {
@@ -938,6 +1272,7 @@
         background-color: #f8e7e4;
         color: #7c2c23;
         border-radius: var(--site-radius);
+        animation: instPanelReveal 240ms var(--ease-architectural) both;
       }
 
       /* Comprobante de turno en pantalla */
@@ -945,9 +1280,14 @@
         background-color: var(--site-surface);
         border: 1px solid var(--site-brand);
         border-radius: var(--site-radius);
+        box-shadow: var(--site-card-shadow-hover);
         overflow: hidden;
         display: flex;
         flex-direction: column;
+      }
+
+      .receipt-card.is-confirmed {
+        animation: instReceiptPop 360ms var(--ease-architectural) both;
       }
 
       .receipt-card__head {
@@ -958,6 +1298,27 @@
         justify-content: space-between;
         align-items: center;
         gap: 0.75rem;
+      }
+
+      .receipt-card__status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-family: var(--site-font-mono);
+        font-size: 0.68rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--site-accent-light);
+      }
+
+      .receipt-card__check {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 1.5px solid var(--site-accent-light);
+        display: inline-grid;
+        place-items: center;
+        flex-shrink: 0;
       }
 
       .receipt-card__code {
@@ -1017,6 +1378,12 @@
         align-items: center;
         gap: 0.75rem;
         flex-wrap: wrap;
+        transition: border-color 180ms ease, transform 180ms var(--ease-architectural);
+      }
+
+      .recent-item:hover {
+        border-color: var(--site-brand);
+        transform: translateY(-1px);
       }
 
       .recent-item__title {
@@ -1046,6 +1413,40 @@
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
+      }
+
+      /* Keyframes de microinteracciones institucionales */
+      @keyframes instPanelReveal {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes instReceiptPop {
+        0% {
+          opacity: 0;
+          transform: translateY(12px) scale(0.985);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      @keyframes instPriceTick {
+        0% {
+          opacity: 0.6;
+          transform: translateY(3px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
       }
 
       @media (max-width: 1024px) {
@@ -1080,6 +1481,21 @@
       }
 
       @media (max-width: 680px) {
+        .inst-credential-card {
+          margin: -1.5rem 0.5rem 0;
+          grid-template-columns: 1fr;
+        }
+
+        .inst-credential-row:nth-last-child(-n + 2) {
+          padding-bottom: 0.65rem;
+          border-bottom: 1px solid var(--site-cred-divider);
+        }
+
+        .inst-credential-row:last-child {
+          padding-bottom: 0;
+          border-bottom: 0;
+        }
+
         .service-tabs-bar,
         .segmented-group,
         .segmented-group--four,
@@ -1090,6 +1506,26 @@
 
         .slots-grid {
           grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .service-panel.is-switching > *,
+        .receipt-card.is-confirmed,
+        .estimator-price__range.is-updated,
+        .form-feedback {
+          animation: none !important;
+        }
+
+        .inst-hero__photo,
+        .site-btn,
+        .seg-btn,
+        .date-btn,
+        .slot-btn,
+        .pillar-cell,
+        .recent-item {
+          transition: none !important;
+          transform: none !important;
         }
       }
     </style>
@@ -1137,6 +1573,8 @@
 
     <!-- Sitio institucional simulado (identidad 100% adaptable según data-theme) -->
     <div id="site-stage" class="site-stage" data-theme="contable">
+      <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
       <!-- Cabecera interna de la marca profesional activa -->
       <nav class="inst-subnav" aria-label="Navegación del sitio institucional de ejemplo">
         <div class="container inst-subnav__inner">
@@ -1156,11 +1594,11 @@
         </div>
       </nav>
 
-      <!-- Hero institucional -->
+      <!-- Hero institucional editorial con fotografía de estudio y credenciales ancladas -->
       <section class="inst-hero">
         <div class="container inst-hero__grid">
           <div>
-            <span id="hero-eyebrow" class="inst-eyebrow inst-eyebrow--light">Estudio Contable · CABA y GBA</span>
+            <span id="hero-eyebrow" class="inst-eyebrow inst-eyebrow--hero">Estudio Contable · CABA y GBA</span>
             <h1 id="hero-title" class="inst-hero__title">
               Orden contable y previsibilidad fiscal para tomar mejores decisiones.
             </h1>
@@ -1174,7 +1612,29 @@
             </div>
           </div>
 
-          <aside id="hero-credentials" class="inst-credential-card" aria-label="Credenciales institucionales"></aside>
+          <div class="inst-hero__showcase">
+            <div class="inst-hero__photo-frame">
+              <img
+                id="inst-hero-photo-a"
+                class="inst-hero__photo is-active"
+                src="../assets/images/demos/inst-contable.jpg"
+                alt="Sala de reuniones de Estudio Vera & Asociados en Buenos Aires"
+                decoding="async"
+                fetchpriority="high"
+              />
+              <img
+                id="inst-hero-photo-b"
+                class="inst-hero__photo"
+                src="../assets/images/demos/inst-contable.jpg"
+                alt=""
+                aria-hidden="true"
+                decoding="async"
+              />
+              <span id="inst-hero-photo-tag" class="inst-hero__photo-tag">Oficina Central · CABA</span>
+            </div>
+
+            <aside id="hero-credentials" class="inst-credential-card" aria-label="Credenciales institucionales"></aside>
+          </div>
         </div>
       </section>
 
@@ -1373,8 +1833,15 @@
               <div id="receipt-card" class="receipt-card" hidden>
                 <div class="receipt-card__head">
                   <div>
-                    <div class="inst-eyebrow inst-eyebrow--light">Reserva confirmada</div>
-                    <h3 id="receipt-title" style="margin-top: 0.25rem; font-size: 1.15rem">Comprobante de turno</h3>
+                    <div class="receipt-card__status">
+                      <span class="receipt-card__check" aria-hidden="true">
+                        <svg width="9" height="9" viewBox="0 0 12 12" fill="none">
+                          <path d="M2.2 6.3L4.8 8.9L9.8 3.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </span>
+                      <span>Reserva confirmada</span>
+                    </div>
+                    <h3 id="receipt-title" style="margin-top: 0.3rem; font-size: 1.15rem">Comprobante de turno</h3>
                   </div>
                   <span id="receipt-code" class="receipt-card__code"></span>
                 </div>
