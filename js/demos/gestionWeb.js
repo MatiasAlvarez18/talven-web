@@ -28,6 +28,10 @@ const uiState = {
   salesPayment: 'Todos',
   contactsSearch: '',
   contactsType: 'Todos',
+  flashProductIds: new Set(),
+  flashSaleIds: new Set(),
+  flashContactIds: new Set(),
+  flashResumenKpi: false,
   saleDraft: {
     cliente: 'Consumidor Final',
     productId: '',
@@ -181,6 +185,13 @@ function showToast(message) {
   }, 3400);
 }
 
+function triggerViewAnimate(element) {
+  if (!element) return;
+  element.classList.remove('view-animate');
+  void element.offsetWidth;
+  element.classList.add('view-animate');
+}
+
 function syncWhatsAppLink() {
   const rubro = getCurrentRubro();
   const msg = `Hola TALVEN, probé el Sistema de Gestión Web en el rubro ${rubro.label} y quiero evaluar cómo adaptarlo a mi negocio.`;
@@ -297,8 +308,8 @@ function buildCategoryChartSvg(byCategory) {
         <g transform="translate(0, ${y})">
           <text x="0" y="16" fill="#11232b" font-family="Inter, sans-serif" font-size="12.5" font-weight="500">${escapeHtml(shortCat)}</text>
           <text x="0" y="31" fill="#596970" font-family="IBM Plex Mono, monospace" font-size="10.5">${item.count} SKU · ${item.units} u.</text>
-          <rect x="${labelWidth}" y="8" width="${barMaxWidth}" height="16" rx="2" fill="#eae5d9" />
-          <rect x="${labelWidth}" y="8" width="${barWidth}" height="16" rx="2" fill="${fill}" />
+          <rect x="${labelWidth}" y="8" width="${barMaxWidth}" height="16" rx="3" fill="#eae5d9" />
+          <rect class="chart-bar-animate" style="animation-delay: ${idx * 75}ms" x="${labelWidth}" y="8" width="${barWidth}" height="16" rx="3" fill="${fill}" />
           <text x="${valueStartX}" y="20" fill="#11232b" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="500">${escapeHtml(formatARS(item.value))}</text>
         </g>
       `;
@@ -330,8 +341,9 @@ function renderResumenModule() {
   const lowStockRows = metrics.lowStockItems
     .map((product) => {
       const status = getProductStatus(product);
+      const flashClass = uiState.flashProductIds.has(product.id) ? ' class="row-flash"' : '';
       return `
-        <tr>
+        <tr${flashClass}>
           <td class="cell-mono">${escapeHtml(product.sku)}</td>
           <td>
             <strong>${escapeHtml(product.nombre)}</strong>
@@ -353,7 +365,7 @@ function renderResumenModule() {
     .slice(0, 5)
     .map(
       (sale) => `
-      <tr>
+      <tr${uiState.flashSaleIds.has(sale.id) ? ' class="row-flash"' : ''}>
         <td class="cell-mono">${escapeHtml(sale.id)}</td>
         <td class="cell-mono">${escapeHtml(sale.fecha)}</td>
         <td>${escapeHtml(sale.cliente)}</td>
@@ -364,6 +376,11 @@ function renderResumenModule() {
     `
     )
     .join('');
+
+  const flashKpiClass = uiState.flashResumenKpi ? ' row-flash' : '';
+  uiState.flashProductIds.clear();
+  uiState.flashSaleIds.clear();
+  uiState.flashResumenKpi = false;
 
   dom.main.innerHTML = `
     <header class="workspace-header">
@@ -390,13 +407,13 @@ function renderResumenModule() {
         <p class="kpi-card__note">${rubro.sales.length} operaciones en historial</p>
       </article>
 
-      <article class="kpi-card">
+      <article class="kpi-card${flashKpiClass}">
         <p class="kpi-card__label">Valorización de inventario</p>
         <p class="kpi-card__value">${escapeHtml(formatARS(metrics.inventoryValue))}</p>
         <p class="kpi-card__note">Costo: ${escapeHtml(formatARS(metrics.inventoryCost))} · ${metrics.totalUnits} u.</p>
       </article>
 
-      <article class="kpi-card">
+      <article class="kpi-card${flashKpiClass}">
         <p class="kpi-card__label">Artículos a reponer</p>
         <p class="kpi-card__value">${metrics.lowStockItems.length}</p>
         <p class="kpi-card__note">${
@@ -505,14 +522,16 @@ function getFilteredProducts() {
 
 function buildStockTableMarkup(products) {
   if (!products.length) {
+    uiState.flashProductIds.clear();
     return '<p class="empty-state">No se encontraron artículos con los filtros aplicados.</p>';
   }
 
   const rows = products
     .map((p) => {
       const status = getProductStatus(p);
+      const flashAttr = uiState.flashProductIds.has(p.id) ? ' class="row-flash"' : '';
       return `
-        <tr>
+        <tr${flashAttr}>
           <td class="cell-mono">${escapeHtml(p.sku)}</td>
           <td>
             <strong>${escapeHtml(p.nombre)}</strong>
@@ -540,6 +559,8 @@ function buildStockTableMarkup(products) {
       `;
     })
     .join('');
+
+  uiState.flashProductIds.clear();
 
   return `
     <div class="table-wrap">
@@ -697,13 +718,14 @@ function getFilteredSales() {
 
 function buildSalesTableMarkup(sales) {
   if (!sales.length) {
+    uiState.flashSaleIds.clear();
     return '<p class="empty-state">No hay movimientos de venta que coincidan con el filtro.</p>';
   }
 
   const rows = sales
     .map(
       (s) => `
-      <tr>
+      <tr${uiState.flashSaleIds.has(s.id) ? ' class="row-flash"' : ''}>
         <td class="cell-mono">${escapeHtml(s.id)}</td>
         <td class="cell-mono">${escapeHtml(s.fecha)}</td>
         <td>${escapeHtml(s.cliente)}</td>
@@ -720,6 +742,8 @@ function buildSalesTableMarkup(sales) {
     `
     )
     .join('');
+
+  uiState.flashSaleIds.clear();
 
   return `
     <div class="table-wrap">
@@ -1017,6 +1041,7 @@ function handleCreateSale(event) {
 
   rubro.sales.unshift(sale);
   uiState.saleDraft.cantidad = 1;
+  uiState.flashSaleIds.add(sale.id);
   persistState();
   updateSidebarChrome();
   renderVentasModule();
@@ -1099,14 +1124,16 @@ function formatContactBalance(saldo) {
 
 function buildContactsTableMarkup(contacts) {
   if (!contacts.length) {
+    uiState.flashContactIds.clear();
     return '<p class="empty-state">No hay clientes ni proveedores que coincidan con el filtro.</p>';
   }
 
   const rows = contacts
     .map((c) => {
       const badgeClass = c.tipo === 'Cliente' ? 'pill-status--ok' : 'pill-status--warn';
+      const flashAttr = uiState.flashContactIds.has(c.id) ? ' class="row-flash"' : '';
       return `
-        <tr>
+        <tr${flashAttr}>
           <td class="cell-mono">${escapeHtml(c.id)}</td>
           <td><strong>${escapeHtml(c.nombre)}</strong></td>
           <td><span class="pill-status ${badgeClass}">${escapeHtml(c.tipo)}</span></td>
@@ -1123,6 +1150,8 @@ function buildContactsTableMarkup(contacts) {
       `;
     })
     .join('');
+
+  uiState.flashContactIds.clear();
 
   return `
     <div class="table-wrap">
@@ -1371,10 +1400,12 @@ function openProductModal(productId = null) {
       existing.costo = costo;
       existing.stock = stock;
       existing.minimo = minimo;
+      uiState.flashProductIds.add(existing.id);
       showToast(`Artículo ${sku} actualizado correctamente.`);
     } else {
+      const createdId = generateNextId(rubro.products, 'PRD', 400);
       rubro.products.unshift({
-        id: generateNextId(rubro.products, 'PRD', 400),
+        id: createdId,
         sku,
         nombre,
         categoria,
@@ -1384,6 +1415,7 @@ function openProductModal(productId = null) {
         stock,
         minimo
       });
+      uiState.flashProductIds.add(createdId);
       showToast(`Artículo ${sku} agregado al inventario.`);
     }
 
@@ -1459,16 +1491,19 @@ function openContactModal(contactId = null) {
       existing.telefono = telefono;
       existing.correo = correo;
       existing.saldo = saldo;
+      uiState.flashContactIds.add(existing.id);
       showToast(`Contacto ${nombre} actualizado.`);
     } else {
+      const createdContactId = generateNextId(rubro.contacts, 'CNT', 40);
       rubro.contacts.unshift({
-        id: generateNextId(rubro.contacts, 'CNT', 40),
+        id: createdContactId,
         nombre,
         tipo,
         telefono,
         correo,
         saldo
       });
+      uiState.flashContactIds.add(createdContactId);
       showToast(`${tipo} ${nombre} agregado a la agenda.`);
     }
 
@@ -1539,10 +1574,12 @@ function mergeImportedProducts(records) {
       if (costo > 0) existing.costo = costo;
       existing.stock = stock;
       existing.minimo = minimo;
+      uiState.flashProductIds.add(existing.id);
       updated += 1;
     } else {
+      const importedId = generateNextId(rubro.products, 'PRD', 500);
       rubro.products.unshift({
-        id: generateNextId(rubro.products, 'PRD', 500),
+        id: importedId,
         sku,
         nombre: nombre || `Artículo ${sku}`,
         categoria,
@@ -1552,6 +1589,7 @@ function mergeImportedProducts(records) {
         stock,
         minimo
       });
+      uiState.flashProductIds.add(importedId);
       added += 1;
     }
   });
@@ -1803,17 +1841,20 @@ function handleExportContacts(format) {
    Enrutamiento interno y delegación de eventos
    ========================================================================== */
 
-function renderCurrentModule() {
+function renderCurrentModule(animate = false) {
   updateSidebarChrome();
   if (uiState.activeModule === 'resumen') renderResumenModule();
   else if (uiState.activeModule === 'stock') renderStockModule();
   else if (uiState.activeModule === 'ventas') renderVentasModule();
   else if (uiState.activeModule === 'contactos') renderContactosModule();
+  if (animate) {
+    triggerViewAnimate(dom.main);
+  }
 }
 
 function switchModule(moduleName) {
   uiState.activeModule = moduleName;
-  renderCurrentModule();
+  renderCurrentModule(true);
 }
 
 function handleMainClick(event) {
@@ -1851,6 +1892,8 @@ function handleMainClick(event) {
     const product = rubro.products.find((p) => p.id === id);
     if (!product) return;
     product.stock += 10;
+    uiState.flashProductIds.add(product.id);
+    uiState.flashResumenKpi = true;
     persistState();
     renderCurrentModule();
     showToast(`Reposición registrada: ${product.nombre} (+10 u., stock actual: ${product.stock}).`);
@@ -1864,6 +1907,7 @@ function handleMainClick(event) {
     const nextStock = Math.max(0, product.stock + step);
     if (nextStock === product.stock) return;
     product.stock = nextStock;
+    uiState.flashProductIds.add(product.id);
     persistState();
     updateSidebarChrome();
     refreshStockTableOnly();
@@ -2010,14 +2054,14 @@ function init() {
       medioPago: 'Efectivo'
     };
     persistState();
-    renderCurrentModule();
+    renderCurrentModule(true);
     showToast(`Rubro cambiado a ${getCurrentRubro().label}.`);
   });
 
   dom.resetBtn.addEventListener('click', () => {
     openConfirmModal(
       'Restaurar datos de demostración',
-      'Se restablecerán los artículos, ventas y contactos iniciales en los tres rubros.',
+      'Se restablecerán los artículos, ventas y contactos iniciales en todos los rubros.',
       'Restaurar datos',
       () => {
         const currentRubroId = appState.activeRubro;
@@ -2031,7 +2075,7 @@ function init() {
         uiState.salesPayment = 'Todos';
         uiState.contactsSearch = '';
         uiState.contactsType = 'Todos';
-        renderCurrentModule();
+        renderCurrentModule(true);
         showToast('Datos de demostración restaurados.');
       }
     );
@@ -2045,7 +2089,7 @@ function init() {
     }
   });
 
-  renderCurrentModule();
+  renderCurrentModule(false);
 }
 
 init();

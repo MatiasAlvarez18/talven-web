@@ -382,6 +382,8 @@ let isSendingChat = false;
 let isRunningWorkflow = false;
 let workflowRunToken = 0;
 let toastTimer = null;
+let lastAnimatedMessageId = null;
+let newlyRevealedStepId = null;
 
 /* ==========================================================================
  * Utilidades generales
@@ -426,6 +428,13 @@ function persistState() {
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function triggerViewAnimate(element) {
+  if (!element) return;
+  element.classList.remove('view-animate');
+  void element.offsetWidth;
+  element.classList.add('view-animate');
 }
 
 /**
@@ -710,7 +719,7 @@ function analyzeCustomerMessage(rawText) {
   }
 
   const timeNow = formatCurrentTime();
-  const simulatedWaitMs = 380 + ((text.length * 13) % 260);
+  const simulatedWaitMs = 380;
 
   let requestTitle = 'Consulta general';
   let requestDesc = 'El cliente escribió una consulta abierta buscando orientación.';
@@ -1346,13 +1355,17 @@ function renderChatMessages() {
   const container = document.getElementById('wa-messages');
   if (!container) return;
 
+  const animatedId = lastAnimatedMessageId;
+  lastAnimatedMessageId = null;
+
   container.innerHTML = state.chatMessages
     .map((msg) => {
       const isUser = msg.sender === 'user';
       const bubbleClass = [
         'wa-bubble',
         isUser ? 'wa-bubble--user' : 'wa-bubble--assistant',
-        msg.escalated ? 'wa-bubble--escalated' : ''
+        msg.escalated ? 'wa-bubble--escalated' : '',
+        msg.id === animatedId ? 'wa-bubble--animate' : ''
       ]
         .filter(Boolean)
         .join(' ');
@@ -1383,17 +1396,29 @@ function renderChatMessages() {
     .join('');
 
   if (isSendingChat) {
-    const typingEl = document.createElement('div');
-    typingEl.className = 'wa-typing';
-    typingEl.textContent = 'Revisando tu lista de precios y preparando la respuesta...';
-    container.appendChild(typingEl);
+    const typingWrap = document.createElement('div');
+    typingWrap.className = 'wa-typing-bubble';
+    typingWrap.setAttribute('role', 'status');
+    typingWrap.setAttribute('aria-label', 'Escribiendo respuesta');
+    typingWrap.innerHTML = `
+      <div class="typing-indicator">
+        <span class="wa-typing-bubble__dots" aria-hidden="true">
+          <span class="typing-indicator__dot"></span>
+          <span class="typing-indicator__dot"></span>
+          <span class="typing-indicator__dot"></span>
+        </span>
+        <span class="wa-typing-bubble__text">Escribiendo respuesta...</span>
+      </div>
+    `;
+    container.appendChild(typingWrap);
   }
 
   container.scrollTop = container.scrollHeight;
 }
 
-function renderBehindTheScenes() {
+function renderBehindTheScenes(animate = false) {
   const summary = state.lastSummary;
+  const panelBox = document.getElementById('behind-panel-box');
   const statusPill = document.getElementById('behind-status-pill');
   const titleEl = document.getElementById('behind-request-title');
   const descEl = document.getElementById('behind-request-desc');
@@ -1467,9 +1492,13 @@ function renderBehindTheScenes() {
   handoffNoteEl.textContent = summary.handoffNote;
   handoffPillEl.className = `pill-status ${toneClass}`;
   handoffPillEl.textContent = summary.handoffLabel;
+
+  if (animate) {
+    triggerViewAnimate(panelBox);
+  }
 }
 
-function renderSavedConsultations() {
+function renderSavedConsultations(flashFirst = false) {
   const emptyEl = document.getElementById('saved-log-empty');
   const wrapEl = document.getElementById('saved-log-table-wrap');
   const tbody = document.getElementById('saved-log-tbody');
@@ -1484,15 +1513,16 @@ function renderSavedConsultations() {
   emptyEl.hidden = true;
   wrapEl.hidden = false;
   tbody.innerHTML = state.records
-    .map((rec) => {
+    .map((rec, idx) => {
       const toneClass =
         rec.statusTone === 'danger'
           ? 'pill-status--danger'
           : rec.statusTone === 'warn'
             ? 'pill-status--warn'
             : 'pill-status--ok';
+      const flashAttr = flashFirst && idx === 0 ? ' class="row-flash"' : '';
       return `
-        <tr>
+        <tr${flashAttr}>
           <td>${escapeHtml(rec.time)}</td>
           <td>${escapeHtml(rec.motivo)}</td>
           <td>${escapeHtml(rec.resumen)}</td>
@@ -1519,8 +1549,10 @@ async function handleSendMessage(rawMessage) {
   if (!clean || isSendingChat) return;
 
   isSendingChat = true;
+  const userMsgId = `msg-${Date.now()}-u`;
+  lastAnimatedMessageId = userMsgId;
   state.chatMessages.push({
-    id: `msg-${Date.now()}-u`,
+    id: userMsgId,
     sender: 'user',
     text: clean,
     time: formatCurrentTime(),
@@ -1532,8 +1564,10 @@ async function handleSendMessage(rawMessage) {
   const analysis = analyzeCustomerMessage(clean);
   await sleep(analysis.simulatedWaitMs);
 
+  const assistantMsgId = `msg-${Date.now()}-a`;
+  lastAnimatedMessageId = assistantMsgId;
   state.chatMessages.push({
-    id: `msg-${Date.now()}-a`,
+    id: assistantMsgId,
     sender: 'assistant',
     text: analysis.replyText,
     time: formatCurrentTime(),
@@ -1548,8 +1582,8 @@ async function handleSendMessage(rawMessage) {
   isSendingChat = false;
   persistState();
   renderChatMessages();
-  renderBehindTheScenes();
-  renderSavedConsultations();
+  renderBehindTheScenes(true);
+  renderSavedConsultations(Boolean(analysis.savedRecord));
   renderHeaderStats();
 }
 
@@ -1683,12 +1717,13 @@ function updateSavingsBox() {
   document.getElementById('wf-run-note').textContent = 'Resultado visible paso a paso a la derecha.';
 }
 
-function renderOutcomeMarkup(stepState) {
+function renderOutcomeMarkup(stepState, shouldReveal = false) {
   if (!stepState.outcome) return '';
+  const revealClass = shouldReveal ? ' wf-outcome--reveal' : '';
 
   if (stepState.status === 'disabled') {
     return `
-      <div class="wf-outcome wf-outcome--muted">
+      <div class="wf-outcome wf-outcome--muted${revealClass}">
         ${escapeHtml(stepState.outcome.headline)}
       </div>
     `;
@@ -1706,7 +1741,7 @@ function renderOutcomeMarkup(stepState) {
     : '';
 
   return `
-    <div class="wf-outcome">
+    <div class="wf-outcome${revealClass}">
       <div class="wf-outcome__headline">${escapeHtml(stepState.outcome.headline)}</div>
       ${itemsMarkup}
       ${quoteMarkup}
@@ -1714,11 +1749,64 @@ function renderOutcomeMarkup(stepState) {
   `;
 }
 
+/**
+ * Actualiza la barra de progreso porcentual (0% a 100%) de los 5 pasos de automatización.
+ *
+ * Precondiciones:
+ * - `resolvedStates` es un arreglo con el estado actual de cada paso del escenario activo.
+ *
+ * Postcondiciones:
+ * - Refleja el porcentaje de avance, la etiqueta de estado y el atributo `aria-valuenow`.
+ */
+function updateWorkflowProgress(resolvedStates) {
+  const fillEl = document.getElementById('wf-progress-fill');
+  const pctEl = document.getElementById('wf-progress-pct');
+  const labelEl = document.getElementById('wf-progress-label');
+  const barEl = document.getElementById('wf-progress-bar');
+  if (!fillEl || !pctEl || !labelEl || !barEl) return;
+
+  const totalSteps = resolvedStates.length || 1;
+  let unitsCompleted = 0;
+  let hasRunning = false;
+  let hasAnyDone = false;
+
+  resolvedStates.forEach((st) => {
+    if (st.status === 'done') {
+      unitsCompleted += 1;
+      hasAnyDone = true;
+    } else if (st.status === 'disabled' && st.outcome) {
+      unitsCompleted += 1;
+    } else if (st.status === 'running') {
+      unitsCompleted += 0.45;
+      hasRunning = true;
+    }
+  });
+
+  const pct = Math.min(100, Math.round((unitsCompleted / totalSteps) * 100));
+  const isComplete = !isRunningWorkflow && hasAnyDone && pct >= 100;
+
+  fillEl.style.width = `${pct}%`;
+  fillEl.classList.toggle('is-complete', isComplete);
+  pctEl.textContent = `${pct}%`;
+  barEl.setAttribute('aria-valuenow', String(pct));
+
+  if (isRunningWorkflow || hasRunning) {
+    labelEl.textContent = 'Ejecutando pasos automáticamente...';
+  } else if (isComplete) {
+    labelEl.textContent = 'Automatización completada';
+  } else {
+    labelEl.textContent = 'Progreso de ejecución';
+  }
+}
+
 function renderScenarioPipeline(stepStates = null) {
   const sc = getActiveScenario();
   const listEl = document.getElementById('wf-pipeline-list');
   const badgeEl = document.getElementById('wf-pipeline-badge');
   if (!listEl) return;
+
+  const revealStepId = newlyRevealedStepId;
+  newlyRevealedStepId = null;
 
   const lastRun =
     !stepStates && state.workflow.lastRun && state.workflow.lastRun.scenarioId === sc.id
@@ -1739,6 +1827,8 @@ function renderScenarioPipeline(stepStates = null) {
         outcome: null
       };
     });
+
+  updateWorkflowProgress(resolvedStates);
 
   if (isRunningWorkflow) {
     badgeEl.className = 'pill-status pill-status--warn';
@@ -1804,7 +1894,7 @@ function renderScenarioPipeline(stepStates = null) {
                 <span class="${pillClass}">${pillText}</span>
               </div>
             </div>
-            ${renderOutcomeMarkup(st)}
+            ${renderOutcomeMarkup(st, step.id === revealStepId)}
           </article>
         </div>
       `;
@@ -1870,6 +1960,7 @@ async function runSelectedScenario() {
       stepStates[i].outcome = {
         headline: 'Paso desactivado para esta prueba. Podés prenderlo cuando quieras volver a probar.'
       };
+      newlyRevealedStepId = step.id;
       renderScenarioPipeline(stepStates);
       await sleep(160);
       continue;
@@ -1883,6 +1974,7 @@ async function runSelectedScenario() {
 
     stepStates[i].outcome = executeScenarioStep(sc.id, step.id, input, context);
     stepStates[i].status = 'done';
+    newlyRevealedStepId = step.id;
     renderScenarioPipeline(stepStates);
   }
 
@@ -1908,7 +2000,7 @@ async function runSelectedScenario() {
  * Navegación de pestañas e inicialización
  * ========================================================================== */
 
-function switchTab(tabId) {
+function switchTab(tabId, animate = true) {
   state.activeTab = tabId === 'workflows' ? 'workflows' : 'whatsapp';
   persistState();
 
@@ -1921,6 +2013,9 @@ function switchTab(tabId) {
   document.querySelectorAll('[data-tab-panel]').forEach((panel) => {
     const isMatch = panel.getAttribute('data-tab-panel') === state.activeTab;
     panel.hidden = !isMatch;
+    if (isMatch && animate) {
+      triggerViewAnimate(panel);
+    }
   });
 }
 
@@ -1946,7 +2041,7 @@ function initIaSuite() {
   populateScenarioInputs(state.workflow.sampleIndex || 0);
   renderScenarioPipeline();
   renderHeaderStats();
-  switchTab(state.activeTab || 'whatsapp');
+  switchTab(state.activeTab || 'whatsapp', false);
 
   // Cambio entre pestañas
   document.querySelectorAll('[data-tab-target]').forEach((btn) => {
