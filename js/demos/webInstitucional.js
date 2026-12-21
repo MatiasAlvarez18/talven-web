@@ -1,24 +1,48 @@
 /**
  * Controlador interactivo del sitio institucional adaptable por rubro (Demo Web 02 — TALVEN).
- * Adapta íntegramente identidad visual, tipografía, servicios, estimador de honorarios/presupuesto
- * y agenda de turnos online con comprobante en pantalla y confirmación por WhatsApp.
+ * Adapta de forma integral el formato visual por profesión (Fintech Advisory, Clínica Bento,
+ * Estudio Editorial Split y Firma Jurídica Dark-Prestige), estimador con cifras rodantes animadas
+ * y asistente de reserva en 3 pasos con confirmación SVG y envío por WhatsApp.
  */
 
 import { loadDemoState, resetDemoState, saveDemoState } from './storage.js';
 import { buildWhatsAppUrl, hydrateStaticWhatsAppLinks } from '../utils/whatsapp.js';
 
-const STORAGE_PREFIX = 'web_institucional_rubro_v2_';
-const ACTIVE_RUBRO_KEY = 'web_institucional_active_rubro_v2';
+const STORAGE_PREFIX = 'web_institucional_rubro_v3_';
+const ACTIVE_RUBRO_KEY = 'web_institucional_active_rubro_v3';
 const DEFAULT_RUBRO_ID = 'contable';
+
+function escapeHtml(text) {
+  return String(text)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
 
 function formatArs(amount) {
   return `$ ${Math.round(Number(amount) || 0).toLocaleString('es-AR')}`;
+}
+
+/**
+ * Devuelve un SVG minimalista para las tarjetas bento de especialidades odontológicas.
+ */
+function getClinicIconSvg(index) {
+  const icons = [
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3L19 6.5V12.5C19 16.8 15.8 20.1 12 21C8.2 20.1 5 16.8 5 12.5V6.5L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.5 12L11.2 13.7L14.8 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="6" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 12H15.5M12 8.5V15.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/></svg>',
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5L14.2 9.4L20.2 11.5L14.2 13.6L12 19.5L9.8 13.6L3.8 11.5L9.8 9.4L12 3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>'
+  ];
+  return icons[index % icons.length];
 }
 
 export const RUBRO_PROFILES = Object.freeze({
   contable: {
     id: 'contable',
     theme: 'contable',
+    layout: 'fintech',
     codePrefix: 'EVA',
     brandMark: 'EVA',
     brandName: 'Estudio Vera & Asociados',
@@ -26,111 +50,77 @@ export const RUBRO_PROFILES = Object.freeze({
     rubroLabel: 'Estudio Contable y Fiscal',
     navEstimatorLabel: 'Estimador de abono',
     navBookingLabel: 'Reservar consulta',
-    heroEyebrow: 'Estudio Contable · CABA y GBA',
+    heroEyebrow: 'Asesoría Contable y Fiscal · CABA y GBA',
     heroTitle: 'Orden contable y previsibilidad fiscal para tomar mejores decisiones.',
     heroLead:
-      'Acompañamos a profesionales independientes, pymes y sociedades con liquidación mensual clara, alertas tempranas de vencimientos y reportes comprensibles.',
+      'Acompañamos a profesionales independientes, pymes y sociedades con liquidación mensual clara, alertas tempranas de vencimientos y tableros comprensibles.',
     heroCtaPrimary: 'Estimar abono mensual',
     heroCtaSecondary: 'Reservar consulta online',
     heroImage: '../assets/images/demos/inst-contable.jpg',
-    heroImageAlt: 'Sala ejecutiva de Estudio Vera & Asociados con mesa de reuniones y documentación contable',
-    heroPhotoTag: 'Oficina Central · CABA',
+    heroImageAlt: 'Sala ejecutiva moderna de Estudio Vera & Asociados con documentación financiera',
     credentials: [
       { k: 'Trayectoria', v: '+14 años en pymes y servicios' },
       { k: 'Matriculación', v: 'CPCECABA · Tomo 392' },
-      { k: 'Tiempo de respuesta', v: 'Menos de 24 h hábiles' },
-      { k: 'Atención', v: 'Presencial en CABA y virtual' }
-    ],
-    pillars: [
-      {
-        num: '01',
-        title: 'Calendario sin sobresaltos',
-        desc: 'Recibís tus vencimientos, saldos a pagar y alertas de recategorización con anticipación real.'
-      },
-      {
-        num: '02',
-        title: 'Lenguaje claro para decidir',
-        desc: 'Traducimos números fiscales y balances en indicadores concretos sobre margen, impuestos y caja.'
-      },
-      {
-        num: '03',
-        title: 'Trato directo con socios',
-        desc: 'Cada cuenta tiene un contador responsable asignado y seguimiento ordenado por canales definidos.'
-      }
+      { k: 'Respuesta', v: 'Menos de 24 h hábiles' },
+      { k: 'Atención', v: 'Presencial CABA y virtual' }
     ],
     servicesEyebrow: 'Áreas de práctica',
     servicesTitle: 'Servicios contables estructurados por etapa.',
     servicesLead:
-      'Elegí el área que mejor se ajusta a tu estructura actual para revisar entregables y simular un escenario.',
+      'Cada plan combina cumplimiento impositivo al día, seguimiento preventivo y trato directo con un contador asignado.',
     services: [
       {
         id: 'monotributo',
-        code: 'Área 01',
-        tabTitle: 'Monotributo',
-        title: 'Monotributo, recategorizaciones y profesionales independientes',
+        code: '01 · Independientes',
+        badge: 'Régimen simplificado',
+        title: 'Monotributo y profesionales',
         desc: 'Ordenamos tu facturación mensual, controlamos topes acumulados y evitamos recategorizaciones de oficio o exclusiones inesperadas.',
-        idealFor: 'Profesionales independientes, consultores, salud y comercios en régimen simplificado.',
-        cadence: 'Seguimiento mensual de facturación y alertas semestrales de recategorización.',
         deliverables: [
-          'Control mensual de facturación acumulada y parámetros vigentes',
-          'Liquidación de Ingresos Brutos local o Convenio Multilateral',
-          'Recategorización semestral con proyección anual de impacto',
-          'Asistencia en facturación electrónica y exportación de servicios',
-          'Certificaciones de ingresos firmadas para bancos y alquileres'
+          'Control mensual de facturación y parámetros vigentes',
+          'Ingresos Brutos local o Convenio Multilateral',
+          'Recategorización semestral y certificaciones de ingresos'
         ],
         preset: { g1: 'monotributo', g2: 'tier1', rangeVal: 0, addon1: false, addon2: false },
         bookingType: 'Ordenamiento Monotributo / RI'
       },
       {
         id: 'pymes',
-        code: 'Área 02',
-        tabTitle: 'Pymes y Sociedades',
-        title: 'Gestión impositiva y contable integral para pymes y sociedades',
-        desc: 'Llevamos la contabilidad mensual y las liquidaciones nacionales y provinciales de tu empresa con calendario anticipado y cierre de balance ordenado.',
-        idealFor: 'SRL, SA, SAS y responsables inscriptos con operación comercial o de servicios en expansión.',
-        cadence: 'Cierre impositivo mensual y reunión trimestral de planificación fiscal.',
+        code: '02 · Sociedades',
+        badge: 'Gestión integral',
+        title: 'Pymes, SRL y SA',
+        desc: 'Contabilidad mensual, liquidaciones nacionales y provinciales con calendario anticipado y cierre de estados contables ordenado.',
         deliverables: [
-          'Liquidación mensual de IVA, Libro IVA Digital e Ingresos Brutos',
-          'Contabilidad mensual, conciliaciones bancarias y libros rubricados',
-          'Armado y presentación de estados contables anuales ante IGJ / DPPJ',
-          'Liquidación de Impuesto a las Ganancias sociedades y participaciones',
-          'Proyección de anticipos y planificación fiscal preventiva'
+          'Liquidación mensual de IVA, Libro IVA Digital e IIBB',
+          'Conciliaciones bancarias y estados contables ante IGJ',
+          'Proyección de Ganancias y planificación fiscal preventiva'
         ],
         preset: { g1: 'sociedad', g2: 'tier2', rangeVal: 6, addon1: true, addon2: true },
         bookingType: 'Diagnóstico Pyme / Sociedad'
       },
       {
         id: 'sueldos',
-        code: 'Área 03',
-        tabTitle: 'Sueldos',
-        title: 'Liquidación de haberes, cargas sociales y cumplimiento laboral',
+        code: '03 · Nómina',
+        badge: 'Cumplimiento laboral',
+        title: 'Liquidación de sueldos y F.931',
         desc: 'Administramos tu nómina respetando convenios colectivos, novedades mensuales y presentaciones en término ante ARCA y sindicatos.',
-        idealFor: 'Empresas de 1 a 30 colaboradores que buscan puntualidad y cero errores en recibos y F.931.',
-        cadence: 'Corte mensual de novedades y entrega de recibos 48 h antes del pago.',
         deliverables: [
-          'Emisión de recibos digitales y Libro de Sueldos Digital',
-          'Liquidación de cargas sociales (F.931) y boletas sindicales',
-          'Altas, bajas, licencias, vacaciones, SAC y liquidaciones finales',
-          'Asesoramiento en convenios colectivos de actividad',
-          'Respuestas ante inspecciones laborales y certificaciones'
+          'Recibos digitales y Libro de Sueldos Digital',
+          'Cargas sociales F.931 y boletas sindicales en término',
+          'Altas, bajas, vacaciones, SAC y liquidaciones finales'
         ],
         preset: { g1: 'sociedad', g2: 'tier2', rangeVal: 12, addon1: false, addon2: false },
         bookingType: 'Liquidación de Sueldos'
       },
       {
         id: 'auditoria',
-        code: 'Área 04',
-        tabTitle: 'Auditoría',
-        title: 'Auditoría de estados contables, control interno y diagnósticos',
-        desc: 'Emitimos informes independientes de auditoría y revisamos circuitos administrativos para dar respaldo ante bancos, socios e inversores.',
-        idealFor: 'Sociedades que requieren balance auditado, orden interno o evaluación de procesos.',
-        cadence: 'Plan de auditoría por hitos con informe ejecutivo de hallazgos.',
+        code: '04 · Control interno',
+        badge: 'Firma matriculada',
+        title: 'Auditoría y reportes de gestión',
+        desc: 'Informes independientes de auditoría y revisión de circuitos administrativos para respaldar decisiones ante bancos y socios.',
         deliverables: [
-          'Auditoría externa anual de estados contables con firma matriculada',
-          'Revisión de circuitos de facturación, compras, tesorería e inventarios',
-          'Due diligence contable y fiscal para ingreso de socios',
-          'Informes especiales y certificaciones contables a medida',
-          'Matriz de riesgos fiscales y plan de regularización'
+          'Auditoría externa anual de estados contables',
+          'Revisión de facturación, tesorería e inventarios',
+          'Due diligence fiscal y tablero mensual de márgenes'
         ],
         preset: { g1: 'sociedad', g2: 'tier3', rangeVal: 16, addon1: true, addon2: true },
         bookingType: 'Auditoría y Balances'
@@ -138,8 +128,8 @@ export const RUBRO_PROFILES = Object.freeze({
     ],
     estimator: {
       eyebrow: 'Honorarios transparentes',
-      title: 'Estimador de abono mensual',
-      lead: 'Configurá tu encuadre fiscal, volumen de comprobantes y nómina para conocer un rango mensual de referencia.',
+      title: 'Estimador de abono mensual en vivo',
+      lead: 'Ajustá encuadre fiscal, comprobantes y nómina para ver el rango mensual actualizado al instante.',
       outputKicker: 'Abono mensual referencial',
       g1Label: 'Tipo de contribuyente',
       g1Options: [
@@ -155,7 +145,7 @@ export const RUBRO_PROFILES = Object.freeze({
         { id: 'tier3', label: '121 a 300', add: 98000 },
         { id: 'tier4', label: 'Más de 300', add: 168000 }
       ],
-      rangeLabel: 'Empleados en nómina (liquidación de sueldos)',
+      rangeLabel: 'Colaboradores en nómina (liquidación de sueldos)',
       rangeMin: 0,
       rangeMax: 30,
       rangeStep: 1,
@@ -182,17 +172,17 @@ export const RUBRO_PROFILES = Object.freeze({
         if (addon2Cost > 0) breakdown.push({ k: 'Tablero mensual', v: `+ ${formatArs(addon2Cost)}` });
 
         const deliverables = [
-          'Liquidaciones impositivas mensuales y seguimiento de vencimientos',
-          'Control de cuenta corriente tributaria y domicilio fiscal electrónico',
-          'Reunión inicial de ordenamiento y migración sin costo'
+          'Liquidaciones impositivas mensuales y calendario de alertas',
+          'Control de cuenta corriente tributaria y domicilio electrónico',
+          'Reunión inicial de diagnóstico y migración sin cargo'
         ];
         if (est.rangeVal > 0) deliverables.push(`Liquidación mensual para ${est.rangeVal} colaboradores + F.931`);
-        if (est.addon2) deliverables.push('Informe mensual de resultados, caja e impuestos proyectados');
+        if (est.addon2) deliverables.push('Informe ejecutivo mensual de caja, resultados e impuestos');
 
         return {
           min,
           max,
-          unitNote: 'Valores mensuales orientativos en pesos argentinos (no incluye tasas de certificación de balance).',
+          unitNote: 'Valores mensuales orientativos en ARS (no incluye tasas de certificación de balance).',
           breakdown,
           deliverables,
           summaryText: `Estimación contable (${g1.label}, ${g2.label} comp./mes, ${est.rangeVal} empleados): ${formatArs(
@@ -203,15 +193,18 @@ export const RUBRO_PROFILES = Object.freeze({
     },
     booking: {
       eyebrow: 'Agenda de diagnóstico',
-      title: 'Reservá tu primera consulta',
-      lead: 'Elegí el tema, un día hábil y el horario que mejor te quede. Confirmás en pantalla y podés avisar directo por WhatsApp.',
+      title: 'Reservá tu primera consulta en 3 pasos',
+      lead: 'Elegí el tema, la fecha disponible y tus datos. Recibís tu código de turno al instante.',
       types: [
-        'Ordenamiento Monotributo / RI',
-        'Diagnóstico Pyme / Sociedad',
-        'Liquidación de Sueldos',
-        'Auditoría y Balances'
+        { label: 'Ordenamiento Monotributo / RI', meta: '30 min · Diagnóstico fiscal' },
+        { label: 'Diagnóstico Pyme / Sociedad', meta: '45 min · Con socio contable' },
+        { label: 'Liquidación de Sueldos', meta: '30 min · Evaluación de nómina' },
+        { label: 'Auditoría y Balances', meta: '45 min · Revisión de cierre' }
       ],
-      modalities: ['Videollamada (Google Meet)', 'Presencial en oficina (CABA)'],
+      modalities: [
+        { label: 'Videollamada (Google Meet)', meta: 'Enlace automático' },
+        { label: 'Presencial en oficina (CABA)', meta: 'Microcentro / Retiro' }
+      ],
       slots: ['09:30', '11:00', '14:00', '15:30', '17:00'],
       extraLabel: 'Empresa o actividad',
       extraPlaceholder: 'Ej: Estudio de diseño / Comercio minorista'
@@ -221,127 +214,74 @@ export const RUBRO_PROFILES = Object.freeze({
   salud: {
     id: 'salud',
     theme: 'salud',
+    layout: 'bento',
     codePrefix: 'CDA',
     brandMark: 'CDA',
     brandName: 'Centro Dental Alvear',
-    brandSub: 'Consultorio Odontológico Integral · Recoleta, CABA',
+    brandSub: 'Odontología Digital · Recoleta, CABA',
     rubroLabel: 'Consultorio Odontológico',
-    navEstimatorLabel: 'Presupuesto orientativo',
+    navEstimatorLabel: 'Presupuesto',
     navBookingLabel: 'Pedir turno online',
-    heroEyebrow: 'Odontología Digital · Recoleta, CABA',
-    heroTitle: 'Odontología precisa, trato sereno y diagnóstico digital en la primera visita.',
+    heroEyebrow: 'Clínica Odontológica Digital · Recoleta',
+    heroTitle: 'Odontología serena, precisa y diagnóstico 3D desde la primera visita.',
     heroLead:
-      'Combinamos odontología preventiva, ortodoncia invisible e implantología guiada con escaneo 3D sin pastas molestas. Estimá tu consulta o reservá turno online en menos de un minuto.',
+      'Combinamos prevención, ortodoncia invisible e implantología guiada con escáner intraoral sin moldes molestos. Pedí tu turno en menos de un minuto.',
     heroCtaPrimary: 'Estimar tratamiento',
-    heroCtaSecondary: 'Reservar turno online',
+    heroCtaSecondary: 'Pedir turno online',
     heroImage: '../assets/images/demos/inst-salud.jpg',
-    heroImageAlt: 'Consultorio luminoso de Centro Dental Alvear con equipamiento de odontología digital',
-    heroPhotoTag: 'Consultorio Digital · Recoleta',
+    heroImageAlt: 'Consultorio odontológico luminoso y moderno de Centro Dental Alvear',
     credentials: [
-      { k: 'Equipo clínico', v: '6 odontólogos especialistas' },
-      { k: 'Diagnóstico', v: 'Escáner intraoral 3D propio' },
+      { k: 'Equipo clínico', v: '6 especialistas matriculados' },
+      { k: 'Tecnología', v: 'Escáner intraoral 3D propio' },
       { k: 'Puntualidad', v: 'Turnos programados sin espera' },
       { k: 'Coberturas', v: 'OSDE, Swiss Medical y Particular' }
     ],
-    pillars: [
-      {
-        num: '01',
-        title: 'Diagnóstico claro antes de empezar',
-        desc: 'Mostramos imágenes digitales de cada pieza y entregamos un plan de tratamiento escrito con tiempos y costos.'
-      },
-      {
-        num: '02',
-        title: 'Equipamiento de baja invasión',
-        desc: 'Trabajamos con escáner 3D, radiografía digital y protocolos pensados para pacientes con sensibilidad o temor.'
-      },
-      {
-        num: '03',
-        title: 'Seguimiento continuo',
-        desc: 'Recordatorios de control semestral y canal directo con recepción para reprogramaciones o dudas post-tratamiento.'
-      }
-    ],
-    servicesEyebrow: 'Especialidades odontológicas',
-    servicesTitle: 'Atención integral en un mismo consultorio.',
+    servicesEyebrow: 'Especialidades clínicas',
+    servicesTitle: 'Atención integral en un entorno luminoso y tranquilo.',
     servicesLead:
-      'Conocé cada área clínica, los pasos de evaluación y cómo trabajamos con obras sociales, prepagas y pacientes particulares.',
+      'Cada especialidad cuenta con diagnóstico fotográfico digital y plan de tratamiento escrito antes de empezar.',
     services: [
       {
         id: 'general',
         code: 'Especialidad 01',
-        tabTitle: 'Odontología General',
-        title: 'Diagnóstico integral, prevención y profilaxis ultrasónica',
-        desc: 'Evaluación completa de piezas dentales, encías y mordida acompañada de limpieza profesional con ultrasonido y pulido suave.',
-        idealFor: 'Controles semestrales, sensibilidad dental, caries iniciales o primera visita al consultorio.',
-        cadence: 'Turno único de 45 minutos con plan preventivo personalizado.',
-        deliverables: [
-          'Historia clínica digital y odontograma fotográfico',
-          'Limpieza ultrasónica y remoción de placa y manchas superficiales',
-          'Control periodontal y técnica de cepillado personalizada',
-          'Restauraciones estéticas con resinas compuestas de alta resistencia',
-          'Informe de prioridades para planificar controles anuales'
-        ],
+        title: 'Odontología General y Prevención',
+        desc: 'Evaluación completa de piezas, encías y mordida acompañada de profilaxis ultrasónica suave sin molestias.',
+        deliverables: ['Odontograma digital', 'Limpieza ultrasónica', 'Control periodontal'],
         preset: { g1: 'particular', g2: 'general', rangeVal: 1, addon1: true, addon2: false },
         bookingType: 'Primera consulta y diagnóstico'
       },
       {
         id: 'ortodoncia',
         code: 'Especialidad 02',
-        tabTitle: 'Ortodoncia Invisible',
-        title: 'Alineadores transparentes planificados en 3D',
-        desc: 'Corregimos alineación y mordida mediante placas transparentes removibles fabricadas a medida a partir de escaneo intraoral.',
-        idealFor: 'Adultos y adolescentes que buscan comodidad, higiene sencilla y estética discreta.',
-        cadence: 'Escaneo inicial + controles cada 4 a 6 semanas (presenciales o mixtos).',
-        deliverables: [
-          'Escaneo intraoral 3D sin moldes de silicona',
-          'Simulación digital de evolución paso a paso antes de aprobar',
-          'Set secuencial de alineadores transparentes a medida',
-          'Controles periódicos de ajuste y evolución de mordida',
-          'Contenciones finales para estabilizar el resultado'
-        ],
+        title: 'Ortodoncia Invisible 3D',
+        desc: 'Alineadores transparentes removibles diseñados a medida con simulación digital paso a paso antes de aprobar.',
+        deliverables: ['Escaneo 3D sin pastas', 'Simulación previa', 'Controles cada 5 sem.'],
         preset: { g1: 'reintegro', g2: 'ortodoncia', rangeVal: 3, addon1: true, addon2: false },
         bookingType: 'Evaluación Ortodoncia Invisible'
       },
       {
         id: 'implantes',
         code: 'Especialidad 03',
-        tabTitle: 'Implantes',
-        title: 'Implantología guiada y rehabilitación protésica',
-        desc: 'Reemplazo fijo de piezas perdidas con implantes de titanio certificados y coronas de porcelana o zirconio con ajuste natural.',
-        idealFor: 'Pacientes que necesitan recuperar función masticatoria y estabilidad a largo plazo.',
-        cadence: 'Evaluación tomográfica + colocación planificada + rehabilitación definitiva.',
-        deliverables: [
-          'Evaluación clínica y lectura de tomografía 3D',
-          'Plan quirúrgico guiado con tiempos estimados de oseointegración',
-          'Implantes certificados con trazabilidad y garantía clínica',
-          'Corona provisoria estética durante la etapa de cicatrización',
-          'Rehabilitación final en porcelana libre de metal'
-        ],
+        title: 'Implantología Guiada',
+        desc: 'Reemplazo fijo de piezas con implantes certificados y coronas de porcelana libre de metal con ajuste natural.',
+        deliverables: ['Plan quirúrgico 3D', 'Implantes certificados', 'Corona provisoria'],
         preset: { g1: 'particular', g2: 'implantes', rangeVal: 2, addon1: true, addon2: true },
         bookingType: 'Consulta Implantología'
       },
       {
         id: 'estetica',
         code: 'Especialidad 04',
-        tabTitle: 'Estética Dental',
-        title: 'Blanqueamiento clínico y carillas mínimamente invasivas',
-        desc: 'Tratamientos conservadores orientados a armonizar color, forma y proporción respetando siempre la estructura natural del diente.',
-        idealFor: 'Quienes buscan luminosidad natural o corregir pequeños desgastes y fracturas.',
-        cadence: 'Evaluación de tono + 1 a 2 sesiones clínicas según técnica elegida.',
-        deliverables: [
-          'Evaluación previa de esmalte y sensibilidad gingival',
-          'Blanqueamiento combinado en consultorio y ambulatorio supervisado',
-          'Diseño digital de sonrisa para pruebas previas en casos de carillas',
-          'Carillas de cerámica o resina estratificada con acabado natural',
-          'Guía de cuidados para sostener el resultado en el tiempo'
-        ],
+        title: 'Estética Dental Conservadora',
+        desc: 'Blanqueamiento clínico supervisado y carillas mínimamente invasivas que respetan tu estructura dental natural.',
+        deliverables: ['Diseño de sonrisa', 'Blanqueamiento LED', 'Carillas cerámicas'],
         preset: { g1: 'particular', g2: 'estetica', rangeVal: 2, addon1: false, addon2: false },
         bookingType: 'Limpieza y Estética Dental'
       }
     ],
     estimator: {
       eyebrow: 'Orientación de aranceles',
-      title: 'Estimador orientativo de atención',
-      lead: 'Seleccioná tu cobertura, la especialidad y la complejidad estimada para ver una referencia antes de tu turno.',
+      title: 'Simulador orientativo de tratamiento',
+      lead: 'Seleccioná tu cobertura, especialidad y alcance para ver un rango de referencia antes de tu turno.',
       outputKicker: 'Rango orientativo de atención',
       g1Label: 'Modalidad de cobertura',
       g1Options: [
@@ -363,7 +303,7 @@ export const RUBRO_PROFILES = Object.freeze({
       rangeStep: 1,
       formatRange: (v) => `${v} ${v === 1 ? 'pieza / etapa' : 'piezas / etapas'}`,
       addon1Label: 'Incluir escaneo intraoral 3D y radiografía panorámica digital',
-      addon2Label: 'Solicitar franja preferencial vespertina o sábado por la mañana',
+      addon2Label: 'Preferencia de turno vespertino o sábado por la mañana',
       defaultState: { g1: 'particular', g2: 'general', rangeVal: 1, addon1: true, addon2: false },
       calculate(est) {
         const g1 = this.g1Options.find((o) => o.id === est.g1) || this.g1Options[0];
@@ -376,23 +316,22 @@ export const RUBRO_PROFILES = Object.freeze({
 
         const breakdown = [
           { k: `Especialidad (${g2.label})`, v: formatArs(g2.base) },
-          { k: `Alcance (${est.rangeVal} ${est.rangeVal === 1 ? 'unidad' : 'unidades'})`, v: extraUnits > 0 ? `+ ${formatArs(extraUnits)}` : 'Base inicial' },
+          { k: `Alcance (${est.rangeVal} u.)`, v: extraUnits > 0 ? `+ ${formatArs(extraUnits)}` : 'Base inicial' },
           { k: `Cobertura (${g1.label})`, v: g1.factor < 1 ? `Ahorro aprox. ${Math.round((1 - g1.factor) * 100)}%` : 'Arancel directo' }
         ];
         if (scanCost > 0) breakdown.push({ k: 'Escaneo 3D y panorámica', v: `+ ${formatArs(scanCost)}` });
-        if (est.addon2) breakdown.push({ k: 'Preferencia horaria', v: 'Sin recargo (sujeto a cupo)' });
 
         const deliverables = [
-          'Evaluación clínica personalizada con profesional matriculado',
-          'Plan de tratamiento detallado por etapas y opciones de pago en cuotas',
-          'Factura y documentación lista para gestionar reintegro si corresponde'
+          'Evaluación clínica sin apuro con profesional matriculado',
+          'Plan de tratamiento por etapas y financiación en cuotas',
+          'Documentación lista para reintegro de prepaga'
         ];
-        if (est.addon1) deliverables.push('Registro fotográfico y escaneo intraoral 3D incluido');
+        if (est.addon1) deliverables.push('Escaneo intraoral 3D y registro fotográfico incluido');
 
         return {
           min,
           max,
-          unitNote: 'Valor orientativo sujeto a diagnóstico presencial. Consultá planes en cuotas sin interés.',
+          unitNote: 'Referencia orientativa sujeta a diagnóstico presencial en consultorio.',
           breakdown,
           deliverables,
           summaryText: `Estimación odontológica (${g2.label}, ${g1.label}, ${est.rangeVal} piezas/etapas): ${formatArs(
@@ -403,15 +342,18 @@ export const RUBRO_PROFILES = Object.freeze({
     },
     booking: {
       eyebrow: 'Turnos online',
-      title: 'Reservá tu turno en el consultorio',
-      lead: 'Seleccioná el motivo de visita, el día y la franja disponible. Recibís tu comprobante al instante.',
+      title: 'Reservá tu turno en 3 simples pasos',
+      lead: 'Elegí el motivo de visita, la franja disponible y confirmá tu turno en segundos.',
       types: [
-        'Primera consulta y diagnóstico',
-        'Evaluación Ortodoncia Invisible',
-        'Consulta Implantología',
-        'Limpieza y Estética Dental'
+        { label: 'Primera consulta y diagnóstico', meta: '45 min · Evaluación integral' },
+        { label: 'Evaluación Ortodoncia Invisible', meta: '40 min · Con escaneo 3D' },
+        { label: 'Consulta Implantología', meta: '45 min · Plan quirúrgico' },
+        { label: 'Limpieza y Estética Dental', meta: '45 min · Profilaxis suave' }
       ],
-      modalities: ['Presencial en consultorio (Recoleta)', 'Pre-evaluación por videollamada'],
+      modalities: [
+        { label: 'Presencial en consultorio (Recoleta)', meta: 'Av. Alvear · Planta baja' },
+        { label: 'Pre-evaluación por videollamada', meta: 'Orientación inicial 20 min' }
+      ],
       slots: ['09:00', '10:30', '14:00', '16:00', '18:00'],
       extraLabel: 'Obra social / Prepaga o Particular',
       extraPlaceholder: 'Ej: OSDE 310 / Swiss Medical / Particular'
@@ -421,128 +363,95 @@ export const RUBRO_PROFILES = Object.freeze({
   arquitectura: {
     id: 'arquitectura',
     theme: 'arquitectura',
+    layout: 'split',
     codePrefix: 'MO',
     brandMark: 'M+O',
     brandName: 'Méndez + Obra',
-    brandSub: 'Estudio de Arquitectura y Dirección de Obra · Buenos Aires',
+    brandSub: 'Arquitectura y Dirección de Obra · Buenos Aires',
     rubroLabel: 'Estudio de Arquitectura',
-    navEstimatorLabel: 'Estimar honorarios',
+    navEstimatorLabel: 'Honorarios',
     navBookingLabel: 'Agendar reunión',
-    heroEyebrow: 'Arquitectura y Obra · CABA y Zona Norte',
-    heroTitle: 'Espacios honestos, documentación precisa y control real de obra y presupuesto.',
+    heroEyebrow: 'Arquitectura, Proyecto y Obra · CABA y Zona Norte',
+    heroTitle: 'Espacios honestos, documentación precisa y control real de obra.',
     heroLead:
-      'Proyectamos viviendas unifamiliares, reformas integrales y locales comerciales cuidando luz natural, materialidad y costos desde el primer croquis hasta la entrega de llaves.',
+      'Proyectamos viviendas unifamiliares, reformas integrales y locales comerciales cuidando luz natural, materialidad y presupuesto desde el primer croquis.',
     heroCtaPrimary: 'Estimar proyecto y obra',
-    heroCtaSecondary: 'Agendar reunión inicial',
+    heroCtaSecondary: 'Agendar entrevista técnica',
     heroImage: '../assets/images/demos/inst-arquitectura.jpg',
-    heroImageAlt: 'Estudio de arquitectura Méndez + Obra con maquetas, planos y luz natural',
-    heroPhotoTag: 'Estudio Palermo · Obra y Proyecto',
+    heroImageAlt: 'Estudio de arquitectura Méndez + Obra con maquetas, hormigón visto y planos',
     credentials: [
-      { k: 'Superficie proyectada', v: '+42.000 m² construidos' },
-      { k: 'Matrícula profesional', v: 'CPAU · Matrícula 28.410' },
-      { k: 'Modalidad', v: 'Proyecto, legajo y dirección' },
-      { k: 'Control de obra', v: 'Presupuesto cerrado por etapas' }
-    ],
-    pillars: [
-      {
-        num: '01',
-        title: 'Documentación ejecutiva completa',
-        desc: 'Planos de detalle, cómputo y especificaciones técnicas claras para cotizar gremios sin sorpresas.'
-      },
-      {
-        num: '02',
-        title: 'Seguimiento semanal en obra',
-        desc: 'Certificaciones de avance, control de calidad de terminaciones y coordinación directa con contratistas.'
-      },
-      {
-        num: '03',
-        title: 'Arquitectura pensada para habitar',
-        desc: 'Priorizamos ventilación cruzada, orientación solar, bajo mantenimiento y durabilidad de los materiales.'
-      }
+      { k: 'Superficie', v: '+42.000 m2 construidos' },
+      { k: 'Matrícula', v: 'CPAU · Matrícula 28.410' },
+      { k: 'Alcance', v: 'Proyecto, legajo y dirección' },
+      { k: 'Presupuesto', v: 'Control semanal por etapas' }
     ],
     servicesEyebrow: 'Alcances del estudio',
-    servicesTitle: 'Acompañamiento técnico en cada instancia.',
+    servicesTitle: 'Acompañamiento técnico de principio a fin.',
     servicesLead:
-      'Revisá cómo estructuramos cada tipo de encargo y estimá honorarios orientativos según superficie y alcance.',
+      'Cada encargo se documenta con precisión ejecutiva para cotizar gremios con transparencia y sostener la calidad en obra.',
     services: [
       {
         id: 'vivienda',
-        code: 'Línea 01',
-        tabTitle: 'Vivienda Unifamiliar',
-        title: 'Proyecto completo de casa nueva en lote urbano o barrio cerrado',
-        desc: 'Desarrollamos desde el estudio de factibilidad y código urbanístico hasta los planos constructivos listos para licitar y construir.',
-        idealFor: 'Familias con lote propio o en búsqueda de terreno en GBA y CABA.',
-        cadence: 'Anteproyecto (4 semanas) + Proyecto Ejecutivo (6 a 8 semanas).',
+        code: '01',
+        title: 'Vivienda Unifamiliar',
+        desc: 'Proyecto completo de casa nueva en lote urbano o barrio cerrado, desde el estudio normativo hasta el legajo constructivo.',
         deliverables: [
-          'Estudio normativo, orientación y programa de necesidades',
+          'Estudio de código urbanístico, orientación y asoleamiento',
           'Anteproyecto con plantas, cortes y visualizaciones 3D realistas',
-          'Planos de arquitectura, estructuras e instalaciones completas',
-          'Pliego de especificaciones técnicas y cómputo base',
-          'Asistencia en comparativa de presupuestos de constructoras'
+          'Legajo ejecutivo de arquitectura, estructuras e instalaciones',
+          'Pliego técnico y comparativa de presupuestos de constructoras'
         ],
         preset: { g1: 'vivienda', g2: 'proyecto_dir', rangeVal: 180, addon1: true, addon2: false },
         bookingType: 'Reunión de vivienda nueva'
       },
       {
         id: 'reformas',
-        code: 'Línea 02',
-        tabTitle: 'Reformas Integrales',
-        title: 'Actualización total de departamentos, PH y casas existentes',
-        desc: 'Redistribuimos ambientes, renovamos cocinas, baños e instalaciones optimizando cada metro cuadrado con plazos controlados.',
-        idealFor: 'Propietarios que compraron un inmueble a reciclar o buscan renovar su vivienda actual.',
-        cadence: 'Relevamiento en sitio + proyecto ejecutivo + conducción de gremios.',
+        code: '02',
+        title: 'Reformas Integrales',
+        desc: 'Transformación de departamentos, PH y casas existentes optimizando circulación, luz natural e instalaciones.',
         deliverables: [
           'Relevamiento métrico y diagnóstico de instalaciones existentes',
-          'Propuesta de redistribución espacial e iluminación',
-          'Planos de demolición, albañilería, carpinterías y revestimientos',
-          'Cronograma de obra y flujo estimado de compras',
-          'Dirección técnica con visitas semanales y reporte fotográfico'
+          'Redistribución espacial, iluminación y carpinterías a medida',
+          'Planos de demolición, albañilería y detalle de revestimientos',
+          'Cronograma de obra y conducción semanal de gremios'
         ],
         preset: { g1: 'reforma', g2: 'proyecto_dir', rangeVal: 90, addon1: false, addon2: true },
         bookingType: 'Evaluación de reforma integral'
       },
       {
         id: 'locales',
-        code: 'Línea 03',
-        tabTitle: 'Locales Comerciales',
-        title: 'Arquitectura comercial, showrooms, gastronomía y oficinas',
-        desc: 'Traducimos la identidad de tu marca en un espacio funcional que mejore la circulación, la exhibición y los tiempos de apertura.',
-        idealFor: 'Marcas, estudios, cafeterías y empresas que abren o mudan su espacio físico.',
-        cadence: 'Diseño ágil con foco en fecha de inauguración y normativa vigente.',
+        code: '03',
+        title: 'Arquitectura Comercial',
+        desc: 'Showrooms, gastronomía y oficinas donde la identidad espacial acompaña la operación y los plazos de apertura.',
         deliverables: [
-          'Layout operativo de circulación, atención y guardado',
-          'Diseño de fachada, iluminación escénica y señalética integrada',
+          'Layout operativo de circulación, exhibición y guardado',
+          'Diseño de fachada, iluminación escénica y señalética',
           'Documentación de mobiliario fijo y mostradores a medida',
-          'Coordinación de habilitaciones técnicas y seguridad',
-          'Seguimiento de obra hasta apertura al público'
+          'Seguimiento de obra hasta la inauguración al público'
         ],
         preset: { g1: 'local', g2: 'proyecto', rangeVal: 110, addon1: true, addon2: true },
         bookingType: 'Proyecto de local comercial'
       },
       {
         id: 'direccion',
-        code: 'Línea 04',
-        tabTitle: 'Dirección de Obra',
-        title: 'Conducción técnica, control de gremios y certificaciones',
-        desc: 'Supervisamos la ejecución fiel al proyecto, controlamos plazos y validamos cada certificado de avance antes del pago.',
-        idealFor: 'Obras con legajo aprobado que necesitan un equipo técnico presente en el día a día.',
-        cadence: 'Visitas semanales pautadas, minutas de obra y tablero de certificaciones.',
+        code: '04',
+        title: 'Dirección de Obra',
+        desc: 'Conducción técnica presencial, control de terminaciones y validación de cada certificado de avance antes del pago.',
         deliverables: [
-          'Plan de trabajo y coordinación secuencial de rubros',
-          'Control de calidad de materiales y ejecución en obra',
-          'Revisión técnica de adicionales y certificaciones quincenales',
-          'Minuta semanal escrita con registro fotográfico y pendientes',
-          'Recepción provisoria y listado final de detalles de terminación'
+          'Plan secuencial de rubros y coordinación con contratistas',
+          'Control semanal de calidad de materiales y ejecución',
+          'Auditoría técnica de adicionales y certificaciones quincenales',
+          'Minuta fotográfica semanal y recepción final de obra'
         ],
         preset: { g1: 'vivienda', g2: 'proyecto_dir', rangeVal: 160, addon1: false, addon2: false },
         bookingType: 'Asesoría de compra de lote / inmueble'
       }
     ],
     estimator: {
-      eyebrow: 'Cálculo por superficie y alcance',
+      eyebrow: 'Cálculo por m2 y alcance',
       title: 'Estimador de honorarios de arquitectura',
-      lead: 'Indicá el tipo de obra, la superficie aproximada en m² y el alcance deseado para obtener una referencia inicial.',
-      outputKicker: 'Honorarios estimados de arquitectura',
+      lead: 'Indicá el tipo de intervención, la superficie aproximada y el alcance profesional para obtener una referencia inicial.',
+      outputKicker: 'Honorarios estimados del encargo',
       g1Label: 'Tipo de intervención',
       g1Options: [
         { id: 'vivienda', label: 'Vivienda nueva', rateM2: 42000 },
@@ -556,11 +465,11 @@ export const RUBRO_PROFILES = Object.freeze({
         { id: 'proyecto', label: 'Proyecto ejecutivo', mult: 0.85 },
         { id: 'proyecto_dir', label: 'Proyecto + Dirección', mult: 1.3 }
       ],
-      rangeLabel: 'Superficie aproximada a intervenir (m²)',
+      rangeLabel: 'Superficie aproximada a intervenir (m2)',
       rangeMin: 40,
       rangeMax: 350,
       rangeStep: 10,
-      formatRange: (v) => `${v} m²`,
+      formatRange: (v) => `${v} m2`,
       addon1Label: 'Incluir gestión de planos y permisos municipales',
       addon2Label: 'Sumar diseño de interiorismo y mobiliario a medida',
       defaultState: { g1: 'vivienda', g2: 'proyecto_dir', rangeVal: 140, addon1: true, addon2: false },
@@ -575,163 +484,133 @@ export const RUBRO_PROFILES = Object.freeze({
         const max = Math.round((total * 1.12) / 10000) * 10000;
 
         const breakdown = [
-          { k: `${g1.label} (${est.rangeVal} m²)`, v: formatArs(est.rangeVal * g1.rateM2) },
+          { k: `${g1.label} (${est.rangeVal} m2)`, v: formatArs(est.rangeVal * g1.rateM2) },
           { k: `Alcance (${g2.label})`, v: `Factor x${g2.mult.toFixed(2)}` }
         ];
         if (permitsCost > 0) breakdown.push({ k: 'Planos y permisos', v: `+ ${formatArs(permitsCost)}` });
-        if (interiorCost > 0) breakdown.push({ k: 'Interiorismo y mobiliario', v: `+ ${formatArs(interiorCost)}` });
+        if (interiorCost > 0) breakdown.push({ k: 'Interiorismo a medida', v: `+ ${formatArs(interiorCost)}` });
 
         const deliverables = [
-          'Relevamiento, estudio de código y anteproyecto con vistas 3D',
-          'Legajo técnico completo para licitación y presupuesto de obra',
-          'Esquema de pagos escalonado por entrega de cada etapa'
+          'Relevamiento, estudio normativo y anteproyecto con vistas 3D',
+          'Legajo técnico completo para licitación de obra',
+          'Pagos escalonados por entrega de cada etapa'
         ];
-        if (est.g2 === 'proyecto_dir') deliverables.push('Dirección técnica con visitas semanales y control de certificaciones');
+        if (est.g2 === 'proyecto_dir') deliverables.push('Dirección técnica con visitas semanales y certificaciones');
 
         return {
           min,
           max,
-          unitNote: 'Honorarios profesionales orientativos por todo el encargo (no incluye costo de materiales ni mano de obra).',
+          unitNote: 'Honorarios profesionales orientativos por todo el encargo (no incluye materiales ni mano de obra).',
           breakdown,
           deliverables,
-          summaryText: `Estimación arquitectura (${g1.label}, ${est.rangeVal} m², ${g2.label}): ${formatArs(
+          summaryText: `Estimación arquitectura (${g1.label}, ${est.rangeVal} m2, ${g2.label}): ${formatArs(
             min
           )} a ${formatArs(max)}.`
         };
       }
     },
     booking: {
-      eyebrow: 'Reunión de proyecto',
-      title: 'Agendá una primera entrevista técnica',
-      lead: 'Contanos sobre tu lote, inmueble o local. Revisamos viabilidad, plazos y próximos pasos sin compromiso.',
+      eyebrow: 'Entrevista de proyecto',
+      title: 'Agendá tu entrevista técnica inicial',
+      lead: 'Contanos sobre tu lote, inmueble o local. Revisamos factibilidad, plazos y alcance sin compromiso.',
       types: [
-        'Reunión de vivienda nueva',
-        'Evaluación de reforma integral',
-        'Proyecto de local comercial',
-        'Asesoría de compra de lote / inmueble'
+        { label: 'Reunión de vivienda nueva', meta: '50 min · Factibilidad y programa' },
+        { label: 'Evaluación de reforma integral', meta: '45 min · Planos y presupuesto' },
+        { label: 'Proyecto de local comercial', meta: '45 min · Plazos de apertura' },
+        { label: 'Asesoría de compra de lote / inmueble', meta: '40 min · Viabilidad previa' }
       ],
-      modalities: ['Presencial en estudio (Palermo)', 'Videollamada con planos en pantalla'],
+      modalities: [
+        { label: 'Presencial en estudio (Palermo)', meta: 'Mesa de planos y materiales' },
+        { label: 'Videollamada con planos en pantalla', meta: 'Google Meet' }
+      ],
       slots: ['09:30', '11:30', '14:30', '16:00', '17:30'],
       extraLabel: 'Ubicación del lote o inmueble',
-      extraPlaceholder: 'Ej: Tigre / Belgrano / Olivos (aprox. 140 m²)'
+      extraPlaceholder: 'Ej: Tigre / Belgrano / Olivos (aprox. 140 m2)'
     }
   },
 
   juridico: {
     id: 'juridico',
     theme: 'juridico',
+    layout: 'prestige',
     codePrefix: 'RS',
     brandMark: 'R&S',
     brandName: 'Ríos & Socios',
     brandSub: 'Estudio Jurídico · Derecho Empresario y Contractual',
     rubroLabel: 'Estudio Jurídico',
-    navEstimatorLabel: 'Estimar honorarios',
+    navEstimatorLabel: 'Honorarios',
     navBookingLabel: 'Agendar consulta',
     heroEyebrow: 'Abogados · Buenos Aires y Jurisdicción Federal',
     heroTitle: 'Criterio jurídico preventivo para proteger acuerdos, marcas y patrimonio.',
     heroLead:
-      'Asesoramos a socios, pymes y profesionales en constitución societaria, contratos comerciales, relaciones laborales y propiedad intelectual con diagnósticos concretos y confidencialidad estricta.',
+      'Asesoramos a socios, pymes y empresas consolidadas en derecho societario, contratos comerciales, laboral preventivo y propiedad intelectual con estricta confidencialidad.',
     heroCtaPrimary: 'Estimar honorarios legales',
-    heroCtaSecondary: 'Reservar consulta legal',
+    heroCtaSecondary: 'Reservar entrevista confidencial',
     heroImage: '../assets/images/demos/inst-juridico.jpg',
-    heroImageAlt: 'Despacho jurídico de Ríos & Socios con biblioteca y mesa de directorio en madera oscura',
-    heroPhotoTag: 'Estudio Jurídico · Tribunales, CABA',
+    heroImageAlt: 'Despacho jurídico sobrio de Ríos & Socios con biblioteca y madera noble',
     credentials: [
       { k: 'Matriculación', v: 'CPACF · Tomo 104 Folio 812' },
       { k: 'Experiencia', v: '+18 años en derecho empresario' },
       { k: 'Enfoque', v: 'Prevención y resolución ágil' },
       { k: 'Confidencialidad', v: 'Acuerdo NDA disponible al inicio' }
     ],
-    pillars: [
-      {
-        num: '01',
-        title: 'Contratos claros que evitan conflictos',
-        desc: 'Redactamos instrumentos a medida de tu operación real, sin cláusulas genéricas ni vacíos riesgosos.'
-      },
-      {
-        num: '02',
-        title: 'Visión de negocio y riesgo',
-        desc: 'Evaluamos alternativas prácticas midiendo tiempos, costos procesales y viabilidad antes de litigar.'
-      },
-      {
-        num: '03',
-        title: 'Respuesta directa y documentada',
-        desc: 'Cada consulta incluye resumen escrito con próximos pasos, documentación requerida y presupuesto cerrado.'
-      }
-    ],
     servicesEyebrow: 'Prácticas legales',
-    servicesTitle: 'Asesoramiento especializado para empresas y particulares.',
+    servicesTitle: 'Asesoramiento especializado para empresas y patrimonio.',
     servicesLead:
-      'Explorá nuestras áreas de trabajo para ver alcances concretos y estimar la modalidad más conveniente.',
+      'Cada consulta entrega un mapa concreto de riesgos, alternativas prácticas y presupuesto cerrado por escrito.',
     services: [
       {
         id: 'societario',
-        code: 'Práctica 01',
-        tabTitle: 'Derecho Societario',
-        title: 'Constitución de sociedades, acuerdos de socios y gobierno corporativo',
-        desc: 'Estructuramos vehículos societarios sólidos (SRL, SA, SAS) y pactos entre socios para ordenar aportes, roles y salidas futuras.',
-        idealFor: 'Socios fundadores, empresas familiares y pymes en reorganización societaria.',
-        cadence: 'Relevamiento societario + redacción de estatutos y trámites ante IGJ / DPPJ.',
+        roman: 'I',
+        code: 'Práctica I',
+        title: 'Derecho Societario y Gobierno',
+        desc: 'Constitución de SRL, SA y SAS, pactos entre socios, reformas estatutarias y ordenamiento de libros ante IGJ / DPPJ.',
         deliverables: [
-          'Constitución e inscripción de SRL, SA o SAS ante IGJ / DPPJ',
-          'Redacción de acuerdos de socios (vesting, salida y valuación)',
-          'Reformas estatutarias, cesión de cuotas y aumentos de capital',
-          'Actualización de actas, libros societarios y registros de autoridades',
-          'Asesoramiento en compraventa de paquetes accionarios'
+          'Constitución e inscripción societaria integral',
+          'Acuerdos de socios (vesting, valuación y salidas)',
+          'Compraventa de paquetes accionarios y cesión de cuotas'
         ],
         preset: { g1: 'pyme', g2: 'societario', rangeVal: 2, addon1: false, addon2: false },
         bookingType: 'Consulta Derecho Societario'
       },
       {
         id: 'contratos',
-        code: 'Práctica 02',
-        tabTitle: 'Contratos Comerciales',
-        title: 'Redacción, revisión y negociación de contratos comerciales',
-        desc: 'Revisamos y redactamos contratos de servicios, distribución, franquicia, locación comercial y licencias tecnológicas con foco en cobrabilidad y límites de responsabilidad.',
-        idealFor: 'Agencias, estudios, proveedoras B2B, marcas y desarrolladores de software.',
-        cadence: 'Entrega de borrador comentado en 72 h hábiles o versión urgente en 48 h.',
+        roman: 'II',
+        code: 'Práctica II',
+        title: 'Contratos Comerciales y Tech',
+        desc: 'Redacción y revisión línea por línea de contratos B2B, licencias de software, distribución y locaciones comerciales.',
         deliverables: [
-          'Contratos de prestación de servicios, SLA y desarrollo a medida',
-          'Acuerdos de distribución, representación comercial y confidencialidad',
-          'Revisión línea por línea de contratos recibidos de grandes clientes',
-          'Términos, condiciones y políticas de privacidad para plataformas digitales',
-          'Acompañamiento en rondas de negociación con la contraparte'
+          'Contratos de servicios, SLA y desarrollo a medida',
+          'Revisión de acuerdos recibidos de grandes clientes',
+          'Términos, condiciones y políticas de privacidad'
         ],
         preset: { g1: 'pyme', g2: 'contratos', rangeVal: 3, addon1: false, addon2: true },
         bookingType: 'Redacción o revisión de contratos'
       },
       {
         id: 'laboral',
-        code: 'Práctica 03',
-        tabTitle: 'Laboral Empresas',
-        title: 'Asesoramiento laboral preventivo y representación en conflictos',
-        desc: 'Prevenimos contingencias en contrataciones, sanciones, desvinculaciones y acuerdos ante SECLO con criterio técnico y respaldo documental.',
-        idealFor: 'Empleadores pymes y gerencias que buscan ordenar su gestión de personal.',
-        cadence: 'Abono preventivo mensual o intervención puntual en audiencias y acuerdos.',
+        roman: 'III',
+        code: 'Práctica III',
+        title: 'Laboral Preventivo Empresas',
+        desc: 'Auditoría de legajos, esquema de contrataciones, desvinculaciones ordenadas y representación en audiencias SECLO.',
         deliverables: [
-          'Auditoría preventiva de legajos, modalidades y esquemas de contratación',
-          'Redacción de reglamentos internos, políticas de teletrabajo y notificaciones',
-          'Asistencia en desvinculaciones y acuerdos espontáneos o ante SECLO',
-          'Contestación de telegramas laborales e intimaciones',
-          'Defensa letrada en instancias administrativas y judiciales'
+          'Auditoría preventiva de modalidades de contratación',
+          'Acuerdos espontáneos y representación ante SECLO',
+          'Contestación de telegramas e intimaciones laborales'
         ],
         preset: { g1: 'empresa', g2: 'laboral', rangeVal: 4, addon1: true, addon2: false },
         bookingType: 'Asesoramiento Laboral Preventivo'
       },
       {
         id: 'propiedad',
-        code: 'Práctica 04',
-        tabTitle: 'Propiedad Intelectual',
-        title: 'Registro de marcas, derechos de autor y protección de activos digitales',
-        desc: 'Aseguramos la titularidad de tus marcas ante INPI, software, contenidos y licencias frente a copias o usos no autorizados.',
-        idealFor: 'Marcas comerciales, startups, estudios creativos y negocios digitales.',
-        cadence: 'Búsqueda de antecedentes previa + presentación y custodia durante 10 años.',
+        roman: 'IV',
+        code: 'Práctica IV',
+        title: 'Marcas y Propiedad Intelectual',
+        desc: 'Búsqueda de antecedentes, registro de marcas ante INPI, custodia por 10 años y protección de software y activos digitales.',
         deliverables: [
-          'Búsqueda de viabilidad marcaria en clases de Niza antes de invertir',
-          'Presentación y seguimiento completo de registro de marca ante INPI',
-          'Contestación de oposiciones y vistas administrativas',
-          'Registro de software, obras y cesiones de propiedad intelectual',
-          'Intimaciones por infracción de marca en redes y marketplaces'
+          'Búsqueda de viabilidad en clases de Niza',
+          'Registro y custodia marcaria completa ante INPI',
+          'Cesiones de derechos de autor y defensa ante copias'
         ],
         preset: { g1: 'particular', g2: 'propiedad', rangeVal: 2, addon1: false, addon2: false },
         bookingType: 'Registro de Marca y Propiedad Intelectual'
@@ -740,7 +619,7 @@ export const RUBRO_PROFILES = Object.freeze({
     estimator: {
       eyebrow: 'Previsibilidad en honorarios',
       title: 'Estimador orientativo de honorarios legales',
-      lead: 'Indicá tu perfil, el área legal y el alcance para ver una referencia antes de coordinar la entrevista.',
+      lead: 'Indicá tu perfil, área de práctica y alcance para ver una referencia antes de coordinar la entrevista.',
       outputKicker: 'Honorarios legales orientativos',
       g1Label: 'Perfil del solicitante',
       g1Options: [
@@ -761,7 +640,7 @@ export const RUBRO_PROFILES = Object.freeze({
       rangeMax: 8,
       rangeStep: 1,
       formatRange: (v) => `${v} ${v === 1 ? 'documento / frente' : 'documentos / frentes'}`,
-      addon1Label: 'Modalidad abono preventivo mensual (en lugar de gestión puntual)',
+      addon1Label: 'Modalidad abono preventivo mensual (-12% sobre gestión puntual)',
       addon2Label: 'Entrega prioritaria en 48 h hábiles',
       defaultState: { g1: 'pyme', g2: 'contratos', rangeVal: 2, addon1: false, addon2: false },
       calculate(est) {
@@ -782,24 +661,24 @@ export const RUBRO_PROFILES = Object.freeze({
           },
           { k: 'Modalidad', v: est.addon1 ? 'Abono mensual (-12%)' : 'Gestión puntual' }
         ];
-        if (urgencyCost > 0) breakdown.push({ k: 'Prioridad 48 h hábiles', v: `+ ${formatArs(urgencyCost)}` });
+        if (urgencyCost > 0) breakdown.push({ k: 'Prioridad 48 h', v: `+ ${formatArs(urgencyCost)}` });
 
         const deliverables = [
-          'Entrevista inicial confidencial con socio del área',
-          'Diagnóstico jurídico escrito con mapa de riesgos y alternativas',
-          'Propuesta cerrada de honorarios y plazos antes de iniciar trámites'
+          'Entrevista confidencial con socio del área correspondiente',
+          'Diagnóstico jurídico escrito con mapa de riesgos',
+          'Propuesta cerrada de honorarios y plazos por escrito'
         ];
-        if (est.addon1) deliverables.push('Consultas preventivas mensuales y revisión continua de documentos');
+        if (est.addon1) deliverables.push('Consultas preventivas mensuales y revisión continua de contratos');
 
         return {
           min,
           max,
           unitNote: est.addon1
-            ? 'Referencia mensual de abono preventivo en pesos argentinos (no incluye tasas oficiales ni sellados).'
+            ? 'Referencia mensual de abono preventivo en ARS (no incluye tasas oficiales ni sellados).'
             : 'Referencia orientativa por gestión puntual (no incluye tasas de IGJ, INPI ni sellados).',
           breakdown,
           deliverables,
-          summaryText: `Estimación legal (${g2.label}, ${g1.label}, ${est.addon1 ? 'abono mensual' : 'gestión puntual'}): ${formatArs(
+          summaryText: `Estimación legal (${g2.label}, ${g1.label}, ${est.rangeVal} ítems): ${formatArs(
             min
           )} a ${formatArs(max)}.`
         };
@@ -807,43 +686,46 @@ export const RUBRO_PROFILES = Object.freeze({
     },
     booking: {
       eyebrow: 'Entrevista confidencial',
-      title: 'Reservá tu consulta jurídica',
-      lead: 'Seleccioná el área legal, la modalidad y el horario disponible. Obtenés tu comprobante inmediato y enlace directo por WhatsApp.',
+      title: 'Coordiná tu consulta legal en 3 pasos',
+      lead: 'Seleccioná el área, el horario que prefieras y recibí confirmación inmediata con estricta reserva.',
       types: [
-        'Consulta Derecho Societario',
-        'Redacción o revisión de contratos',
-        'Asesoramiento Laboral Preventivo',
-        'Registro de Marca y Propiedad Intelectual'
+        { label: 'Consulta Derecho Societario', meta: '45 min · Con socio societario' },
+        { label: 'Redacción o revisión de contratos', meta: '40 min · Revisión preliminar' },
+        { label: 'Asesoramiento Laboral Preventivo', meta: '40 min · Empresas y RRHH' },
+        { label: 'Registro de Marca y Propiedad Intelectual', meta: '30 min · Viabilidad INPI' }
       ],
-      modalities: ['Videollamada confidencial', 'Presencial en estudio (Tribunales / CABA)'],
-      slots: ['09:30', '11:00', '14:00', '15:30', '17:00'],
-      extraLabel: 'Empresa, marca o referencia del caso',
-      extraPlaceholder: 'Ej: SRL tecnológica / Marca comercial'
+      modalities: [
+        { label: 'Videollamada confidencial', meta: 'Enlace privado encriptado' },
+        { label: 'Presencial en despacho (Tribunales)', meta: 'Sala privada · CABA' }
+      ],
+      slots: ['09:30', '11:00', '14:30', '16:00', '17:30'],
+      extraLabel: 'Empresa / Parte involucrada (opcional)',
+      extraPlaceholder: 'Ej: SRL en constitución / Marca comercial'
     }
   }
 });
 
 const state = {
   rubroId: DEFAULT_RUBRO_ID,
-  activeServiceId: '',
   estimator: { g1: '', g2: '', rangeVal: 0, addon1: false, addon2: false },
-  upcomingDates: [],
-  selectedDateIso: '',
-  selectedSlot: '',
+  wizardStep: 1,
+  booking: {
+    type: '',
+    modality: '',
+    dateKey: '',
+    dateLabel: '',
+    slot: ''
+  },
   bookings: [],
-  activeReceiptId: null
+  lastReceipt: null
 };
 
 let toastTimer = null;
-
-function escapeHtml(text) {
-  return String(text)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
+let activeHeroSlot = 'a';
+let priceAnimFrame = null;
+let displayedMin = 0;
+let displayedMax = 0;
+let upcomingDaysCache = [];
 
 function getActiveProfile() {
   return RUBRO_PROFILES[state.rubroId] || RUBRO_PROFILES[DEFAULT_RUBRO_ID];
@@ -861,15 +743,17 @@ function showToast(message) {
 }
 
 /**
- * Genera los próximos 8 días hábiles (lunes a viernes) a partir de mañana.
+ * Genera los próximos 5 días hábiles (lunes a viernes) a partir de mañana en formato argentino.
  *
  * Precondiciones:
- * - El reloj del navegador dispone de una fecha válida.
+ * - El reloj del navegador es válido.
  *
  * Postcondiciones:
- * - Devuelve un arreglo de 8 objetos `{ iso, dayShort, numLabel, fullLabel }`.
+ * - Devuelve un arreglo de 5 objetos `{ key, weekday, dayNum, monthShort, fullLabel }`.
  */
-function buildUpcomingWeekdays(count = 8) {
+function generateUpcomingBusinessDays(count = 5) {
+  const weekdays = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
   const days = [];
   const cursor = new Date();
   cursor.setHours(12, 0, 0, 0);
@@ -878,173 +762,146 @@ function buildUpcomingWeekdays(count = 8) {
     cursor.setDate(cursor.getDate() + 1);
     const dow = cursor.getDay();
     if (dow === 0 || dow === 6) continue;
-
-    const iso = cursor.toISOString().slice(0, 10);
-    const dayShort = cursor
-      .toLocaleDateString('es-AR', { weekday: 'short' })
-      .replace('.', '')
-      .toUpperCase();
-    const numLabel = cursor.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' });
-    const fullLabel = cursor.toLocaleDateString('es-AR', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long'
+    const yyyy = cursor.getFullYear();
+    const mm = String(cursor.getMonth() + 1).padStart(2, '0');
+    const dd = String(cursor.getDate()).padStart(2, '0');
+    days.push({
+      key: `${yyyy}-${mm}-${dd}`,
+      weekday: weekdays[dow],
+      dayNum: dd,
+      monthShort: months[cursor.getMonth()],
+      fullLabel: `${weekdays[dow]} ${dd} ${months[cursor.getMonth()]}`
     });
-
-    days.push({ iso, dayShort, numLabel, fullLabel });
   }
 
   return days;
 }
 
 /**
- * Determina si un horario se encuentra ocupado (por reservas de prueba guardadas o bloqueos de agenda).
+ * Anima de forma suave y progresiva el rango de precios del estimador (rolling numbers).
  *
  * Precondiciones:
- * - `dateIso` tiene formato YYYY-MM-DD y `slot` pertenece a la grilla del rubro activo.
+ * - `targetMin` y `targetMax` son números no negativos; existe `#est-price-range` en el DOM.
  *
  * Postcondiciones:
- * - Devuelve `true` si el horario no está disponible y `false` si se puede reservar.
+ * - Interpola visualmente los valores desde la cifra previa hasta el nuevo rango en ~360 ms.
  */
-function isSlotOccupied(dateIso, slot) {
-  const booked = state.bookings.some((b) => b.dateIso === dateIso && b.slot === slot);
-  if (booked) return true;
+function animatePriceRange(targetMin, targetMax, immediate = false) {
+  const el = document.getElementById('est-price-range');
+  if (!el) return;
 
-  const dayIndex = state.upcomingDates.findIndex((d) => d.iso === dateIso);
-  const profile = getActiveProfile();
-  const slotIndex = profile.booking.slots.indexOf(slot);
-  if (dayIndex < 0 || slotIndex < 0) return false;
+  if (priceAnimFrame) {
+    window.cancelAnimationFrame(priceAnimFrame);
+    priceAnimFrame = null;
+  }
 
-  const seed = (dayIndex * 3 + slotIndex + state.rubroId.length) % 7;
-  return seed === 1;
-}
-
-function loadRubroBookings(rubroId) {
-  const saved = loadDemoState(STORAGE_PREFIX + rubroId, () => []);
-  state.bookings = Array.isArray(saved) ? saved : [];
-  state.activeReceiptId = state.bookings.length > 0 ? state.bookings[0].id : null;
-}
-
-function persistRubroBookings() {
-  saveDemoState(STORAGE_PREFIX + state.rubroId, state.bookings);
-}
-
-let activeHeroSlot = 'a';
-let heroSwapToken = 0;
-
-/**
- * Sincroniza la barra superior `.scroll-progress` con el desplazamiento vertical del sitio.
- *
- * Precondiciones:
- * - Existe el elemento `#scroll-progress` en el DOM.
- *
- * Postcondiciones:
- * - Actualiza `transform: scaleX(...)` en respuesta a `scroll` y `resize` sin bloquear el hilo principal.
- */
-function initScrollProgress() {
-  const bar = document.getElementById('scroll-progress');
-  if (!bar) return;
-
-  let ticking = false;
-  const update = () => {
-    ticking = false;
-    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
-    bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
-  };
-
-  const requestUpdate = () => {
-    if (ticking) return;
-    ticking = true;
-    window.requestAnimationFrame(update);
-  };
-
-  window.addEventListener('scroll', requestUpdate, { passive: true });
-  window.addEventListener('resize', requestUpdate, { passive: true });
-  update();
-}
-
-/**
- * Actualiza la fotografía principal del estudio/consultorio con crossfade y zoom-settle suave.
- *
- * Precondiciones:
- * - `profile` incluye `heroImage`, `heroImageAlt` y `heroPhotoTag`.
- * - Existen `#inst-hero-photo-a` y `#inst-hero-photo-b` en el DOM.
- *
- * Postcondiciones:
- * - Precarga y muestra la fotografía real de la profesión activa y actualiza su etiqueta superior.
- */
-function updateHeroPhoto(profile, isInitial = false) {
-  const imgA = document.getElementById('inst-hero-photo-a');
-  const imgB = document.getElementById('inst-hero-photo-b');
-  const tagEl = document.getElementById('inst-hero-photo-tag');
-
-  if (tagEl) tagEl.textContent = profile.heroPhotoTag;
-  if (!imgA || !imgB) return;
-
-  const token = ++heroSwapToken;
-  const currentImg = activeHeroSlot === 'a' ? imgA : imgB;
-  const nextImg = activeHeroSlot === 'a' ? imgB : imgA;
-
-  if (isInitial) {
-    currentImg.classList.remove('is-active');
-    currentImg.src = profile.heroImage;
-    currentImg.alt = profile.heroImageAlt;
-    currentImg.removeAttribute('aria-hidden');
-    nextImg.classList.remove('is-active');
-    nextImg.setAttribute('aria-hidden', 'true');
-    void currentImg.offsetWidth;
-    window.requestAnimationFrame(() => {
-      if (token === heroSwapToken) {
-        currentImg.classList.add('is-active');
-      }
-    });
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (immediate || prefersReduced || (displayedMin === 0 && displayedMax === 0)) {
+    displayedMin = targetMin;
+    displayedMax = targetMax;
+    el.textContent = `${formatArs(targetMin)} – ${formatArs(targetMax)}`;
     return;
   }
 
-  const commitSwap = () => {
-    if (token !== heroSwapToken) return;
-    nextImg.src = profile.heroImage;
-    nextImg.alt = profile.heroImageAlt;
-    nextImg.removeAttribute('aria-hidden');
-    nextImg.classList.remove('is-active');
-    void nextImg.offsetWidth;
-    nextImg.classList.add('is-active');
+  const startMin = displayedMin;
+  const startMax = displayedMax;
+  const duration = 360;
+  const startTime = performance.now();
 
+  const step = (now) => {
+    const progress = Math.min(1, (now - startTime) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const curMin = Math.round((startMin + (targetMin - startMin) * eased) / 500) * 500;
+    const curMax = Math.round((startMax + (targetMax - startMax) * eased) / 500) * 500;
+    displayedMin = progress >= 1 ? targetMin : curMin;
+    displayedMax = progress >= 1 ? targetMax : curMax;
+    el.textContent = `${formatArs(displayedMin)} – ${formatArs(displayedMax)}`;
+
+    if (progress < 1) {
+      priceAnimFrame = window.requestAnimationFrame(step);
+    } else {
+      priceAnimFrame = null;
+    }
+  };
+
+  priceAnimFrame = window.requestAnimationFrame(step);
+}
+
+/**
+ * Realiza un crossfade suave entre las capas fotográficas del hero institucional.
+ *
+ * Precondiciones:
+ * - Existen `#inst-hero-photo-a` y `#inst-hero-photo-b` en el DOM.
+ *
+ * Postcondiciones:
+ * - Muestra la fotografía real del rubro activo sin saltos visuales.
+ */
+function transitionHeroPhoto(imageSrc, imageAlt) {
+  const imgA = document.getElementById('inst-hero-photo-a');
+  const imgB = document.getElementById('inst-hero-photo-b');
+  if (!imgA || !imgB) return;
+
+  const currentImg = activeHeroSlot === 'a' ? imgA : imgB;
+  const nextImg = activeHeroSlot === 'a' ? imgB : imgA;
+
+  if (currentImg.getAttribute('src') === imageSrc) {
+    currentImg.alt = imageAlt;
+    currentImg.classList.add('is-active');
+    nextImg.classList.remove('is-active');
+    return;
+  }
+
+  nextImg.src = imageSrc;
+  nextImg.alt = imageAlt;
+
+  const activate = () => {
+    nextImg.classList.add('is-active');
     currentImg.classList.remove('is-active');
-    currentImg.setAttribute('aria-hidden', 'true');
     activeHeroSlot = activeHeroSlot === 'a' ? 'b' : 'a';
   };
 
-  const preloader = new Image();
-  preloader.onload = commitSwap;
-  preloader.onerror = commitSwap;
-  preloader.src = profile.heroImage;
-  if (preloader.complete) {
-    commitSwap();
+  if (nextImg.complete) {
+    activate();
+  } else {
+    nextImg.addEventListener('load', activate, { once: true });
+    nextImg.addEventListener('error', activate, { once: true });
   }
 }
 
 /**
- * Aplica al DOM toda la identidad visual, cabecera, hero, credenciales y pilares del rubro activo.
+ * Carga las reservas persistidas del rubro profesional desde localStorage.
  *
  * Precondiciones:
- * - `state.rubroId` corresponde a un perfil válido en `RUBRO_PROFILES`.
+ * - `rubroId` existe en `RUBRO_PROFILES`.
  *
  * Postcondiciones:
- * - Actualiza `data-theme`, `<title>`, marca, hero, fotografía de estudio, credenciales, pilares y enlace CTA de TALVEN.
+ * - Actualiza `state.bookings` con la lista validada del rubro activo.
  */
-function renderIdentityAndHero(isInitial = false) {
+function loadRubroBookings(rubroId) {
+  const saved = loadDemoState(STORAGE_PREFIX + rubroId, () => ({ bookings: [] }));
+  state.bookings = Array.isArray(saved.bookings) ? saved.bookings : [];
+}
+
+/**
+ * Guarda las reservas actuales del rubro profesional en localStorage.
+ */
+function persistRubroBookings() {
+  saveDemoState(STORAGE_PREFIX + state.rubroId, { bookings: state.bookings });
+}
+
+/**
+ * Renderiza la identidad, barra interna, hero full-bleed y trust strip del rubro activo.
+ */
+function renderIdentity() {
   const profile = getActiveProfile();
   const stage = document.getElementById('site-stage');
   if (stage) stage.setAttribute('data-theme', profile.theme);
 
   document.title = `${profile.brandName} — ${profile.rubroLabel} | Demo Web TALVEN`;
 
-  const setText = (id, value) => {
+  const setText = (id, text) => {
     const el = document.getElementById(id);
-    if (el) el.textContent = value;
+    if (el) el.textContent = text;
   };
 
   setText('inst-brand-mark', profile.brandMark);
@@ -1052,60 +909,53 @@ function renderIdentityAndHero(isInitial = false) {
   setText('inst-brand-sub', profile.brandSub);
   setText('nav-estimator-link', profile.navEstimatorLabel);
   setText('nav-booking-link', profile.navBookingLabel);
+
   setText('hero-eyebrow', profile.heroEyebrow);
   setText('hero-title', profile.heroTitle);
   setText('hero-lead', profile.heroLead);
   setText('hero-cta-primary', profile.heroCtaPrimary);
   setText('hero-cta-secondary', profile.heroCtaSecondary);
+
   setText('services-eyebrow', profile.servicesEyebrow);
   setText('services-title', profile.servicesTitle);
   setText('services-lead', profile.servicesLead);
+
   setText('estimator-eyebrow', profile.estimator.eyebrow);
   setText('estimator-title', profile.estimator.title);
   setText('estimator-lead', profile.estimator.lead);
   setText('est-output-kicker', profile.estimator.outputKicker);
+
   setText('booking-eyebrow', profile.booking.eyebrow);
   setText('booking-title', profile.booking.title);
   setText('booking-lead', profile.booking.lead);
   setText('client-extra-label', profile.booking.extraLabel);
 
-  updateHeroPhoto(profile, isInitial);
-
   const extraInput = document.getElementById('client-extra');
   if (extraInput) extraInput.placeholder = profile.booking.extraPlaceholder;
 
-  const credentialsEl = document.getElementById('hero-credentials');
-  if (credentialsEl) {
-    credentialsEl.innerHTML = profile.credentials
-      .map(
-        (row) => `
-        <div class="inst-credential-row">
-          <span class="inst-credential-row__k">${escapeHtml(row.k)}</span>
-          <span class="inst-credential-row__v">${escapeHtml(row.v)}</span>
-        </div>`
-      )
-      .join('');
-  }
+  transitionHeroPhoto(profile.heroImage, profile.heroImageAlt);
 
-  const pillarsEl = document.getElementById('pillars-strip');
-  if (pillarsEl) {
-    pillarsEl.innerHTML = profile.pillars
+  const trustStrip = document.getElementById('hero-trust-strip');
+  if (trustStrip) {
+    trustStrip.innerHTML = profile.credentials
       .map(
-        (pillar) => `
-        <article class="pillar-cell">
-          <div class="pillar-cell__num">${escapeHtml(pillar.num)}</div>
-          <h3 class="pillar-cell__title">${escapeHtml(pillar.title)}</h3>
-          <p class="pillar-cell__desc">${escapeHtml(pillar.desc)}</p>
-        </article>`
+        (cred) => `
+        <div class="trust-strip__item">
+          <div class="trust-strip__k">${escapeHtml(cred.k)}</div>
+          <div class="trust-strip__v">${escapeHtml(cred.v)}</div>
+        </div>
+      `
       )
       .join('');
   }
 
   const footerBrand = document.getElementById('inst-footer-brand');
   if (footerBrand) {
-    footerBrand.innerHTML = `<strong>${escapeHtml(profile.brandName)}</strong> (${escapeHtml(
+    footerBrand.innerHTML = `<strong>${escapeHtml(
+      profile.brandName
+    )}</strong> — Firma profesional ficticia (${escapeHtml(
       profile.rubroLabel
-    )}) — Firma profesional ficticia de ejemplo. Cambiá el rubro desde la barra superior para probar otras identidades.`;
+    )}). Cambiá el rubro desde la barra superior para ver una arquitectura y estética completamente distintas.`;
   }
 
   const topbarCta = document.getElementById('topbar-talven-cta');
@@ -1113,564 +963,900 @@ function renderIdentityAndHero(isInitial = false) {
     topbarCta.setAttribute(
       'href',
       buildWhatsAppUrl(
-        `Hola equipo de TALVEN, probé la demo de sitio institucional (${profile.brandName} — ${profile.rubroLabel}) y quiero una web así para mi estudio o consultorio.`
+        `Hola equipo de TALVEN, probé la demo institucional con el ejemplo "${profile.brandName}" (${profile.rubroLabel}) y quiero una web así para mi estudio o consultorio.`
       )
     );
   }
 }
 
-function renderServices({ animate = false } = {}) {
+/**
+ * Renderiza la sección de servicios utilizando una arquitectura visual distinta para cada profesión.
+ *
+ * Precondiciones:
+ * - Existe `#services-showcase` en el DOM y `profile.layout` es `'bento' | 'split' | 'fintech' | 'prestige'`.
+ *
+ * Postcondiciones:
+ * - Inyecta el layout específico de la profesión con botones que precargan el estimador o la reserva.
+ */
+function renderServicesShowcase() {
+  const container = document.getElementById('services-showcase');
+  if (!container) return;
+
   const profile = getActiveProfile();
-  const tabsBar = document.getElementById('service-tabs-bar');
-  if (!tabsBar) return;
 
-  const activeService =
-    profile.services.find((s) => s.id === state.activeServiceId) || profile.services[0];
-  state.activeServiceId = activeService.id;
-
-  tabsBar.innerHTML = profile.services
-    .map((svc) => {
-      const active = svc.id === activeService.id;
-      return `<button
-        type="button"
-        role="tab"
-        aria-selected="${active ? 'true' : 'false'}"
-        class="service-tab-btn ${active ? 'is-active' : ''}"
-        data-service-id="${escapeHtml(svc.id)}"
-      >
-        <span class="service-tab-btn__code">${escapeHtml(svc.code)}</span>
-        <span class="service-tab-btn__title">${escapeHtml(svc.tabTitle)}</span>
-      </button>`;
-    })
-    .join('');
-
-  document.getElementById('svc-code').textContent = activeService.code;
-  document.getElementById('svc-title').textContent = activeService.title;
-  document.getElementById('svc-desc').textContent = activeService.desc;
-  document.getElementById('svc-ideal').textContent = activeService.idealFor;
-  document.getElementById('svc-cadence').textContent = activeService.cadence;
-  document.getElementById('svc-deliverables').innerHTML = activeService.deliverables
-    .map((item) => `<li>${escapeHtml(item)}</li>`)
-    .join('');
-
-  if (animate) {
-    const panel = document.getElementById('service-panel');
-    if (panel) {
-      panel.classList.remove('is-switching');
-      void panel.offsetWidth;
-      panel.classList.add('is-switching');
-    }
+  if (profile.layout === 'bento') {
+    container.innerHTML = `
+      <div class="services-bento">
+        ${profile.services
+          .map(
+            (svc, idx) => `
+            <article class="bento-svc-card">
+              <div class="bento-svc-card__top">
+                <span class="bento-svc-card__icon">${getClinicIconSvg(idx)}</span>
+                <span class="bento-svc-card__code">${escapeHtml(svc.code)}</span>
+              </div>
+              <h3 class="bento-svc-card__title">${escapeHtml(svc.title)}</h3>
+              <p class="bento-svc-card__desc">${escapeHtml(svc.desc)}</p>
+              <div class="svc-chips">
+                ${svc.deliverables.map((d) => `<span class="svc-chip">${escapeHtml(d)}</span>`).join('')}
+              </div>
+              <div class="svc-card-actions">
+                <button class="inst-btn inst-btn--brand inst-btn--sm" type="button" data-svc-estimate="${escapeHtml(svc.id)}">
+                  Estimar valor
+                </button>
+                <button class="inst-btn inst-btn--outline inst-btn--sm" type="button" data-svc-book="${escapeHtml(svc.bookingType)}">
+                  Pedir turno
+                </button>
+              </div>
+            </article>
+          `
+          )
+          .join('')}
+      </div>
+    `;
+    return;
   }
+
+  if (profile.layout === 'split') {
+    container.innerHTML = `
+      <div class="services-split">
+        ${profile.services
+          .map(
+            (svc, idx) => `
+            <article class="split-svc-row ${idx % 2 === 1 ? 'split-svc-row--dark' : ''}">
+              <div>
+                <div class="split-svc-row__num">${escapeHtml(svc.code)}</div>
+                <h3 class="split-svc-row__title">${escapeHtml(svc.title)}</h3>
+                <p class="split-svc-row__desc">${escapeHtml(svc.desc)}</p>
+                <div class="svc-card-actions" style="margin-top: 1.4rem">
+                  <button class="inst-btn inst-btn--brand inst-btn--sm" type="button" data-svc-estimate="${escapeHtml(svc.id)}">
+                    Calcular por m2
+                  </button>
+                  <button class="inst-btn inst-btn--outline inst-btn--sm" type="button" data-svc-book="${escapeHtml(svc.bookingType)}">
+                    Agendar entrevista
+                  </button>
+                </div>
+              </div>
+              <div>
+                <ul class="split-svc-list">
+                  ${svc.deliverables.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}
+                </ul>
+              </div>
+            </article>
+          `
+          )
+          .join('')}
+      </div>
+    `;
+    return;
+  }
+
+  if (profile.layout === 'prestige') {
+    container.innerHTML = `
+      <div class="services-prestige">
+        ${profile.services
+          .map(
+            (svc) => `
+            <article class="prestige-svc-card">
+              <div style="display: flex; justify-content: space-between; align-items: baseline">
+                <span class="prestige-svc-card__roman">${escapeHtml(svc.roman)}</span>
+                <span class="inst-field__label">${escapeHtml(svc.code)}</span>
+              </div>
+              <h3 class="prestige-svc-card__title">${escapeHtml(svc.title)}</h3>
+              <p class="bento-svc-card__desc">${escapeHtml(svc.desc)}</p>
+              <ul class="split-svc-list" style="margin-top: 0.25rem">
+                ${svc.deliverables.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}
+              </ul>
+              <div class="svc-card-actions">
+                <button class="inst-btn inst-btn--brand inst-btn--sm" type="button" data-svc-estimate="${escapeHtml(svc.id)}">
+                  Estimar honorarios
+                </button>
+                <button class="inst-btn inst-btn--outline inst-btn--sm" type="button" data-svc-book="${escapeHtml(svc.bookingType)}">
+                  Solicitar entrevista
+                </button>
+              </div>
+            </article>
+          `
+          )
+          .join('')}
+      </div>
+    `;
+    return;
+  }
+
+  // Default: Contable Fintech Advisory
+  container.innerHTML = `
+    <div class="services-fintech">
+      ${profile.services
+        .map(
+          (svc) => `
+          <article class="fintech-svc-card">
+            <div class="fintech-svc-card__meta">
+              <span class="inst-field__label">${escapeHtml(svc.code)}</span>
+              <span class="fintech-pill">${escapeHtml(svc.badge || 'Plan activo')}</span>
+            </div>
+            <h3 class="bento-svc-card__title">${escapeHtml(svc.title)}</h3>
+            <p class="bento-svc-card__desc">${escapeHtml(svc.desc)}</p>
+            <ul class="split-svc-list">
+              ${svc.deliverables.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}
+            </ul>
+            <div class="svc-card-actions">
+              <button class="inst-btn inst-btn--brand inst-btn--sm" type="button" data-svc-estimate="${escapeHtml(svc.id)}">
+                Simular en estimador
+              </button>
+              <button class="inst-btn inst-btn--outline inst-btn--sm" type="button" data-svc-book="${escapeHtml(svc.bookingType)}">
+                Consultar área
+              </button>
+            </div>
+          </article>
+        `
+        )
+        .join('')}
+    </div>
+  `;
 }
 
 /**
- * Renderiza los controles dinámicos y el resultado calculado del estimador del rubro activo.
+ * Renderiza los controles del estimador y actualiza el panel de cálculo en tiempo real.
  *
  * Precondiciones:
- * - `state.estimator` contiene valores consistentes con el esquema `profile.estimator`.
+ * - `state.estimator` contiene valores compatibles con el perfil activo.
  *
  * Postcondiciones:
- * - Actualiza botones segmentados, slider, checkboxes, rango de precios, desglose y entregables.
+ * - Actualiza botones segmentados, slider, desglose, entregables y dispara `animatePriceRange`.
  */
-function renderEstimator({ animate = false } = {}) {
+function renderEstimator(immediatePrice = false) {
   const profile = getActiveProfile();
-  const estCfg = profile.estimator;
+  const cfg = profile.estimator;
 
-  document.getElementById('est-g1-label').textContent = estCfg.g1Label;
-  document.getElementById('est-g2-label').textContent = estCfg.g2Label;
-  document.getElementById('est-range-label').textContent = estCfg.rangeLabel;
-  document.getElementById('est-addon-1-text').textContent = estCfg.addon1Label;
-  document.getElementById('est-addon-2-text').textContent = estCfg.addon2Label;
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
 
-  const g1Container = document.getElementById('est-g1-buttons');
-  g1Container.className = 'segmented-group';
-  g1Container.innerHTML = estCfg.g1Options
-    .map(
-      (opt) => `<button
-        type="button"
-        class="seg-btn ${state.estimator.g1 === opt.id ? 'is-active' : ''}"
-        data-est-g1="${escapeHtml(opt.id)}"
-      >${escapeHtml(opt.label)}</button>`
-    )
-    .join('');
+  setText('est-g1-label', cfg.g1Label);
+  setText('est-g2-label', cfg.g2Label);
+  setText('est-range-label', cfg.rangeLabel);
+  setText('est-addon-1-text', cfg.addon1Label);
+  setText('est-addon-2-text', cfg.addon2Label);
 
-  const g2Container = document.getElementById('est-g2-buttons');
-  g2Container.className = estCfg.g2FourCols ? 'segmented-group segmented-group--four' : 'segmented-group';
-  g2Container.innerHTML = estCfg.g2Options
-    .map(
-      (opt) => `<button
-        type="button"
-        class="seg-btn ${state.estimator.g2 === opt.id ? 'is-active' : ''}"
-        data-est-g2="${escapeHtml(opt.id)}"
-      >${escapeHtml(opt.label)}</button>`
-    )
-    .join('');
+  const g1Wrap = document.getElementById('est-g1-buttons');
+  if (g1Wrap) {
+    g1Wrap.innerHTML = cfg.g1Options
+      .map(
+        (opt) => `
+        <button
+          type="button"
+          class="seg-btn ${state.estimator.g1 === opt.id ? 'is-active' : ''}"
+          data-est-g1="${escapeHtml(opt.id)}"
+        >
+          ${escapeHtml(opt.label)}
+        </button>
+      `
+      )
+      .join('');
+  }
+
+  const g2Wrap = document.getElementById('est-g2-buttons');
+  if (g2Wrap) {
+    g2Wrap.classList.toggle('segmented-group--four', Boolean(cfg.g2FourCols));
+    g2Wrap.innerHTML = cfg.g2Options
+      .map(
+        (opt) => `
+        <button
+          type="button"
+          class="seg-btn ${state.estimator.g2 === opt.id ? 'is-active' : ''}"
+          data-est-g2="${escapeHtml(opt.id)}"
+        >
+          ${escapeHtml(opt.label)}
+        </button>
+      `
+      )
+      .join('');
+  }
 
   const rangeInput = document.getElementById('est-range-input');
-  rangeInput.min = String(estCfg.rangeMin);
-  rangeInput.max = String(estCfg.rangeMax);
-  rangeInput.step = String(estCfg.rangeStep);
-  rangeInput.value = String(state.estimator.rangeVal);
+  const rangeBadge = document.getElementById('est-range-badge');
+  if (rangeInput) {
+    rangeInput.min = String(cfg.rangeMin);
+    rangeInput.max = String(cfg.rangeMax);
+    rangeInput.step = String(cfg.rangeStep);
+    rangeInput.value = String(state.estimator.rangeVal);
+  }
+  if (rangeBadge) rangeBadge.textContent = cfg.formatRange(state.estimator.rangeVal);
 
-  document.getElementById('est-range-badge').textContent = estCfg.formatRange(state.estimator.rangeVal);
-  document.getElementById('est-addon-1').checked = Boolean(state.estimator.addon1);
-  document.getElementById('est-addon-2').checked = Boolean(state.estimator.addon2);
+  const addon1 = document.getElementById('est-addon-1');
+  const addon2 = document.getElementById('est-addon-2');
+  if (addon1) addon1.checked = Boolean(state.estimator.addon1);
+  if (addon2) addon2.checked = Boolean(state.estimator.addon2);
 
-  const result = estCfg.calculate(state.estimator);
-  const priceEl = document.getElementById('est-price-range');
-  if (priceEl) {
-    priceEl.textContent = `${formatArs(result.min)} – ${formatArs(result.max)}`;
-    if (animate) {
-      priceEl.classList.remove('is-updated');
-      void priceEl.offsetWidth;
-      priceEl.classList.add('is-updated');
+  const result = cfg.calculate(state.estimator);
+  animatePriceRange(result.min, result.max, immediatePrice);
+
+  setText('est-price-note', result.unitNote);
+
+  const breakdownEl = document.getElementById('est-breakdown');
+  if (breakdownEl) {
+    breakdownEl.innerHTML = result.breakdown
+      .map(
+        (row) => `
+        <div class="estimator-breakdown__row">
+          <span>${escapeHtml(row.k)}</span>
+          <strong>${escapeHtml(row.v)}</strong>
+        </div>
+      `
+      )
+      .join('');
+  }
+
+  const deliverablesEl = document.getElementById('est-deliverables');
+  if (deliverablesEl) {
+    deliverablesEl.innerHTML = result.deliverables.map((item) => `<li>${escapeHtml(item)}</li>`).join('');
+  }
+}
+
+/**
+ * Cambia el paso visible del asistente de reserva con animación direccional y actualiza el progreso.
+ *
+ * Precondiciones:
+ * - `targetStep` es `1`, `2`, `3` o `'done'`.
+ *
+ * Postcondiciones:
+ * - Oculta paneles inactivos, aplica animación de deslizamiento y actualiza el indicador visual superior.
+ */
+function setWizardStep(targetStep, direction = 'next') {
+  state.wizardStep = targetStep;
+
+  const panels = {
+    1: document.getElementById('wizard-panel-1'),
+    2: document.getElementById('wizard-panel-2'),
+    3: document.getElementById('wizard-panel-3'),
+    done: document.getElementById('wizard-panel-done')
+  };
+
+  Object.entries(panels).forEach(([key, panel]) => {
+    if (!panel) return;
+    const isTarget = String(targetStep) === key;
+    panel.hidden = !isTarget;
+    panel.classList.remove('is-slide-next', 'is-slide-prev');
+    if (isTarget) {
+      void panel.offsetWidth;
+      panel.classList.add(direction === 'prev' ? 'is-slide-prev' : 'is-slide-next');
     }
-  }
-  document.getElementById('est-price-note').textContent = result.unitNote;
+  });
 
-  document.getElementById('est-breakdown').innerHTML = result.breakdown
-    .map(
-      (row) => `
-      <div class="estimator-breakdown__row">
-        <span>${escapeHtml(row.k)}</span>
-        <strong>${escapeHtml(row.v)}</strong>
-      </div>`
-    )
-    .join('');
-
-  document.getElementById('est-deliverables').innerHTML = result.deliverables
-    .map((item) => `<li>${escapeHtml(item)}</li>`)
-    .join('');
-}
-
-function renderBookingSelectors() {
-  const profile = getActiveProfile();
-
-  const typeSelect = document.getElementById('booking-type');
-  if (typeSelect) {
-    typeSelect.innerHTML = profile.booking.types
-      .map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`)
-      .join('');
+  const fill = document.getElementById('wizard-progress-fill');
+  if (fill) {
+    const pct = targetStep === 1 ? 33.33 : targetStep === 2 ? 66.66 : 100;
+    fill.style.width = `${pct}%`;
   }
 
-  const modalitySelect = document.getElementById('booking-modality');
-  if (modalitySelect) {
-    modalitySelect.innerHTML = profile.booking.modalities
-      .map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`)
-      .join('');
+  const numericStep = targetStep === 'done' ? 4 : Number(targetStep);
+  [1, 2, 3].forEach((stepNum) => {
+    const dot = document.getElementById(`wizard-step-dot-${stepNum}`);
+    if (!dot) return;
+    dot.classList.toggle('is-active', numericStep === stepNum);
+    dot.classList.toggle('is-completed', numericStep > stepNum);
+    dot.disabled = targetStep === 'done' || stepNum > numericStep;
+  });
+
+  if (targetStep === 3) {
+    renderWizardSummaryBar();
   }
 }
 
-function renderDatesAndSlots() {
+/**
+ * Renderiza el resumen compacto de la selección de pasos 1 y 2 en la cabecera del paso 3.
+ */
+function renderWizardSummaryBar() {
+  const bar = document.getElementById('wizard-summary-bar');
+  if (!bar) return;
+  bar.innerHTML = `
+    <strong>${escapeHtml(state.booking.type)}</strong>
+    <span>·</span>
+    <span>${escapeHtml(state.booking.modality)}</span>
+    <span>·</span>
+    <strong>${escapeHtml(state.booking.dateLabel)} a las ${escapeHtml(state.booking.slot)} h</strong>
+  `;
+}
+
+/**
+ * Renderiza los pasos 1 y 2 del asistente (motivo, modalidad, días hábiles y horarios disponibles).
+ *
+ * Precondiciones:
+ * - `upcomingDaysCache` fue generado y el perfil activo posee listas de `types`, `modalities` y `slots`.
+ *
+ * Postcondiciones:
+ * - Sincroniza las tarjetas clickeables y deshabilita franjas ya tomadas en la agenda guardada.
+ */
+function renderWizardOptions() {
   const profile = getActiveProfile();
-  const datesEl = document.getElementById('booking-dates');
-  const slotsEl = document.getElementById('booking-slots');
-  if (!datesEl || !slotsEl) return;
 
-  if (!state.selectedDateIso && state.upcomingDates.length > 0) {
-    state.selectedDateIso = state.upcomingDates[0].iso;
+  const typesGrid = document.getElementById('wizard-types-grid');
+  if (typesGrid) {
+    typesGrid.innerHTML = profile.booking.types
+      .map(
+        (item) => `
+        <button
+          type="button"
+          class="wizard-choice-card ${state.booking.type === item.label ? 'is-selected' : ''}"
+          data-booking-type="${escapeHtml(item.label)}"
+        >
+          <span class="wizard-choice-card__title">${escapeHtml(item.label)}</span>
+          <span class="wizard-choice-card__meta">${escapeHtml(item.meta)}</span>
+        </button>
+      `
+      )
+      .join('');
   }
 
-  datesEl.innerHTML = state.upcomingDates
+  const modGrid = document.getElementById('wizard-modalities-grid');
+  if (modGrid) {
+    modGrid.innerHTML = profile.booking.modalities
+      .map(
+        (item) => `
+        <button
+          type="button"
+          class="wizard-choice-card ${state.booking.modality === item.label ? 'is-selected' : ''}"
+          data-booking-modality="${escapeHtml(item.label)}"
+        >
+          <span class="wizard-choice-card__title">${escapeHtml(item.label)}</span>
+          <span class="wizard-choice-card__meta">${escapeHtml(item.meta)}</span>
+        </button>
+      `
+      )
+      .join('');
+  }
+
+  const datesWrap = document.getElementById('booking-dates');
+  if (datesWrap) {
+    datesWrap.innerHTML = upcomingDaysCache
+      .map(
+        (day) => `
+        <button
+          type="button"
+          class="date-pill ${state.booking.dateKey === day.key ? 'is-selected' : ''}"
+          data-booking-date="${escapeHtml(day.key)}"
+        >
+          <span class="date-pill__day">${escapeHtml(day.weekday)}</span>
+          <span class="date-pill__num">${escapeHtml(day.dayNum)}</span>
+          <span class="date-pill__month">${escapeHtml(day.monthShort)}</span>
+        </button>
+      `
+      )
+      .join('');
+  }
+
+  const occupiedSlots = new Set(
+    state.bookings.filter((b) => b.dateKey === state.booking.dateKey).map((b) => b.slot)
+  );
+
+  // Si el slot elegido quedó ocupado, seleccionar automáticamente el primer horario libre
+  if (occupiedSlots.has(state.booking.slot) || !state.booking.slot) {
+    const firstFree = profile.booking.slots.find((s) => !occupiedSlots.has(s)) || '';
+    state.booking.slot = firstFree;
+  }
+
+  const slotsWrap = document.getElementById('booking-slots');
+  if (slotsWrap) {
+    slotsWrap.innerHTML = profile.booking.slots
+      .map((slot) => {
+        const isTaken = occupiedSlots.has(slot);
+        const isSelected = !isTaken && state.booking.slot === slot;
+        return `
+          <button
+            type="button"
+            class="slot-pill ${isSelected ? 'is-selected' : ''}"
+            data-booking-slot="${escapeHtml(slot)}"
+            ${isTaken ? 'disabled title="Horario reservado en agenda de prueba"' : ''}
+          >
+            ${escapeHtml(slot)}
+          </button>
+        `;
+      })
+      .join('');
+  }
+
+  const nextStep2Btn = document.getElementById('wizard-next-2');
+  if (nextStep2Btn) nextStep2Btn.disabled = !state.booking.slot;
+}
+
+/**
+ * Renderiza la lista lateral de turnos registrados en localStorage para el rubro activo.
+ */
+function renderRecentBookings() {
+  const list = document.getElementById('recent-bookings');
+  const resetBtn = document.getElementById('btn-reset-bookings');
+  const profile = getActiveProfile();
+  if (!list) return;
+
+  if (resetBtn) resetBtn.hidden = state.bookings.length === 0;
+
+  if (state.bookings.length === 0) {
+    list.innerHTML = `
+      <p style="font-size: 0.86rem; line-height: 1.6; color: var(--in-ink-muted)">
+        Todavía no registraste turnos de prueba en <strong>${escapeHtml(
+          profile.brandName
+        )}</strong>. Completá los 3 pasos para probar la reserva instantánea y el bloqueo automático de horarios.
+      </p>
+    `;
+    return;
+  }
+
+  list.innerHTML = state.bookings
     .map(
-      (day) => `<button
-        type="button"
-        class="date-btn ${state.selectedDateIso === day.iso ? 'is-active' : ''}"
-        data-date-iso="${escapeHtml(day.iso)}"
-      >
-        <span class="date-btn__day">${escapeHtml(day.dayShort)}</span>
-        <span class="date-btn__num">${escapeHtml(day.numLabel)}</span>
-      </button>`
+      (item) => `
+      <article class="recent-item">
+        <div class="recent-item__top">
+          <span>${escapeHtml(item.code)}</span>
+          <span>${escapeHtml(item.dateLabel)} · ${escapeHtml(item.slot)} h</span>
+        </div>
+        <div class="recent-item__title">${escapeHtml(item.type)}</div>
+        <div class="recent-item__meta">${escapeHtml(item.clientName)} · ${escapeHtml(item.modality)}</div>
+      </article>
+    `
     )
-    .join('');
-
-  const slots = profile.booking.slots;
-  if (!state.selectedSlot || isSlotOccupied(state.selectedDateIso, state.selectedSlot)) {
-    const firstFree = slots.find((s) => !isSlotOccupied(state.selectedDateIso, s));
-    state.selectedSlot = firstFree || '';
-  }
-
-  slotsEl.innerHTML = slots
-    .map((slot) => {
-      const occupied = isSlotOccupied(state.selectedDateIso, slot);
-      const active = !occupied && state.selectedSlot === slot;
-      return `<button
-        type="button"
-        class="slot-btn ${active ? 'is-active' : ''}"
-        data-slot="${escapeHtml(slot)}"
-        ${occupied ? 'disabled' : ''}
-      >${escapeHtml(slot)}</button>`;
-    })
     .join('');
 }
 
 /**
- * Construye el mensaje de WhatsApp para confirmar la reserva seleccionada.
+ * Construye el mensaje precargado de confirmación de turno para WhatsApp.
  *
  * Precondiciones:
- * - `booking` es un objeto de turno válido creado en la sesión actual o recuperado de localStorage.
+ * - `record` contiene código, motivo, modalidad, fecha, horario y datos del solicitante.
  *
  * Postcondiciones:
- * - Devuelve el texto listo para pasar a `buildWhatsAppUrl`.
+ * - Devuelve una cadena clara lista para codificar con `buildWhatsAppUrl`.
  */
-function buildBookingWhatsAppMessage(booking) {
+function buildBookingWhatsAppMessage(record) {
   const profile = getActiveProfile();
   const lines = [
-    `Hola equipo de ${profile.brandName}, confirmo mi turno reservado desde la web:`,
-    `Código de reserva: ${booking.code}`,
-    `Motivo: ${booking.type}`,
-    `Fecha y hora: ${booking.dateLabel} a las ${booking.slot} h`,
-    `Modalidad: ${booking.modality}`,
-    `Nombre: ${booking.clientName}`,
-    `Teléfono: ${booking.clientPhone}`,
-    `Correo: ${booking.clientEmail}`
+    `Hola ${profile.brandName}, acabo de reservar un turno online:`,
+    `Código: ${record.code}`,
+    `Motivo: ${record.type}`,
+    `Modalidad: ${record.modality}`,
+    `Fecha y horario: ${record.dateLabel} a las ${record.slot} h`,
+    `Nombre: ${record.clientName}`,
+    `Teléfono: ${record.clientPhone}`
   ];
 
-  if (booking.clientExtra) {
-    lines.push(`${profile.booking.extraLabel}: ${booking.clientExtra}`);
+  if (record.clientExtra) {
+    lines.push(`${profile.booking.extraLabel}: ${record.clientExtra}`);
   }
-  if (booking.notes) {
-    lines.push(`Notas: ${booking.notes}`);
+  if (record.clientNotes) {
+    lines.push(`Comentarios: ${record.clientNotes}`);
   }
-
+  lines.push('');
+  lines.push('(Reserva generada desde la demo institucional interactiva de TALVEN)');
   return lines.join('\n');
 }
 
-function renderReceiptAndHistory({ animate = false } = {}) {
+/**
+ * Muestra la pantalla de confirmación animada en el wizard con el comprobante del turno creado.
+ *
+ * Precondiciones:
+ * - `record` es un registro de turno recién persistido.
+ *
+ * Postcondiciones:
+ * - Actualiza código, filas del comprobante y enlace de WhatsApp, y transiciona al estado `'done'`.
+ */
+function showConfirmedReceipt(record) {
   const profile = getActiveProfile();
-  const receiptCard = document.getElementById('receipt-card');
-  const placeholder = document.getElementById('receipt-placeholder');
-  const recentList = document.getElementById('recent-bookings');
-  const resetBtn = document.getElementById('btn-reset-bookings');
+  const codeEl = document.getElementById('receipt-code');
+  const titleEl = document.getElementById('receipt-title');
+  const rowsEl = document.getElementById('receipt-rows');
+  const waLink = document.getElementById('receipt-wa-link');
 
-  const activeBooking = state.bookings.find((b) => b.id === state.activeReceiptId) || state.bookings[0] || null;
-  state.activeReceiptId = activeBooking ? activeBooking.id : null;
+  if (codeEl) codeEl.textContent = `Código de reserva: ${record.code}`;
+  if (titleEl) titleEl.textContent = `Turno confirmado en ${profile.brandName}`;
 
-  if (activeBooking) {
-    receiptCard.hidden = false;
-    placeholder.hidden = true;
-
-    document.getElementById('receipt-title').textContent = `${profile.brandName}`;
-    document.getElementById('receipt-code').textContent = activeBooking.code;
-
+  if (rowsEl) {
     const rows = [
-      { k: 'Motivo', v: activeBooking.type },
-      { k: 'Fecha', v: activeBooking.dateLabel },
-      { k: 'Horario', v: `${activeBooking.slot} h` },
-      { k: 'Modalidad', v: activeBooking.modality },
-      { k: 'Solicitante', v: activeBooking.clientName },
-      { k: 'Contacto', v: `${activeBooking.clientPhone} · ${activeBooking.clientEmail}` }
+      { k: 'Motivo', v: record.type },
+      { k: 'Modalidad', v: record.modality },
+      { k: 'Fecha y horario', v: `${record.dateLabel} · ${record.slot} h` },
+      { k: 'Solicitante', v: record.clientName },
+      { k: 'Contacto', v: `${record.clientPhone} · ${record.clientEmail}` }
     ];
-    if (activeBooking.clientExtra) {
-      rows.push({ k: profile.booking.extraLabel, v: activeBooking.clientExtra });
-    }
-    if (activeBooking.notes) {
-      rows.push({ k: 'Notas', v: activeBooking.notes });
-    }
+    if (record.clientExtra) rows.push({ k: profile.booking.extraLabel, v: record.clientExtra });
+    if (record.clientNotes) rows.push({ k: 'Notas', v: record.clientNotes });
 
-    document.getElementById('receipt-rows').innerHTML = rows
+    rowsEl.innerHTML = rows
       .map(
         (r) => `
         <div class="receipt-row">
-          <span class="receipt-row__k">${escapeHtml(r.k)}</span>
-          <span class="receipt-row__v">${escapeHtml(r.v)}</span>
-        </div>`
+          <span>${escapeHtml(r.k)}</span>
+          <strong>${escapeHtml(r.v)}</strong>
+        </div>
+      `
       )
       .join('');
-
-    const waLink = document.getElementById('receipt-wa-link');
-    waLink.setAttribute('href', buildWhatsAppUrl(buildBookingWhatsAppMessage(activeBooking)));
-
-    if (animate) {
-      receiptCard.classList.remove('is-confirmed');
-      void receiptCard.offsetWidth;
-      receiptCard.classList.add('is-confirmed');
-    }
-  } else {
-    receiptCard.hidden = true;
-    placeholder.hidden = false;
   }
 
-  if (resetBtn) {
-    resetBtn.hidden = state.bookings.length === 0;
+  if (waLink) {
+    waLink.href = buildWhatsAppUrl(buildBookingWhatsAppMessage(record));
   }
 
-  if (recentList) {
-    if (state.bookings.length === 0) {
-      recentList.innerHTML =
-        '<p style="font-size: 0.85rem; color: var(--site-ink-subtle)">Todavía no hay turnos registrados para este rubro.</p>';
-    } else {
-      recentList.innerHTML = state.bookings
-        .map(
-          (item) => `
-          <div class="recent-item">
-            <div>
-              <div class="recent-item__title">${escapeHtml(item.type)}</div>
-              <div class="recent-item__meta">${escapeHtml(item.code)} · ${escapeHtml(item.dateLabel)} · ${escapeHtml(
-                item.slot
-              )} h</div>
-            </div>
-            <button
-              type="button"
-              class="site-btn site-btn--outline site-btn--sm"
-              data-view-receipt="${escapeHtml(item.id)}"
-            >
-              Ver comprobante
-            </button>
-          </div>`
-        )
-        .join('');
-    }
-  }
+  setWizardStep('done', 'next');
 }
 
 /**
- * Valida y registra una nueva reserva de consulta en la agenda del rubro activo.
+ * Valida y registra la reserva de prueba desde el paso 3 del asistente.
  *
  * Precondiciones:
- * - El formulario `#booking-form` fue enviado por el usuario.
+ * - El usuario envió el formulario `#booking-form`.
  *
  * Postcondiciones:
- * - Si los datos son válidos, crea el turno, lo persiste por rubro en localStorage,
- *   bloquea el horario en pantalla y muestra el comprobante inmediato con enlace WhatsApp.
+ * - Si los campos obligatorios son válidos, persiste el turno en localStorage, bloquea el horario
+ *   y muestra la confirmación animada; de lo contrario informa el faltante.
  */
 function handleBookingSubmit(event) {
   event.preventDefault();
 
+  const profile = getActiveProfile();
+  const nameInput = document.getElementById('client-name');
+  const phoneInput = document.getElementById('client-phone');
+  const emailInput = document.getElementById('client-email');
+  const extraInput = document.getElementById('client-extra');
+  const notesInput = document.getElementById('client-notes');
   const feedback = document.getElementById('booking-feedback');
-  const setError = (msg) => {
+
+  const clientName = nameInput ? nameInput.value.trim() : '';
+  const clientPhone = phoneInput ? phoneInput.value.trim() : '';
+  const clientEmail = emailInput ? emailInput.value.trim() : '';
+  const clientExtra = extraInput ? extraInput.value.trim() : '';
+  const clientNotes = notesInput ? notesInput.value.trim() : '';
+
+  const showError = (msg) => {
     if (!feedback) return;
     feedback.textContent = msg;
     feedback.hidden = false;
   };
 
+  if (clientName.length < 3) {
+    showError('Ingresá tu nombre y apellido para registrar la reserva.');
+    if (nameInput) nameInput.focus();
+    return;
+  }
+  if (clientPhone.replace(/\D/g, '').length < 7) {
+    showError('Ingresá un teléfono o WhatsApp válido.');
+    if (phoneInput) phoneInput.focus();
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail)) {
+    showError('Ingresá un correo electrónico válido.');
+    if (emailInput) emailInput.focus();
+    return;
+  }
+  if (!state.booking.slot) {
+    showError('Elegí un horario disponible en el paso anterior.');
+    setWizardStep(2, 'prev');
+    return;
+  }
+
   if (feedback) feedback.hidden = true;
 
-  const clientName = document.getElementById('client-name').value.trim();
-  const clientPhone = document.getElementById('client-phone').value.trim();
-  const clientEmail = document.getElementById('client-email').value.trim();
-  const clientExtra = document.getElementById('client-extra').value.trim();
-  const notes = document.getElementById('client-notes').value.trim();
-  const type = document.getElementById('booking-type').value;
-  const modality = document.getElementById('booking-modality').value;
-
-  if (!state.selectedDateIso || !state.selectedSlot) {
-    setError('Elegí un día hábil y un horario disponible antes de confirmar.');
-    return;
-  }
-
-  if (isSlotOccupied(state.selectedDateIso, state.selectedSlot)) {
-    setError('Ese horario ya fue tomado. Elegí otra franja disponible.');
-    renderDatesAndSlots();
-    return;
-  }
-
-  if (clientName.length < 3) {
-    setError('Ingresá tu nombre y apellido para emitir el comprobante.');
-    return;
-  }
-
-  if (clientPhone.replace(/\D/g, '').length < 8) {
-    setError('Ingresá un teléfono o WhatsApp válido de al menos 8 dígitos.');
-    return;
-  }
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail)) {
-    setError('Ingresá un correo electrónico válido.');
-    return;
-  }
-
-  const profile = getActiveProfile();
-  const dayObj = state.upcomingDates.find((d) => d.iso === state.selectedDateIso);
-  const codeNum = Math.floor(1000 + Math.random() * 9000);
-
-  const newBooking = {
-    id: `bk_${Date.now()}`,
-    code: `${profile.codePrefix}-${codeNum}`,
-    type,
-    modality,
-    dateIso: state.selectedDateIso,
-    dateLabel: dayObj ? dayObj.fullLabel : state.selectedDateIso,
-    slot: state.selectedSlot,
+  const code = `${profile.codePrefix}-${1000 + Math.floor(Math.random() * 8999)}`;
+  const record = {
+    code,
+    type: state.booking.type,
+    modality: state.booking.modality,
+    dateKey: state.booking.dateKey,
+    dateLabel: state.booking.dateLabel,
+    slot: state.booking.slot,
     clientName,
     clientPhone,
     clientEmail,
     clientExtra,
-    notes
+    clientNotes
   };
 
-  state.bookings = [newBooking, ...state.bookings].slice(0, 8);
-  state.activeReceiptId = newBooking.id;
+  state.bookings.unshift(record);
+  state.lastReceipt = record;
   persistRubroBookings();
-
-  renderDatesAndSlots();
-  renderReceiptAndHistory({ animate: true });
-  showToast(`Turno ${newBooking.code} confirmado en pantalla.`);
+  renderWizardOptions();
+  renderRecentBookings();
+  showConfirmedReceipt(record);
+  showToast(`Turno ${code} confirmado en agenda de prueba`);
 }
 
 /**
- * Cambia íntegramente el rubro profesional del sitio institucional simulado.
+ * Cambia integralmente el rubro profesional activo transformando diseño, layout, estimador y agenda.
  *
  * Precondiciones:
  * - `nextRubroId` existe en `RUBRO_PROFILES`.
  *
  * Postcondiciones:
- * - Actualiza tema visual, fotografía del estudio con zoom-settle, servicios, parámetros del estimador,
- *   tipos de consulta y agenda persistida del rubro.
+ * - Actualiza `data-theme`, resetea el wizard al paso 1 con datos del nuevo rubro y renderiza toda la página.
  */
-function switchRubro(nextRubroId, notify = true, isInitial = false) {
+function switchRubro(nextRubroId, announce = true) {
   if (!RUBRO_PROFILES[nextRubroId]) return;
 
   state.rubroId = nextRubroId;
   saveDemoState(ACTIVE_RUBRO_KEY, { rubroId: nextRubroId });
 
   const profile = getActiveProfile();
-  state.activeServiceId = profile.services[0].id;
   state.estimator = { ...profile.estimator.defaultState };
-  state.selectedDateIso = state.upcomingDates[0]?.iso || '';
-  state.selectedSlot = '';
+  displayedMin = 0;
+  displayedMax = 0;
 
   loadRubroBookings(nextRubroId);
+  upcomingDaysCache = generateUpcomingBusinessDays(5);
 
-  const selectEl = document.getElementById('rubro-select');
-  if (selectEl) selectEl.value = nextRubroId;
+  state.booking = {
+    type: profile.booking.types[0].label,
+    modality: profile.booking.modalities[0].label,
+    dateKey: upcomingDaysCache[0].key,
+    dateLabel: upcomingDaysCache[0].fullLabel,
+    slot: profile.booking.slots[0]
+  };
+
+  const rubroSelect = document.getElementById('rubro-select');
+  if (rubroSelect) rubroSelect.value = nextRubroId;
 
   const feedback = document.getElementById('booking-feedback');
   if (feedback) feedback.hidden = true;
 
-  renderIdentityAndHero(isInitial);
-  renderServices({ animate: !isInitial });
-  renderEstimator({ animate: !isInitial });
-  renderBookingSelectors();
-  renderDatesAndSlots();
-  renderReceiptAndHistory({ animate: false });
+  renderIdentity();
+  renderServicesShowcase();
+  renderEstimator(true);
+  renderWizardOptions();
+  renderRecentBookings();
+  setWizardStep(1, 'next');
 
-  if (notify) {
-    showToast(`Rubro activo: ${profile.brandName} (${profile.rubroLabel})`);
+  if (announce) {
+    showToast(`Cambiaste el formato a ${profile.brandName} (${profile.rubroLabel})`);
   }
 }
 
-function bindEvents() {
-  document.getElementById('rubro-select')?.addEventListener('change', (event) => {
-    switchRubro(event.target.value, true, false);
-  });
-
-  document.getElementById('service-tabs-bar')?.addEventListener('click', (event) => {
-    const btn = event.target.closest('[data-service-id]');
-    if (!btn) return;
-    state.activeServiceId = btn.getAttribute('data-service-id');
-    renderServices({ animate: true });
-  });
-
-  document.getElementById('svc-load-estimator')?.addEventListener('click', () => {
-    const profile = getActiveProfile();
-    const svc = profile.services.find((s) => s.id === state.activeServiceId);
-    if (!svc) return;
-    state.estimator = { ...svc.preset };
-    renderEstimator({ animate: true });
-    document.getElementById('estimador')?.scrollIntoView({ behavior: 'smooth' });
-    showToast(`Escenario "${svc.tabTitle}" cargado en el estimador.`);
-  });
-
-  document.getElementById('svc-go-booking')?.addEventListener('click', () => {
-    const profile = getActiveProfile();
-    const svc = profile.services.find((s) => s.id === state.activeServiceId);
-    if (!svc) return;
-    const typeSelect = document.getElementById('booking-type');
-    if (typeSelect) typeSelect.value = svc.bookingType;
-    document.getElementById('turnos')?.scrollIntoView({ behavior: 'smooth' });
-  });
-
-  document.getElementById('est-g1-buttons')?.addEventListener('click', (event) => {
-    const btn = event.target.closest('[data-est-g1]');
-    if (!btn) return;
-    state.estimator.g1 = btn.getAttribute('data-est-g1');
-    renderEstimator({ animate: true });
-  });
-
-  document.getElementById('est-g2-buttons')?.addEventListener('click', (event) => {
-    const btn = event.target.closest('[data-est-g2]');
-    if (!btn) return;
-    state.estimator.g2 = btn.getAttribute('data-est-g2');
-    renderEstimator({ animate: true });
-  });
-
-  document.getElementById('est-range-input')?.addEventListener('input', (event) => {
-    state.estimator.rangeVal = Number(event.target.value);
-    renderEstimator({ animate: false });
-  });
-
-  document.getElementById('est-addon-1')?.addEventListener('change', (event) => {
-    state.estimator.addon1 = event.target.checked;
-    renderEstimator({ animate: true });
-  });
-
-  document.getElementById('est-addon-2')?.addEventListener('change', (event) => {
-    state.estimator.addon2 = event.target.checked;
-    renderEstimator({ animate: true });
-  });
-
-  document.getElementById('btn-copy-estimate')?.addEventListener('click', () => {
-    const profile = getActiveProfile();
-    const result = profile.estimator.calculate(state.estimator);
-    const notesEl = document.getElementById('client-notes');
-    if (notesEl) {
-      notesEl.value = result.summaryText;
-    }
-    document.getElementById('turnos')?.scrollIntoView({ behavior: 'smooth' });
-    showToast('Estimación copiada en el formulario de consulta.');
-  });
-
-  document.getElementById('booking-dates')?.addEventListener('click', (event) => {
-    const btn = event.target.closest('[data-date-iso]');
-    if (!btn) return;
-    state.selectedDateIso = btn.getAttribute('data-date-iso');
-    state.selectedSlot = '';
-    renderDatesAndSlots();
-  });
-
-  document.getElementById('booking-slots')?.addEventListener('click', (event) => {
-    const btn = event.target.closest('[data-slot]');
-    if (!btn || btn.disabled) return;
-    state.selectedSlot = btn.getAttribute('data-slot');
-    renderDatesAndSlots();
-  });
-
-  document.getElementById('booking-form')?.addEventListener('submit', handleBookingSubmit);
-
-  document.getElementById('recent-bookings')?.addEventListener('click', (event) => {
-    const btn = event.target.closest('[data-view-receipt]');
-    if (!btn) return;
-    state.activeReceiptId = btn.getAttribute('data-view-receipt');
-    renderReceiptAndHistory({ animate: true });
-  });
-
-  document.getElementById('btn-reset-bookings')?.addEventListener('click', () => {
-    state.bookings = resetDemoState(STORAGE_PREFIX + state.rubroId, () => []);
-    state.activeReceiptId = null;
-    renderDatesAndSlots();
-    renderReceiptAndHistory({ animate: false });
-    showToast('Agenda de prueba limpiada para este rubro.');
-  });
+function updateScrollProgress() {
+  const bar = document.getElementById('scroll-progress');
+  if (!bar) return;
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+  bar.style.transform = `scaleX(${ratio})`;
 }
 
+/**
+ * Vincula todos los eventos interactivos de rubros, servicios, estimador y asistente de 3 pasos.
+ */
+function bindEvents() {
+  const rubroSelect = document.getElementById('rubro-select');
+  if (rubroSelect) {
+    rubroSelect.addEventListener('change', (e) => {
+      switchRubro(e.target.value, true);
+    });
+  }
+
+  // Botones dentro de los 4 formatos de servicios
+  const showcase = document.getElementById('services-showcase');
+  if (showcase) {
+    showcase.addEventListener('click', (e) => {
+      const estBtn = e.target.closest('[data-svc-estimate]');
+      if (estBtn) {
+        const svcId = estBtn.getAttribute('data-svc-estimate');
+        const profile = getActiveProfile();
+        const svc = profile.services.find((s) => s.id === svcId);
+        if (svc && svc.preset) {
+          state.estimator = { ...svc.preset };
+          renderEstimator(false);
+          const estSec = document.getElementById('estimador');
+          if (estSec) estSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          showToast(`Cargamos el escenario "${svc.title}" en el estimador`);
+        }
+        return;
+      }
+
+      const bookBtn = e.target.closest('[data-svc-book]');
+      if (bookBtn) {
+        const bookingType = bookBtn.getAttribute('data-svc-book');
+        if (bookingType) {
+          state.booking.type = bookingType;
+          renderWizardOptions();
+          setWizardStep(1, 'next');
+          const turnSec = document.getElementById('turnos');
+          if (turnSec) turnSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          showToast(`Seleccionamos "${bookingType}" en el asistente`);
+        }
+      }
+    });
+  }
+
+  // Controles del estimador en vivo
+  const g1Wrap = document.getElementById('est-g1-buttons');
+  if (g1Wrap) {
+    g1Wrap.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-est-g1]');
+      if (!btn) return;
+      state.estimator.g1 = btn.getAttribute('data-est-g1');
+      renderEstimator(false);
+    });
+  }
+
+  const g2Wrap = document.getElementById('est-g2-buttons');
+  if (g2Wrap) {
+    g2Wrap.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-est-g2]');
+      if (!btn) return;
+      state.estimator.g2 = btn.getAttribute('data-est-g2');
+      renderEstimator(false);
+    });
+  }
+
+  const rangeInput = document.getElementById('est-range-input');
+  if (rangeInput) {
+    rangeInput.addEventListener('input', (e) => {
+      state.estimator.rangeVal = Number(e.target.value);
+      renderEstimator(false);
+    });
+  }
+
+  const addon1 = document.getElementById('est-addon-1');
+  if (addon1) {
+    addon1.addEventListener('change', (e) => {
+      state.estimator.addon1 = e.target.checked;
+      renderEstimator(false);
+    });
+  }
+
+  const addon2 = document.getElementById('est-addon-2');
+  if (addon2) {
+    addon2.addEventListener('change', (e) => {
+      state.estimator.addon2 = e.target.checked;
+      renderEstimator(false);
+    });
+  }
+
+  const copyEstBtn = document.getElementById('btn-copy-estimate');
+  if (copyEstBtn) {
+    copyEstBtn.addEventListener('click', () => {
+      const profile = getActiveProfile();
+      const result = profile.estimator.calculate(state.estimator);
+      const notesInput = document.getElementById('client-notes');
+      if (notesInput) notesInput.value = result.summaryText;
+      setWizardStep(1, 'next');
+      const turnSec = document.getElementById('turnos');
+      if (turnSec) turnSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast('Sumamos tu estimación a las notas de la reserva');
+    });
+  }
+
+  // Navegación del Wizard de 3 pasos
+  document.querySelectorAll('[data-go-step]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = Number(btn.getAttribute('data-go-step'));
+      const current = Number(state.wizardStep);
+      if (target < current) setWizardStep(target, 'prev');
+    });
+  });
+
+  const typesGrid = document.getElementById('wizard-types-grid');
+  if (typesGrid) {
+    typesGrid.addEventListener('click', (e) => {
+      const card = e.target.closest('[data-booking-type]');
+      if (!card) return;
+      state.booking.type = card.getAttribute('data-booking-type');
+      renderWizardOptions();
+    });
+  }
+
+  const modGrid = document.getElementById('wizard-modalities-grid');
+  if (modGrid) {
+    modGrid.addEventListener('click', (e) => {
+      const card = e.target.closest('[data-booking-modality]');
+      if (!card) return;
+      state.booking.modality = card.getAttribute('data-booking-modality');
+      renderWizardOptions();
+    });
+  }
+
+  const datesWrap = document.getElementById('booking-dates');
+  if (datesWrap) {
+    datesWrap.addEventListener('click', (e) => {
+      const pill = e.target.closest('[data-booking-date]');
+      if (!pill) return;
+      const key = pill.getAttribute('data-booking-date');
+      const found = upcomingDaysCache.find((d) => d.key === key);
+      if (!found) return;
+      state.booking.dateKey = found.key;
+      state.booking.dateLabel = found.fullLabel;
+      renderWizardOptions();
+    });
+  }
+
+  const slotsWrap = document.getElementById('booking-slots');
+  if (slotsWrap) {
+    slotsWrap.addEventListener('click', (e) => {
+      const pill = e.target.closest('[data-booking-slot]');
+      if (!pill || pill.disabled) return;
+      state.booking.slot = pill.getAttribute('data-booking-slot');
+      renderWizardOptions();
+    });
+  }
+
+  const next1 = document.getElementById('wizard-next-1');
+  const back2 = document.getElementById('wizard-back-2');
+  const next2 = document.getElementById('wizard-next-2');
+  const back3 = document.getElementById('wizard-back-3');
+  const newBookingBtn = document.getElementById('wizard-new-booking');
+
+  if (next1) next1.addEventListener('click', () => setWizardStep(2, 'next'));
+  if (back2) back2.addEventListener('click', () => setWizardStep(1, 'prev'));
+  if (next2) next2.addEventListener('click', () => setWizardStep(3, 'next'));
+  if (back3) back3.addEventListener('click', () => setWizardStep(2, 'prev'));
+  if (newBookingBtn) {
+    newBookingBtn.addEventListener('click', () => {
+      const form = document.getElementById('booking-form');
+      if (form) form.reset();
+      renderWizardOptions();
+      setWizardStep(1, 'prev');
+    });
+  }
+
+  const bookingForm = document.getElementById('booking-form');
+  if (bookingForm) bookingForm.addEventListener('submit', handleBookingSubmit);
+
+  const resetBtn = document.getElementById('btn-reset-bookings');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      resetDemoState(STORAGE_PREFIX + state.rubroId, () => ({ bookings: [] }));
+      state.bookings = [];
+      renderWizardOptions();
+      renderRecentBookings();
+      showToast('Agenda de prueba limpiada');
+    });
+  }
+
+  window.addEventListener('scroll', updateScrollProgress, { passive: true });
+}
+
+/**
+ * Inicializa el sitio institucional resolviendo el rubro desde la URL o almacenamiento local.
+ *
+ * Precondiciones:
+ * - El DOM de `demos/web-institucional.html` está disponible.
+ *
+ * Postcondiciones:
+ * - Hidrata enlaces de WhatsApp, enlaza eventos y renderiza la profesión inicial activa.
+ */
 function init() {
-  hydrateStaticWhatsAppLinks(document);
-  initScrollProgress();
-  state.upcomingDates = buildUpcomingWeekdays(8);
+  hydrateStaticWhatsAppLinks();
+  bindEvents();
 
   const params = new URLSearchParams(window.location.search);
-  const queryRubro = params.get('rubro');
-  const savedActive = loadDemoState(ACTIVE_RUBRO_KEY, () => ({ rubroId: DEFAULT_RUBRO_ID }));
+  const urlRubro = params.get('rubro');
+  const savedPref = loadDemoState(ACTIVE_RUBRO_KEY, () => ({ rubroId: DEFAULT_RUBRO_ID }));
   const initialRubro =
-    queryRubro && RUBRO_PROFILES[queryRubro]
-      ? queryRubro
-      : savedActive && RUBRO_PROFILES[savedActive.rubroId]
-        ? savedActive.rubroId
-        : DEFAULT_RUBRO_ID;
+    (urlRubro && RUBRO_PROFILES[urlRubro] && urlRubro) ||
+    (savedPref.rubroId && RUBRO_PROFILES[savedPref.rubroId] && savedPref.rubroId) ||
+    DEFAULT_RUBRO_ID;
 
-  bindEvents();
-  switchRubro(initialRubro, false, true);
+  switchRubro(initialRubro, false);
+  updateScrollProgress();
 }
 
-init();
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
