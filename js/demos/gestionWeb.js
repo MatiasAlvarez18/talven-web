@@ -8,6 +8,7 @@ import {
   exportToPdf,
   downloadImportTemplate
 } from './dataTransfer.js';
+import { escapeHtml, showToast, animateNumber, formatTimeNow, triggerViewTransition } from './ui.js';
 import { buildWhatsAppUrl, hydrateStaticWhatsAppLinks } from '../utils/whatsapp.js';
 
 const STORAGE_KEY = 'gestion_web';
@@ -41,7 +42,6 @@ const uiState = {
 };
 
 let appState = null;
-let toastTimer = null;
 
 const dom = {
   rubroSelect: document.getElementById('web-rubro-select'),
@@ -61,11 +61,19 @@ const dom = {
   toast: document.getElementById('web-toast')
 };
 
+const notify = (message) => showToast(dom.toast, message, 3400);
+
+const COUNTER_FORMATTERS = {
+  currency: (val) => formatARS(val),
+  percent: (val) => `${Math.round(val)}%`,
+  integer: (val) => String(Math.round(val))
+};
+
 /**
- * Construye el estado inicial completo con los tres rubros preconfigurados.
+ * Construye el estado inicial completo con todos los rubros preconfigurados.
  *
  * Precondiciones:
- * - `RUBRO_PRESETS` expone las claves `ferreteria`, `indumentaria` y `distribuidora`.
+ * - `RUBRO_PRESETS` expone las configuraciones de cada rubro disponible.
  *
  * Postcondiciones:
  * - Devuelve un objeto mutable e independiente listo para persistencia local.
@@ -89,7 +97,7 @@ function createInitialState() {
  * - `candidate` es el objeto deserializado desde `loadDemoState`.
  *
  * Postcondiciones:
- * - Devuelve un estado garantizado con rubro activo válido y los tres rubros inicializados.
+ * - Devuelve un estado garantizado con rubro activo válido y todos los rubros inicializados.
  */
 function ensureValidState(candidate) {
   const fallback = createInitialState();
@@ -119,18 +127,11 @@ function persistState() {
   saveDemoState(STORAGE_KEY, appState);
 }
 
-function escapeHtml(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
 function parseNumericInput(value, fallback = 0) {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
-  const cleaned = String(value ?? '')
+  const raw = String(value ?? '').trim();
+  if (!raw) return fallback;
+  const cleaned = raw
     .replace(/\$/g, '')
     .replace(/\s+/g, '')
     .replace(/\.(?=\d{3}(\D|$))/g, '')
@@ -177,22 +178,6 @@ function getProductStatus(product) {
   return { label: 'Óptimo', className: 'pill-status--ok' };
 }
 
-function showToast(message) {
-  dom.toast.textContent = message;
-  dom.toast.hidden = false;
-  if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    dom.toast.hidden = true;
-  }, 3400);
-}
-
-function triggerViewAnimate(element) {
-  if (!element) return;
-  element.classList.remove('view-animate');
-  void element.offsetWidth;
-  element.classList.add('view-animate');
-}
-
 function syncWhatsAppLink() {
   const rubro = getCurrentRubro();
   const msg = `Hola TALVEN, probé el Sistema de Gestión Web en el rubro ${rubro.label} y quiero evaluar cómo adaptarlo a mi negocio.`;
@@ -212,57 +197,13 @@ function getBusinessInitials(name) {
   return String(name || 'TW').slice(0, 2).toUpperCase();
 }
 
-/**
- * Anima numéricamente un contador KPI desde 0 hasta su valor final con desaceleración cúbica.
- *
- * Precondiciones:
- * - `element` es un nodo del DOM válido y `targetValue` es un número finito.
- * - `options.format` puede ser `'currency'`, `'percent'` o `'integer'`; `options.duration` en ms.
- *
- * Postcondiciones:
- * - Actualiza progresivamente el texto del nodo hasta fijar el valor final exacto (o de forma inmediata
- *   si el usuario activó `prefers-reduced-motion`).
- */
-function animateCounter(element, targetValue, { format = 'integer', duration = 520 } = {}) {
-  if (!element) return;
-  const target = Number(targetValue) || 0;
-  const formatVal = (val) => {
-    if (format === 'currency') return formatARS(val);
-    if (format === 'percent') return `${Math.round(val)}%`;
-    return String(Math.round(val));
-  };
-
-  const prefersReduced =
-    typeof window !== 'undefined' &&
-    window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (prefersReduced || duration <= 0 || target === 0) {
-    element.textContent = formatVal(target);
-    return;
-  }
-
-  const startTime = performance.now();
-  const step = (now) => {
-    const elapsed = now - startTime;
-    const progress = Math.min(1, elapsed / duration);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    const current = target * eased;
-    element.textContent = formatVal(progress < 1 ? current : target);
-    if (progress < 1) {
-      requestAnimationFrame(step);
-    }
-  };
-
-  requestAnimationFrame(step);
-}
-
 function runKpiCounters(root = dom.main) {
   if (!root) return;
   root.querySelectorAll('[data-counter-target]').forEach((el) => {
     const target = Number(el.getAttribute('data-counter-target')) || 0;
     const format = el.getAttribute('data-counter-format') || 'integer';
-    animateCounter(el, target, { format, duration: 520 });
+    const formatter = COUNTER_FORMATTERS[format] || COUNTER_FORMATTERS.integer;
+    animateNumber(el, 0, target, formatter, 500);
   });
 }
 
@@ -286,11 +227,8 @@ function updateSidebarChrome() {
   dom.navButtons.forEach((btn) => {
     const isActive = btn.dataset.module === uiState.activeModule;
     btn.classList.toggle('is-active', isActive);
-    if (isActive) {
-      btn.setAttribute('aria-current', 'page');
-    } else {
-      btn.removeAttribute('aria-current');
-    }
+    if (isActive) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
   });
 
   syncWhatsAppLink();
@@ -303,34 +241,35 @@ function updateSidebarChrome() {
  * - `rubro` contiene los arreglos `products`, `sales` y `contacts`.
  *
  * Postcondiciones:
- * - Devuelve un objeto con totales de facturación, valorización de inventario,
- *   artículos a reponer, conteos de contactos y desglose por categoría.
+ * - Devuelve totales de facturación, valorización de inventario, artículos a reponer,
+ *   conteos de contactos y desglose ordenado por categoría.
  */
 function computeMetrics(rubro) {
   const totalSales = rubro.sales.reduce((acc, s) => acc + (Number(s.total) || 0), 0);
-  const inventoryValue = rubro.products.reduce(
-    (acc, p) => acc + (Number(p.precio) || 0) * Math.max(0, Number(p.stock) || 0),
-    0
-  );
-  const inventoryCost = rubro.products.reduce(
-    (acc, p) => acc + (Number(p.costo) || 0) * Math.max(0, Number(p.stock) || 0),
-    0
-  );
-  const totalUnits = rubro.products.reduce((acc, p) => acc + Math.max(0, Number(p.stock) || 0), 0);
-  const lowStockItems = rubro.products.filter((p) => p.stock <= p.minimo);
-  const clientsCount = rubro.contacts.filter((c) => c.tipo === 'Cliente').length;
-  const suppliersCount = rubro.contacts.filter((c) => c.tipo === 'Proveedor').length;
-
+  let inventoryValue = 0;
+  let inventoryCost = 0;
+  let totalUnits = 0;
+  const lowStockItems = [];
   const byCategoryMap = new Map();
+
   rubro.products.forEach((p) => {
+    const stock = Math.max(0, Number(p.stock) || 0);
+    const val = (Number(p.precio) || 0) * stock;
+    inventoryValue += val;
+    inventoryCost += (Number(p.costo) || 0) * stock;
+    totalUnits += stock;
+    if (p.stock <= p.minimo) lowStockItems.push(p);
+
     const cat = p.categoria || 'General';
-    const current = byCategoryMap.get(cat) || { categoria: cat, value: 0, count: 0, units: 0 };
-    current.value += (Number(p.precio) || 0) * Math.max(0, Number(p.stock) || 0);
-    current.count += 1;
-    current.units += Math.max(0, Number(p.stock) || 0);
-    byCategoryMap.set(cat, current);
+    const entry = byCategoryMap.get(cat) || { categoria: cat, value: 0, count: 0, units: 0 };
+    entry.value += val;
+    entry.count += 1;
+    entry.units += stock;
+    byCategoryMap.set(cat, entry);
   });
 
+  const clientsCount = rubro.contacts.filter((c) => c.tipo === 'Cliente').length;
+  const suppliersCount = rubro.contacts.length - clientsCount;
   const byCategory = Array.from(byCategoryMap.values()).sort((a, b) => b.value - a.value);
 
   return {
@@ -402,13 +341,13 @@ function buildCategoryChartSvg(byCategory) {
 }
 
 /**
- * Construye un gráfico donut SVG animado que resume la salud del inventario (óptimo vs bajo mínimo vs sin stock).
+ * Construye un gráfico donut SVG animado que resume la salud del inventario.
  *
  * Precondiciones:
  * - `products` es el arreglo de artículos activos del rubro.
  *
  * Postcondiciones:
- * - Devuelve el marcado HTML con el anillo SVG animado y la leyenda detallada de cantidades.
+ * - Devuelve el marcado HTML con el anillo SVG animado y la leyenda de cantidades.
  */
 function buildInventoryHealthDonutSvg(products) {
   const total = products.length;
@@ -416,8 +355,12 @@ function buildInventoryHealthDonutSvg(products) {
     return '<p class="empty-state">Cargá artículos para ver el estado del inventario.</p>';
   }
 
-  const outCount = products.filter((p) => p.stock <= 0).length;
-  const lowCount = products.filter((p) => p.stock > 0 && p.stock <= p.minimo).length;
+  let outCount = 0;
+  let lowCount = 0;
+  products.forEach((p) => {
+    if (p.stock <= 0) outCount += 1;
+    else if (p.stock <= p.minimo) lowCount += 1;
+  });
   const okCount = Math.max(0, total - lowCount - outCount);
   const okPct = Math.round((okCount / total) * 100);
 
@@ -487,21 +430,21 @@ function buildInventoryHealthDonutSvg(products) {
       <div class="health-legend">
         <div class="health-legend__item">
           <span class="health-legend__left">
-            <span class="health-legend__swatch" style="background-color: #059669;"></span>
+            <span class="health-legend__swatch health-legend__swatch--ok"></span>
             Óptimo
           </span>
           <span class="health-legend__val">${okCount} SKU</span>
         </div>
         <div class="health-legend__item">
           <span class="health-legend__left">
-            <span class="health-legend__swatch" style="background-color: #D97706;"></span>
+            <span class="health-legend__swatch health-legend__swatch--warn"></span>
             Bajo mínimo
           </span>
           <span class="health-legend__val">${lowCount} SKU</span>
         </div>
         <div class="health-legend__item">
           <span class="health-legend__left">
-            <span class="health-legend__swatch" style="background-color: #E11D48;"></span>
+            <span class="health-legend__swatch health-legend__swatch--danger"></span>
             Sin stock
           </span>
           <span class="health-legend__val">${outCount} SKU</span>
@@ -511,11 +454,7 @@ function buildInventoryHealthDonutSvg(products) {
   `;
 }
 
-/* ==========================================================================
-   Módulo 1: Resumen y Reportes
-   ========================================================================== */
-
-function renderResumenModule() {
+function renderResumenModule(animateCounters = false) {
   const rubro = getCurrentRubro();
   const metrics = computeMetrics(rubro);
 
@@ -558,6 +497,7 @@ function renderResumenModule() {
     )
     .join('');
 
+  const shouldAnimateKpis = animateCounters || uiState.flashResumenKpi;
   const flashKpiClass = uiState.flashResumenKpi ? ' row-flash' : '';
   uiState.flashProductIds.clear();
   uiState.flashSaleIds.clear();
@@ -568,7 +508,7 @@ function renderResumenModule() {
       <div>
         <h2 class="workspace-header__title">Resumen y Reportes</h2>
         <p class="workspace-header__sub">
-          ${escapeHtml(rubro.businessName)} · Estado operativo actualizado al ${escapeHtml(formatTodayIso())}
+          ${escapeHtml(rubro.businessName)} · Actualizado ${escapeHtml(formatTodayIso())} · ${escapeHtml(formatTimeNow())}
         </p>
       </div>
       <div class="toolbar-group">
@@ -718,12 +658,10 @@ function renderResumenModule() {
     </section>
   `;
 
-  runKpiCounters(dom.main);
+  if (shouldAnimateKpis) {
+    runKpiCounters(dom.main);
+  }
 }
-
-/* ==========================================================================
-   Módulo 2: Stock e Inventario (ABM + Importar / Exportar)
-   ========================================================================== */
 
 function getFilteredProducts() {
   const rubro = getCurrentRubro();
@@ -854,18 +792,17 @@ function renderStockModule() {
     </header>
 
     <section class="panel-box">
-      <div class="toolbar-row" style="margin-bottom: 1rem;">
-        <div class="toolbar-group" style="flex: 1; min-width: 240px;">
+      <div class="toolbar-row toolbar-row--spaced">
+        <div class="toolbar-group toolbar-group--grow">
           <input
             type="search"
             id="stock-search-input"
-            class="field__input"
-            style="max-width: 290px;"
+            class="field__input filter-search"
             placeholder="Buscá por SKU, nombre o proveedor..."
             value="${escapeHtml(uiState.stockSearch)}"
             aria-label="Buscar artículos en inventario"
           />
-          <select id="stock-cat-select" class="field__select" style="width: auto; min-width: 185px;" aria-label="Filtrar por categoría">
+          <select id="stock-cat-select" class="field__select filter-select" aria-label="Filtrar por categoría">
             ${categoryOptions}
           </select>
           <button
@@ -898,20 +835,17 @@ function renderStockModule() {
     </section>
   `;
 
-  const searchInput = document.getElementById('stock-search-input');
-  const catSelect = document.getElementById('stock-cat-select');
-  const lowToggle = document.getElementById('stock-low-toggle');
-
-  searchInput.addEventListener('input', (e) => {
+  document.getElementById('stock-search-input').addEventListener('input', (e) => {
     uiState.stockSearch = e.target.value;
     refreshStockTableOnly();
   });
 
-  catSelect.addEventListener('change', (e) => {
+  document.getElementById('stock-cat-select').addEventListener('change', (e) => {
     uiState.stockCategory = e.target.value;
     refreshStockTableOnly();
   });
 
+  const lowToggle = document.getElementById('stock-low-toggle');
   lowToggle.addEventListener('click', () => {
     uiState.stockOnlyLow = !uiState.stockOnlyLow;
     lowToggle.classList.toggle('is-active', uiState.stockOnlyLow);
@@ -919,10 +853,6 @@ function renderStockModule() {
     refreshStockTableOnly();
   });
 }
-
-/* ==========================================================================
-   Módulo 3: Ventas y Movimientos (ABM)
-   ========================================================================== */
 
 function getFilteredSales() {
   const rubro = getCurrentRubro();
@@ -1092,27 +1022,27 @@ function renderVentasModule() {
         <div class="field-grid field-grid--three">
           <div class="field">
             <label class="field__label" for="sale-client">Cliente</label>
-            <select id="sale-client" class="field__select">${clientOptions}</select>
+            <select id="sale-client" name="cliente" class="field__select">${clientOptions}</select>
           </div>
 
           <div class="field">
             <label class="field__label" for="sale-product">Artículo</label>
-            <select id="sale-product" class="field__select">${productOptions}</select>
+            <select id="sale-product" name="productId" class="field__select">${productOptions}</select>
           </div>
 
           <div class="field">
             <label class="field__label" for="sale-payment">Medio de pago</label>
-            <select id="sale-payment" class="field__select">${paymentOptions}</select>
+            <select id="sale-payment" name="medioPago" class="field__select">${paymentOptions}</select>
           </div>
 
           <div class="field">
             <label class="field__label" for="sale-qty">Cantidad</label>
-            <input id="sale-qty" type="number" min="1" step="1" class="field__input" value="${uiState.saleDraft.cantidad}" />
+            <input id="sale-qty" name="cantidad" type="number" min="1" step="1" class="field__input" value="${uiState.saleDraft.cantidad}" />
           </div>
 
-          <div class="field" style="grid-column: span 2; justify-content: flex-end;">
+          <div class="field field--span-2-end">
             <span class="field__label">Disponibilidad</span>
-            <p id="sale-stock-hint" style="font-size: 0.875rem; color: var(--color-ink-700); padding-block: 0.55rem;"></p>
+            <p id="sale-stock-hint" class="sale-stock-hint"></p>
           </div>
         </div>
 
@@ -1120,7 +1050,7 @@ function renderVentasModule() {
 
         <div class="sale-preview">
           <div>
-            <span class="field__label" style="display:block;">Importe de la operación</span>
+            <span class="field__label sale-preview__label">Importe de la operación</span>
             <span id="sale-total-preview" class="sale-preview__total">$ 0</span>
           </div>
           <button type="submit" class="btn btn--dark btn--sm" ${availableProducts.length === 0 ? 'disabled' : ''}>
@@ -1131,18 +1061,17 @@ function renderVentasModule() {
     </section>
 
     <section class="panel-box" aria-labelledby="sales-ledger-heading">
-      <div class="toolbar-row" style="margin-bottom: 1rem;">
-        <div class="toolbar-group" style="flex: 1; min-width: 240px;">
+      <div class="toolbar-row toolbar-row--spaced">
+        <div class="toolbar-group toolbar-group--grow">
           <input
             type="search"
             id="sales-search-input"
-            class="field__input"
-            style="max-width: 290px;"
+            class="field__input filter-search"
             placeholder="Buscá por comprobante, cliente o detalle..."
             value="${escapeHtml(uiState.salesSearch)}"
             aria-label="Buscar ventas"
           />
-          <select id="sales-payment-select" class="field__select" style="width: auto; min-width: 205px;" aria-label="Filtrar por medio de pago">
+          <select id="sales-payment-select" class="field__select filter-select" aria-label="Filtrar por medio de pago">
             ${paymentFilterOptions}
           </select>
         </div>
@@ -1170,23 +1099,18 @@ function renderVentasModule() {
   updateSalePreview();
 
   const saleForm = document.getElementById('web-sale-form');
-  const productSelect = document.getElementById('sale-product');
-  const qtyInput = document.getElementById('sale-qty');
-  const clientSelect = document.getElementById('sale-client');
-  const paymentSelect = document.getElementById('sale-payment');
-
-  productSelect.addEventListener('change', (e) => {
+  saleForm.elements.productId.addEventListener('change', (e) => {
     uiState.saleDraft.productId = e.target.value;
     updateSalePreview();
   });
-  qtyInput.addEventListener('input', (e) => {
+  saleForm.elements.cantidad.addEventListener('input', (e) => {
     uiState.saleDraft.cantidad = Math.max(1, parseInt(e.target.value, 10) || 1);
     updateSalePreview();
   });
-  clientSelect.addEventListener('change', (e) => {
+  saleForm.elements.cliente.addEventListener('change', (e) => {
     uiState.saleDraft.cliente = e.target.value;
   });
-  paymentSelect.addEventListener('change', (e) => {
+  saleForm.elements.medioPago.addEventListener('change', (e) => {
     uiState.saleDraft.medioPago = e.target.value;
   });
 
@@ -1216,11 +1140,12 @@ function renderVentasModule() {
 function handleCreateSale(event) {
   event.preventDefault();
   const rubro = getCurrentRubro();
+  const fields = event.currentTarget.elements;
   const errorBox = document.getElementById('sale-form-error');
-  const client = document.getElementById('sale-client').value;
-  const productId = document.getElementById('sale-product').value;
-  const medioPago = document.getElementById('sale-payment').value;
-  const cantidad = parseInt(document.getElementById('sale-qty').value, 10);
+  const client = fields.cliente.value;
+  const productId = fields.productId.value;
+  const medioPago = fields.medioPago.value;
+  const cantidad = parseInt(fields.cantidad.value, 10);
 
   const showError = (msg) => {
     errorBox.textContent = msg;
@@ -1269,7 +1194,7 @@ function handleCreateSale(event) {
   persistState();
   updateSidebarChrome();
   renderVentasModule();
-  showToast(`Venta ${sale.id} registrada por ${formatARS(total)}. Stock actualizado.`);
+  notify(`Venta ${sale.id} registrada por ${formatARS(total)}. Stock actualizado.`);
 }
 
 /**
@@ -1314,10 +1239,6 @@ function restoreStockFromSale(rubro, sale) {
   }
   return restoredUnits;
 }
-
-/* ==========================================================================
-   Módulo 4: Clientes y Proveedores (ABM)
-   ========================================================================== */
 
 function getFilteredContacts() {
   const rubro = getCurrentRubro();
@@ -1428,8 +1349,8 @@ function renderContactosModule() {
     </header>
 
     <section class="panel-box">
-      <div class="toolbar-row" style="margin-bottom: 1rem;">
-        <div class="toolbar-group" style="flex: 1; min-width: 240px;">
+      <div class="toolbar-row toolbar-row--spaced">
+        <div class="toolbar-group toolbar-group--grow">
           <div class="filter-tabs" role="tablist" aria-label="Filtrar por tipo de contacto">
             <button type="button" class="filter-tabs__btn ${uiState.contactsType === 'Todos' ? 'is-active' : ''}" data-contact-filter="Todos">Todos</button>
             <button type="button" class="filter-tabs__btn ${uiState.contactsType === 'Cliente' ? 'is-active' : ''}" data-contact-filter="Cliente">Clientes</button>
@@ -1439,8 +1360,7 @@ function renderContactosModule() {
           <input
             type="search"
             id="contacts-search-input"
-            class="field__input"
-            style="max-width: 280px;"
+            class="field__input filter-search"
             placeholder="Buscá por nombre, teléfono o correo..."
             value="${escapeHtml(uiState.contactsSearch)}"
             aria-label="Buscar contactos"
@@ -1472,20 +1392,17 @@ function renderContactosModule() {
     refreshContactsTableOnly();
   });
 
-  dom.main.querySelectorAll('[data-contact-filter]').forEach((btn) => {
+  const filterButtons = Array.from(dom.main.querySelectorAll('[data-contact-filter]'));
+  filterButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       uiState.contactsType = btn.dataset.contactFilter;
-      dom.main.querySelectorAll('[data-contact-filter]').forEach((el) => {
+      filterButtons.forEach((el) => {
         el.classList.toggle('is-active', el.dataset.contactFilter === uiState.contactsType);
       });
       refreshContactsTableOnly();
     });
   });
 }
-
-/* ==========================================================================
-   Modales accesibles (ABM Artículo, ABM Contacto, Importar, Confirmación)
-   ========================================================================== */
 
 function closeModal() {
   dom.modalRoot.innerHTML = '';
@@ -1497,7 +1414,7 @@ function openModal(title, bodyHtml, footerHtml) {
     <div class="demo-modal-backdrop" id="web-modal-backdrop">
       <div class="demo-modal" role="dialog" aria-modal="true" aria-labelledby="web-modal-title">
         <div class="demo-modal__head">
-          <h3 id="web-modal-title" style="font-size: 1.15rem; color: #0f172a; font-weight: 700;">${escapeHtml(title)}</h3>
+          <h3 id="web-modal-title" class="demo-modal__title">${escapeHtml(title)}</h3>
           <button type="button" class="action-link" data-modal-close aria-label="Cerrar ventana">Cerrar</button>
         </div>
         <div class="demo-modal__body">${bodyHtml}</div>
@@ -1526,11 +1443,11 @@ function openProductModal(productId = null) {
       <div class="field-grid">
         <div class="field">
           <label class="field__label" for="prod-sku">Código SKU</label>
-          <input id="prod-sku" class="field__input" required value="${escapeHtml(existing ? existing.sku : '')}" placeholder="Ej: FER-099" />
+          <input id="prod-sku" name="sku" class="field__input" required value="${escapeHtml(existing ? existing.sku : '')}" placeholder="Ej: FER-099" />
         </div>
         <div class="field">
           <label class="field__label" for="prod-cat">Categoría</label>
-          <input id="prod-cat" list="prod-cat-datalist" class="field__input" required value="${escapeHtml(
+          <input id="prod-cat" name="categoria" list="prod-cat-datalist" class="field__input" required value="${escapeHtml(
             existing ? existing.categoria : categories[0] || 'General'
           )}" placeholder="Elegí o escribí una categoría" />
           <datalist id="prod-cat-datalist">
@@ -1539,30 +1456,30 @@ function openProductModal(productId = null) {
         </div>
         <div class="field field--full">
           <label class="field__label" for="prod-name">Nombre del artículo</label>
-          <input id="prod-name" class="field__input" required value="${escapeHtml(existing ? existing.nombre : '')}" placeholder="Ej: Taladro inalámbrico 18V" />
+          <input id="prod-name" name="nombre" class="field__input" required value="${escapeHtml(existing ? existing.nombre : '')}" placeholder="Ej: Taladro inalámbrico 18V" />
         </div>
         <div class="field field--full">
           <label class="field__label" for="prod-supplier">Proveedor habitual</label>
-          <input id="prod-supplier" list="prod-sup-datalist" class="field__input" value="${escapeHtml(existing ? existing.proveedor : '')}" placeholder="Nombre del proveedor" />
+          <input id="prod-supplier" name="proveedor" list="prod-sup-datalist" class="field__input" value="${escapeHtml(existing ? existing.proveedor : '')}" placeholder="Nombre del proveedor" />
           <datalist id="prod-sup-datalist">
             ${suppliers.map((s) => `<option value="${escapeHtml(s)}"></option>`).join('')}
           </datalist>
         </div>
         <div class="field">
           <label class="field__label" for="prod-price">Precio de venta ($)</label>
-          <input id="prod-price" type="number" min="0" step="1" class="field__input" required value="${existing ? existing.precio : ''}" placeholder="0" />
+          <input id="prod-price" name="precio" type="number" min="0" step="1" class="field__input" required value="${existing ? existing.precio : ''}" placeholder="0" />
         </div>
         <div class="field">
           <label class="field__label" for="prod-cost">Costo unitario ($)</label>
-          <input id="prod-cost" type="number" min="0" step="1" class="field__input" required value="${existing ? existing.costo : ''}" placeholder="0" />
+          <input id="prod-cost" name="costo" type="number" min="0" step="1" class="field__input" required value="${existing ? existing.costo : ''}" placeholder="0" />
         </div>
         <div class="field">
           <label class="field__label" for="prod-stock">Stock actual</label>
-          <input id="prod-stock" type="number" min="0" step="1" class="field__input" required value="${existing ? existing.stock : 0}" />
+          <input id="prod-stock" name="stock" type="number" min="0" step="1" class="field__input" required value="${existing ? existing.stock : 0}" />
         </div>
         <div class="field">
           <label class="field__label" for="prod-min">Stock mínimo de alerta</label>
-          <input id="prod-min" type="number" min="0" step="1" class="field__input" required value="${existing ? existing.minimo : 5}" />
+          <input id="prod-min" name="minimo" type="number" min="0" step="1" class="field__input" required value="${existing ? existing.minimo : 5}" />
         </div>
       </div>
       <div id="prod-form-error" class="form-error" hidden></div>
@@ -1576,32 +1493,33 @@ function openProductModal(productId = null) {
   openModal(existing ? `Editar artículo · ${existing.sku}` : 'Nuevo artículo en inventario', bodyHtml, '');
 
   const form = document.getElementById('modal-product-form');
-  const skuInput = document.getElementById('prod-sku');
-  skuInput.focus();
+  form.elements.sku.focus();
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    const fields = e.currentTarget.elements;
     const errorBox = document.getElementById('prod-form-error');
-    const sku = skuInput.value.trim().toUpperCase();
-    const nombre = document.getElementById('prod-name').value.trim();
-    const categoria = document.getElementById('prod-cat').value.trim() || 'General';
-    const proveedor = document.getElementById('prod-supplier').value.trim() || 'Sin proveedor';
-    const precio = Math.max(0, Math.round(parseNumericInput(document.getElementById('prod-price').value, -1)));
-    const costo = Math.max(0, Math.round(parseNumericInput(document.getElementById('prod-cost').value, 0)));
-    const stock = Math.max(0, Math.round(parseNumericInput(document.getElementById('prod-stock').value, -1)));
-    const minimo = Math.max(0, Math.round(parseNumericInput(document.getElementById('prod-min').value, 0)));
+    const sku = fields.sku.value.trim().toUpperCase();
+    const nombre = fields.nombre.value.trim();
+    const categoria = fields.categoria.value.trim() || 'General';
+    const proveedor = fields.proveedor.value.trim() || 'Sin proveedor';
+    const rawPrice = parseNumericInput(fields.precio.value, -1);
+    const costo = Math.max(0, Math.round(parseNumericInput(fields.costo.value, 0)));
+    const stock = Math.max(0, Math.round(parseNumericInput(fields.stock.value, 0)));
+    const minimo = Math.max(0, Math.round(parseNumericInput(fields.minimo.value, 0)));
 
     if (!sku || !nombre) {
       errorBox.textContent = 'Completá el código SKU y el nombre del artículo.';
       errorBox.hidden = false;
       return;
     }
-    if (precio < 0 || Number.isNaN(precio)) {
+    if (rawPrice < 0 || Number.isNaN(rawPrice)) {
       errorBox.textContent = 'Ingresá un precio de venta válido.';
       errorBox.hidden = false;
       return;
     }
 
+    const precio = Math.round(rawPrice);
     const duplicatedSku = rubro.products.some(
       (p) => p.sku.toLowerCase() === sku.toLowerCase() && (!existing || p.id !== existing.id)
     );
@@ -1616,16 +1534,9 @@ function openProductModal(productId = null) {
     }
 
     if (existing) {
-      existing.sku = sku;
-      existing.nombre = nombre;
-      existing.categoria = categoria;
-      existing.proveedor = proveedor;
-      existing.precio = precio;
-      existing.costo = costo;
-      existing.stock = stock;
-      existing.minimo = minimo;
+      Object.assign(existing, { sku, nombre, categoria, proveedor, precio, costo, stock, minimo });
       uiState.flashProductIds.add(existing.id);
-      showToast(`Artículo ${sku} actualizado correctamente.`);
+      notify(`Artículo ${sku} actualizado correctamente.`);
     } else {
       const createdId = generateNextId(rubro.products, 'PRD', 400);
       rubro.products.unshift({
@@ -1640,12 +1551,12 @@ function openProductModal(productId = null) {
         minimo
       });
       uiState.flashProductIds.add(createdId);
-      showToast(`Artículo ${sku} agregado al inventario.`);
+      notify(`Artículo ${sku} agregado al inventario.`);
     }
 
     persistState();
     closeModal();
-    renderCurrentModule();
+    renderCurrentModule(false);
   });
 }
 
@@ -1658,26 +1569,26 @@ function openContactModal(contactId = null) {
       <div class="field-grid">
         <div class="field field--full">
           <label class="field__label" for="cnt-name">Razón social o nombre</label>
-          <input id="cnt-name" class="field__input" required value="${escapeHtml(existing ? existing.nombre : '')}" placeholder="Ej: Constructora Norte SRL" />
+          <input id="cnt-name" name="nombre" class="field__input" required value="${escapeHtml(existing ? existing.nombre : '')}" placeholder="Ej: Constructora Norte SRL" />
         </div>
         <div class="field">
           <label class="field__label" for="cnt-type">Tipo de contacto</label>
-          <select id="cnt-type" class="field__select">
+          <select id="cnt-type" name="tipo" class="field__select">
             <option value="Cliente" ${!existing || existing.tipo === 'Cliente' ? 'selected' : ''}>Cliente</option>
             <option value="Proveedor" ${existing && existing.tipo === 'Proveedor' ? 'selected' : ''}>Proveedor</option>
           </select>
         </div>
         <div class="field">
           <label class="field__label" for="cnt-balance">Saldo ($ positivo a cobrar / negativo a pagar)</label>
-          <input id="cnt-balance" type="number" step="1" class="field__input" value="${existing ? existing.saldo : 0}" />
+          <input id="cnt-balance" name="saldo" type="number" step="1" class="field__input" value="${existing ? existing.saldo : 0}" />
         </div>
         <div class="field">
           <label class="field__label" for="cnt-phone">Teléfono</label>
-          <input id="cnt-phone" class="field__input" value="${escapeHtml(existing ? existing.telefono : '')}" placeholder="11 4500-0000" />
+          <input id="cnt-phone" name="telefono" class="field__input" value="${escapeHtml(existing ? existing.telefono : '')}" placeholder="11 4500-0000" />
         </div>
         <div class="field">
           <label class="field__label" for="cnt-email">Correo electrónico</label>
-          <input id="cnt-email" type="email" class="field__input" value="${escapeHtml(existing ? existing.correo : '')}" placeholder="contacto@empresa.com.ar" />
+          <input id="cnt-email" name="correo" type="email" class="field__input" value="${escapeHtml(existing ? existing.correo : '')}" placeholder="contacto@empresa.com.ar" />
         </div>
       </div>
       <div id="cnt-form-error" class="form-error" hidden></div>
@@ -1691,17 +1602,17 @@ function openContactModal(contactId = null) {
   openModal(existing ? `Editar contacto · ${existing.id}` : 'Nuevo cliente o proveedor', bodyHtml, '');
 
   const form = document.getElementById('modal-contact-form');
-  const nameInput = document.getElementById('cnt-name');
-  nameInput.focus();
+  form.elements.nombre.focus();
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    const fields = e.currentTarget.elements;
     const errorBox = document.getElementById('cnt-form-error');
-    const nombre = nameInput.value.trim();
-    const tipo = document.getElementById('cnt-type').value;
-    const telefono = document.getElementById('cnt-phone').value.trim();
-    const correo = document.getElementById('cnt-email').value.trim();
-    const saldo = Math.round(parseNumericInput(document.getElementById('cnt-balance').value, 0));
+    const nombre = fields.nombre.value.trim();
+    const tipo = fields.tipo.value;
+    const telefono = fields.telefono.value.trim();
+    const correo = fields.correo.value.trim();
+    const saldo = Math.round(parseNumericInput(fields.saldo.value, 0));
 
     if (!nombre) {
       errorBox.textContent = 'Ingresá el nombre o razón social del contacto.';
@@ -1710,35 +1621,24 @@ function openContactModal(contactId = null) {
     }
 
     if (existing) {
-      existing.nombre = nombre;
-      existing.tipo = tipo;
-      existing.telefono = telefono;
-      existing.correo = correo;
-      existing.saldo = saldo;
+      Object.assign(existing, { nombre, tipo, telefono, correo, saldo });
       uiState.flashContactIds.add(existing.id);
-      showToast(`Contacto ${nombre} actualizado.`);
+      notify(`Contacto ${nombre} actualizado.`);
     } else {
       const createdContactId = generateNextId(rubro.contacts, 'CNT', 40);
-      rubro.contacts.unshift({
-        id: createdContactId,
-        nombre,
-        tipo,
-        telefono,
-        correo,
-        saldo
-      });
+      rubro.contacts.unshift({ id: createdContactId, nombre, tipo, telefono, correo, saldo });
       uiState.flashContactIds.add(createdContactId);
-      showToast(`${tipo} ${nombre} agregado a la agenda.`);
+      notify(`${tipo} ${nombre} agregado a la agenda.`);
     }
 
     persistState();
     closeModal();
-    renderCurrentModule();
+    renderCurrentModule(false);
   });
 }
 
 function openConfirmModal(title, message, confirmLabel, onConfirm) {
-  const bodyHtml = `<p style="font-size: 0.9375rem; color: #334155;">${escapeHtml(message)}</p>`;
+  const bodyHtml = `<p class="demo-modal__message">${escapeHtml(message)}</p>`;
   const footerHtml = `
     <button type="button" class="btn btn--ghost-dark btn--sm" data-modal-close>Cancelar</button>
     <button type="button" id="modal-confirm-btn" class="btn btn--dark btn--sm">${escapeHtml(confirmLabel)}</button>
@@ -1826,18 +1726,18 @@ function mergeImportedProducts(records) {
 
 function openImportModal() {
   const bodyHtml = `
-    <p style="font-size: 0.875rem; color: #334155; margin-bottom: 1rem;">
+    <p class="demo-modal__intro">
       Subí un archivo <strong>.csv</strong> o <strong>.json</strong> con tu lista de artículos. Si el código SKU ya existe, se actualiza; si es nuevo, se agrega al catálogo.
     </p>
 
-    <div class="toolbar-group" style="margin-bottom: 1rem;">
+    <div class="toolbar-group toolbar-group--spaced">
       <button type="button" id="tpl-csv-btn" class="btn btn--ghost-dark btn--sm">Descargar plantilla CSV</button>
       <button type="button" id="tpl-json-btn" class="btn btn--ghost-dark btn--sm">Descargar plantilla JSON</button>
     </div>
 
     <div id="web-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Seleccionar o arrastrar archivo CSV o JSON">
-      <p style="font-weight: 600; color: #0f172a;">Arrastrá tu archivo acá o hacé clic para elegirlo</p>
-      <p style="font-size: 0.8125rem; color: #64748b; margin-top: 0.25rem;">
+      <p class="dropzone__title">Arrastrá tu archivo acá o hacé clic para elegirlo</p>
+      <p class="dropzone__hint">
         Columnas sugeridas: sku, nombre, categoria, precio, costo, stock, minimo, proveedor
       </p>
       <input id="web-import-file" type="file" accept=".csv,.json,.txt" hidden />
@@ -1857,12 +1757,12 @@ function openImportModal() {
 
   document.getElementById('tpl-csv-btn').addEventListener('click', () => {
     downloadImportTemplate('csv');
-    showToast('Plantilla CSV descargada.');
+    notify('Plantilla CSV descargada.');
   });
 
   document.getElementById('tpl-json-btn').addEventListener('click', () => {
     downloadImportTemplate('json');
-    showToast('Plantilla JSON descargada.');
+    notify('Plantilla JSON descargada.');
   });
 
   const processFile = async (file) => {
@@ -1876,8 +1776,8 @@ function openImportModal() {
         ${summary.added} agregados, ${summary.updated} actualizados${summary.skipped ? `, ${summary.skipped} omitidos` : ''}.
       `;
       resultBox.hidden = false;
-      renderCurrentModule();
-      showToast(`Importación ${format}: ${summary.added} nuevos, ${summary.updated} actualizados.`);
+      renderCurrentModule(false);
+      notify(`Importación ${format}: ${summary.added} nuevos, ${summary.updated} actualizados.`);
     } catch (err) {
       errorBox.textContent = err.message || 'No se pudo leer el archivo seleccionado.';
       errorBox.hidden = false;
@@ -1913,10 +1813,6 @@ function openImportModal() {
   });
 }
 
-/* ==========================================================================
-   Exportaciones multiformato (CSV / Excel .xls / JSON / PDF)
-   ========================================================================== */
-
 function handleExportStock(format) {
   const rubro = getCurrentRubro();
   const rows = getFilteredProducts();
@@ -1949,7 +1845,7 @@ function handleExportStock(format) {
     });
   }
 
-  showToast(`Inventario exportado en formato ${format.toUpperCase()}.`);
+  notify(`Inventario exportado en formato ${format.toUpperCase()}.`);
 }
 
 function handleExportSales(format) {
@@ -1983,7 +1879,7 @@ function handleExportSales(format) {
     });
   }
 
-  showToast(`Ventas exportadas en formato ${format.toUpperCase()}.`);
+  notify(`Ventas exportadas en formato ${format.toUpperCase()}.`);
 }
 
 function handleExportSingleSalePdf(saleId) {
@@ -2028,7 +1924,7 @@ function handleExportSingleSalePdf(saleId) {
       `Total abonado: ${formatARS(sale.total)}`
     ]
   });
-  showToast(`Comprobante ${sale.id} descargado en PDF.`);
+  notify(`Comprobante ${sale.id} descargado en PDF.`);
 }
 
 function handleExportContacts(format) {
@@ -2058,21 +1954,33 @@ function handleExportContacts(format) {
     });
   }
 
-  showToast(`Contactos exportados en formato ${format.toUpperCase()}.`);
+  notify(`Contactos exportados en formato ${format.toUpperCase()}.`);
 }
 
-/* ==========================================================================
-   Enrutamiento interno y delegación de eventos
-   ========================================================================== */
+function resetUiFilters() {
+  uiState.stockSearch = '';
+  uiState.stockCategory = 'Todas';
+  uiState.stockOnlyLow = false;
+  uiState.salesSearch = '';
+  uiState.salesPayment = 'Todos';
+  uiState.contactsSearch = '';
+  uiState.contactsType = 'Todos';
+  uiState.saleDraft = {
+    cliente: 'Consumidor Final',
+    productId: '',
+    cantidad: 1,
+    medioPago: 'Efectivo'
+  };
+}
 
 function renderCurrentModule(animate = false) {
   updateSidebarChrome();
-  if (uiState.activeModule === 'resumen') renderResumenModule();
+  if (uiState.activeModule === 'resumen') renderResumenModule(animate);
   else if (uiState.activeModule === 'stock') renderStockModule();
   else if (uiState.activeModule === 'ventas') renderVentasModule();
   else if (uiState.activeModule === 'contactos') renderContactosModule();
   if (animate) {
-    triggerViewAnimate(dom.main);
+    triggerViewTransition(dom.main);
   }
 }
 
@@ -2119,8 +2027,8 @@ function handleMainClick(event) {
     uiState.flashProductIds.add(product.id);
     uiState.flashResumenKpi = true;
     persistState();
-    renderCurrentModule();
-    showToast(`Reposición registrada: ${product.nombre} (+10 u., stock actual: ${product.stock}).`);
+    renderCurrentModule(false);
+    notify(`Reposición registrada: ${product.nombre} (+10 u., stock actual: ${product.stock}).`);
     return;
   }
 
@@ -2135,7 +2043,7 @@ function handleMainClick(event) {
     persistState();
     updateSidebarChrome();
     refreshStockTableOnly();
-    showToast(`Stock de ${product.sku} ajustado a ${product.stock} u.`);
+    notify(`Stock de ${product.sku} ajustado a ${product.stock} u.`);
     return;
   }
 
@@ -2159,8 +2067,8 @@ function handleMainClick(event) {
       () => {
         rubro.products = rubro.products.filter((p) => p.id !== id);
         persistState();
-        renderCurrentModule();
-        showToast(`Artículo ${product.sku} eliminado.`);
+        renderCurrentModule(false);
+        notify(`Artículo ${product.sku} eliminado.`);
       }
     );
     return;
@@ -2197,8 +2105,8 @@ function handleMainClick(event) {
         const restored = restoreStockFromSale(rubro, sale);
         rubro.sales = rubro.sales.filter((s) => s.id !== id);
         persistState();
-        renderCurrentModule();
-        showToast(
+        renderCurrentModule(false);
+        notify(
           restored > 0
             ? `Venta ${sale.id} anulada. Se repusieron ${restored} u. al inventario.`
             : `Venta ${sale.id} anulada del historial.`
@@ -2228,8 +2136,8 @@ function handleMainClick(event) {
       () => {
         rubro.contacts = rubro.contacts.filter((c) => c.id !== id);
         persistState();
-        renderCurrentModule();
-        showToast(`Contacto ${contact.nombre} eliminado.`);
+        renderCurrentModule(false);
+        notify(`Contacto ${contact.nombre} eliminado.`);
       }
     );
     return;
@@ -2247,39 +2155,25 @@ function handleMainClick(event) {
  * - El DOM de `demos/gestion-web.html` se encuentra cargado con sus controles principales.
  *
  * Postcondiciones:
- * - Restaura el estado guardado (o inicial), renderiza el módulo activo y habilita navegación,
- *   cambio de rubro, restauración de datos demo y cierre de modales con Escape.
+ * - Restaura el estado guardado (o inicial), renderiza el módulo activo sin retraso inicial
+ *   y habilita navegación, cambio de rubro, restauración de datos demo y cierre de modales con Escape.
  */
 function init() {
   appState = ensureValidState(loadDemoState(STORAGE_KEY, createInitialState));
   hydrateStaticWhatsAppLinks();
 
   dom.navButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      switchModule(btn.dataset.module);
-    });
+    btn.addEventListener('click', () => switchModule(btn.dataset.module));
   });
 
   dom.rubroSelect.addEventListener('change', (e) => {
     const nextRubro = e.target.value;
     if (!RUBRO_PRESETS[nextRubro]) return;
     appState.activeRubro = nextRubro;
-    uiState.stockSearch = '';
-    uiState.stockCategory = 'Todas';
-    uiState.stockOnlyLow = false;
-    uiState.salesSearch = '';
-    uiState.salesPayment = 'Todos';
-    uiState.contactsSearch = '';
-    uiState.contactsType = 'Todos';
-    uiState.saleDraft = {
-      cliente: 'Consumidor Final',
-      productId: '',
-      cantidad: 1,
-      medioPago: 'Efectivo'
-    };
+    resetUiFilters();
     persistState();
     renderCurrentModule(true);
-    showToast(`Rubro cambiado a ${getCurrentRubro().label}.`);
+    notify(`Rubro cambiado a ${getCurrentRubro().label}.`);
   });
 
   dom.resetBtn.addEventListener('click', () => {
@@ -2291,16 +2185,10 @@ function init() {
         const currentRubroId = appState.activeRubro;
         appState = resetDemoState(STORAGE_KEY, createInitialState);
         appState.activeRubro = currentRubroId;
+        resetUiFilters();
         persistState();
-        uiState.stockSearch = '';
-        uiState.stockCategory = 'Todas';
-        uiState.stockOnlyLow = false;
-        uiState.salesSearch = '';
-        uiState.salesPayment = 'Todos';
-        uiState.contactsSearch = '';
-        uiState.contactsType = 'Todos';
         renderCurrentModule(true);
-        showToast('Datos de demostración restaurados.');
+        notify('Datos de demostración restaurados.');
       }
     );
   });
