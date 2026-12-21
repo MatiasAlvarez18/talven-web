@@ -1,33 +1,21 @@
 /**
- * Controlador interactivo del sitio institucional adaptable por rubro (Demo Web 02 — TALVEN).
- * Adapta de forma integral el formato visual por profesión (Fintech Advisory, Clínica Bento,
- * Estudio Editorial Split y Firma Jurídica Dark-Prestige), estimador con cifras rodantes animadas
- * y asistente de reserva en 3 pasos con confirmación SVG y envío por WhatsApp.
+ * Controlador del sitio institucional adaptable por rubro (Demo Web 02 — TALVEN).
+ * Gestiona cuatro arquitecturas profesionales distintas, estimador en vivo con cifras animadas
+ * y asistente interactivo de reserva en 3 pasos con persistencia local y envío por WhatsApp.
  */
 
 import { loadDemoState, resetDemoState, saveDemoState } from './storage.js';
+import { escapeHtml, showToast, animateNumber } from './ui.js';
 import { buildWhatsAppUrl, hydrateStaticWhatsAppLinks } from '../utils/whatsapp.js';
 
 const STORAGE_PREFIX = 'web_institucional_rubro_v3_';
 const ACTIVE_RUBRO_KEY = 'web_institucional_active_rubro_v3';
 const DEFAULT_RUBRO_ID = 'contable';
 
-function escapeHtml(text) {
-  return String(text)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
 function formatArs(amount) {
   return `$ ${Math.round(Number(amount) || 0).toLocaleString('es-AR')}`;
 }
 
-/**
- * Devuelve un SVG minimalista para las tarjetas bento de especialidades odontológicas.
- */
 function getClinicIconSvg(index) {
   const icons = [
     '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3L19 6.5V12.5C19 16.8 15.8 20.1 12 21C8.2 20.1 5 16.8 5 12.5V6.5L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.5 12L11.2 13.7L14.8 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -42,7 +30,7 @@ export const RUBRO_PROFILES = Object.freeze({
   contable: {
     id: 'contable',
     theme: 'contable',
-    layout: 'fintech',
+    layout: 'swiss',
     codePrefix: 'EVA',
     brandMark: 'EVA',
     brandName: 'Estudio Vera & Asociados',
@@ -50,21 +38,22 @@ export const RUBRO_PROFILES = Object.freeze({
     rubroLabel: 'Estudio Contable y Fiscal',
     navEstimatorLabel: 'Estimador de abono',
     navBookingLabel: 'Reservar consulta',
-    heroEyebrow: 'Asesoría Contable y Fiscal · CABA y GBA',
+    heroKicker: 'Asesoría Contable y Fiscal · CABA y GBA',
     heroTitle: 'Orden contable y previsibilidad fiscal para tomar mejores decisiones.',
     heroLead:
       'Acompañamos a profesionales independientes, pymes y sociedades con liquidación mensual clara, alertas tempranas de vencimientos y tableros comprensibles.',
     heroCtaPrimary: 'Estimar abono mensual',
     heroCtaSecondary: 'Reservar consulta online',
     heroImage: '../assets/images/demos/inst-contable.jpg',
-    heroImageAlt: 'Sala ejecutiva moderna de Estudio Vera & Asociados con documentación financiera',
+    heroImageAlt: 'Sala ejecutiva de Estudio Vera & Asociados con documentación financiera',
+    heroCaption: 'Oficinas en Microcentro · Atención presencial y virtual',
     credentials: [
       { k: 'Trayectoria', v: '+14 años en pymes y servicios' },
       { k: 'Matriculación', v: 'CPCECABA · Tomo 392' },
       { k: 'Respuesta', v: 'Menos de 24 h hábiles' },
       { k: 'Atención', v: 'Presencial CABA y virtual' }
     ],
-    servicesEyebrow: 'Áreas de práctica',
+    servicesKicker: 'Áreas de práctica',
     servicesTitle: 'Servicios contables estructurados por etapa.',
     servicesLead:
       'Cada plan combina cumplimiento impositivo al día, seguimiento preventivo y trato directo con un contador asignado.',
@@ -127,7 +116,7 @@ export const RUBRO_PROFILES = Object.freeze({
       }
     ],
     estimator: {
-      eyebrow: 'Honorarios transparentes',
+      kicker: 'Honorarios transparentes',
       title: 'Estimador de abono mensual en vivo',
       lead: 'Ajustá encuadre fiscal, comprobantes y nómina para ver el rango mensual actualizado al instante.',
       outputKicker: 'Abono mensual referencial',
@@ -192,7 +181,7 @@ export const RUBRO_PROFILES = Object.freeze({
       }
     },
     booking: {
-      eyebrow: 'Agenda de diagnóstico',
+      kicker: 'Agenda de diagnóstico',
       title: 'Reservá tu primera consulta en 3 pasos',
       lead: 'Elegí el tema, la fecha disponible y tus datos. Recibís tu código de turno al instante.',
       types: [
@@ -214,7 +203,7 @@ export const RUBRO_PROFILES = Object.freeze({
   salud: {
     id: 'salud',
     theme: 'salud',
-    layout: 'bento',
+    layout: 'clinic',
     codePrefix: 'CDA',
     brandMark: 'CDA',
     brandName: 'Centro Dental Alvear',
@@ -222,7 +211,7 @@ export const RUBRO_PROFILES = Object.freeze({
     rubroLabel: 'Consultorio Odontológico',
     navEstimatorLabel: 'Presupuesto',
     navBookingLabel: 'Pedir turno online',
-    heroEyebrow: 'Clínica Odontológica Digital · Recoleta',
+    heroKicker: 'Clínica Odontológica Digital · Recoleta',
     heroTitle: 'Odontología serena, precisa y diagnóstico 3D desde la primera visita.',
     heroLead:
       'Combinamos prevención, ortodoncia invisible e implantología guiada con escáner intraoral sin moldes molestos. Pedí tu turno en menos de un minuto.',
@@ -230,13 +219,14 @@ export const RUBRO_PROFILES = Object.freeze({
     heroCtaSecondary: 'Pedir turno online',
     heroImage: '../assets/images/demos/inst-salud.jpg',
     heroImageAlt: 'Consultorio odontológico luminoso y moderno de Centro Dental Alvear',
+    heroCaption: '',
     credentials: [
       { k: 'Equipo clínico', v: '6 especialistas matriculados' },
       { k: 'Tecnología', v: 'Escáner intraoral 3D propio' },
       { k: 'Puntualidad', v: 'Turnos programados sin espera' },
       { k: 'Coberturas', v: 'OSDE, Swiss Medical y Particular' }
     ],
-    servicesEyebrow: 'Especialidades clínicas',
+    servicesKicker: 'Especialidades clínicas',
     servicesTitle: 'Atención integral en un entorno luminoso y tranquilo.',
     servicesLead:
       'Cada especialidad cuenta con diagnóstico fotográfico digital y plan de tratamiento escrito antes de empezar.',
@@ -279,7 +269,7 @@ export const RUBRO_PROFILES = Object.freeze({
       }
     ],
     estimator: {
-      eyebrow: 'Orientación de aranceles',
+      kicker: 'Orientación de aranceles',
       title: 'Simulador orientativo de tratamiento',
       lead: 'Seleccioná tu cobertura, especialidad y alcance para ver un rango de referencia antes de tu turno.',
       outputKicker: 'Rango orientativo de atención',
@@ -341,7 +331,7 @@ export const RUBRO_PROFILES = Object.freeze({
       }
     },
     booking: {
-      eyebrow: 'Turnos online',
+      kicker: 'Turnos online',
       title: 'Reservá tu turno en 3 simples pasos',
       lead: 'Elegí el motivo de visita, la franja disponible y confirmá tu turno en segundos.',
       types: [
@@ -363,7 +353,7 @@ export const RUBRO_PROFILES = Object.freeze({
   arquitectura: {
     id: 'arquitectura',
     theme: 'arquitectura',
-    layout: 'split',
+    layout: 'arch',
     codePrefix: 'MO',
     brandMark: 'M+O',
     brandName: 'Méndez + Obra',
@@ -371,7 +361,7 @@ export const RUBRO_PROFILES = Object.freeze({
     rubroLabel: 'Estudio de Arquitectura',
     navEstimatorLabel: 'Honorarios',
     navBookingLabel: 'Agendar reunión',
-    heroEyebrow: 'Arquitectura, Proyecto y Obra · CABA y Zona Norte',
+    heroKicker: 'Arquitectura, Proyecto y Obra · CABA y Zona Norte',
     heroTitle: 'Espacios honestos, documentación precisa y control real de obra.',
     heroLead:
       'Proyectamos viviendas unifamiliares, reformas integrales y locales comerciales cuidando luz natural, materialidad y presupuesto desde el primer croquis.',
@@ -379,13 +369,14 @@ export const RUBRO_PROFILES = Object.freeze({
     heroCtaSecondary: 'Agendar entrevista técnica',
     heroImage: '../assets/images/demos/inst-arquitectura.jpg',
     heroImageAlt: 'Estudio de arquitectura Méndez + Obra con maquetas, hormigón visto y planos',
+    heroCaption: 'Estudio Palermo · Legajo ejecutivo y dirección de obra',
     credentials: [
       { k: 'Superficie', v: '+42.000 m2 construidos' },
       { k: 'Matrícula', v: 'CPAU · Matrícula 28.410' },
       { k: 'Alcance', v: 'Proyecto, legajo y dirección' },
       { k: 'Presupuesto', v: 'Control semanal por etapas' }
     ],
-    servicesEyebrow: 'Alcances del estudio',
+    servicesKicker: 'Alcances del estudio',
     servicesTitle: 'Acompañamiento técnico de principio a fin.',
     servicesLead:
       'Cada encargo se documenta con precisión ejecutiva para cotizar gremios con transparencia y sostener la calidad en obra.',
@@ -448,7 +439,7 @@ export const RUBRO_PROFILES = Object.freeze({
       }
     ],
     estimator: {
-      eyebrow: 'Cálculo por m2 y alcance',
+      kicker: 'Cálculo por m2 y alcance',
       title: 'Estimador de honorarios de arquitectura',
       lead: 'Indicá el tipo de intervención, la superficie aproximada y el alcance profesional para obtener una referencia inicial.',
       outputKicker: 'Honorarios estimados del encargo',
@@ -510,7 +501,7 @@ export const RUBRO_PROFILES = Object.freeze({
       }
     },
     booking: {
-      eyebrow: 'Entrevista de proyecto',
+      kicker: 'Entrevista de proyecto',
       title: 'Agendá tu entrevista técnica inicial',
       lead: 'Contanos sobre tu lote, inmueble o local. Revisamos factibilidad, plazos y alcance sin compromiso.',
       types: [
@@ -532,7 +523,7 @@ export const RUBRO_PROFILES = Object.freeze({
   juridico: {
     id: 'juridico',
     theme: 'juridico',
-    layout: 'prestige',
+    layout: 'editorial',
     codePrefix: 'RS',
     brandMark: 'R&S',
     brandName: 'Ríos & Socios',
@@ -540,7 +531,7 @@ export const RUBRO_PROFILES = Object.freeze({
     rubroLabel: 'Estudio Jurídico',
     navEstimatorLabel: 'Honorarios',
     navBookingLabel: 'Agendar consulta',
-    heroEyebrow: 'Abogados · Buenos Aires y Jurisdicción Federal',
+    heroKicker: 'Abogados · Buenos Aires y Jurisdicción Federal',
     heroTitle: 'Criterio jurídico preventivo para proteger acuerdos, marcas y patrimonio.',
     heroLead:
       'Asesoramos a socios, pymes y empresas consolidadas en derecho societario, contratos comerciales, laboral preventivo y propiedad intelectual con estricta confidencialidad.',
@@ -548,13 +539,14 @@ export const RUBRO_PROFILES = Object.freeze({
     heroCtaSecondary: 'Reservar entrevista confidencial',
     heroImage: '../assets/images/demos/inst-juridico.jpg',
     heroImageAlt: 'Despacho jurídico sobrio de Ríos & Socios con biblioteca y madera noble',
+    heroCaption: 'Despacho Tribunales · Entrevistas confidenciales con acuerdo NDA',
     credentials: [
       { k: 'Matriculación', v: 'CPACF · Tomo 104 Folio 812' },
       { k: 'Experiencia', v: '+18 años en derecho empresario' },
       { k: 'Enfoque', v: 'Prevención y resolución ágil' },
       { k: 'Confidencialidad', v: 'Acuerdo NDA disponible al inicio' }
     ],
-    servicesEyebrow: 'Prácticas legales',
+    servicesKicker: 'Índice de prácticas',
     servicesTitle: 'Asesoramiento especializado para empresas y patrimonio.',
     servicesLead:
       'Cada consulta entrega un mapa concreto de riesgos, alternativas prácticas y presupuesto cerrado por escrito.',
@@ -617,7 +609,7 @@ export const RUBRO_PROFILES = Object.freeze({
       }
     ],
     estimator: {
-      eyebrow: 'Previsibilidad en honorarios',
+      kicker: 'Previsibilidad en honorarios',
       title: 'Estimador orientativo de honorarios legales',
       lead: 'Indicá tu perfil, área de práctica y alcance para ver una referencia antes de coordinar la entrevista.',
       outputKicker: 'Honorarios legales orientativos',
@@ -685,7 +677,7 @@ export const RUBRO_PROFILES = Object.freeze({
       }
     },
     booking: {
-      eyebrow: 'Entrevista confidencial',
+      kicker: 'Entrevista confidencial',
       title: 'Coordiná tu consulta legal en 3 pasos',
       lead: 'Seleccioná el área, el horario que prefieras y recibí confirmación inmediata con estricta reserva.',
       types: [
@@ -709,20 +701,11 @@ const state = {
   rubroId: DEFAULT_RUBRO_ID,
   estimator: { g1: '', g2: '', rangeVal: 0, addon1: false, addon2: false },
   wizardStep: 1,
-  booking: {
-    type: '',
-    modality: '',
-    dateKey: '',
-    dateLabel: '',
-    slot: ''
-  },
+  booking: { type: '', modality: '', dateKey: '', dateLabel: '', slot: '' },
   bookings: [],
   lastReceipt: null
 };
 
-let toastTimer = null;
-let activeHeroSlot = 'a';
-let priceAnimFrame = null;
 let displayedMin = 0;
 let displayedMax = 0;
 let upcomingDaysCache = [];
@@ -731,25 +714,18 @@ function getActiveProfile() {
   return RUBRO_PROFILES[state.rubroId] || RUBRO_PROFILES[DEFAULT_RUBRO_ID];
 }
 
-function showToast(message) {
-  const el = document.getElementById('demo-toast');
-  if (!el) return;
-  el.textContent = message;
-  el.hidden = false;
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => {
-    el.hidden = true;
-  }, 2600);
+function notify(message) {
+  showToast(document.getElementById('demo-toast'), message, 2600);
 }
 
 /**
- * Genera los próximos 5 días hábiles (lunes a viernes) a partir de mañana en formato argentino.
+ * Genera los próximos días hábiles (lunes a viernes) a partir de mañana.
  *
  * Precondiciones:
- * - El reloj del navegador es válido.
+ * - `count` es un entero positivo.
  *
  * Postcondiciones:
- * - Devuelve un arreglo de 5 objetos `{ key, weekday, dayNum, monthShort, fullLabel }`.
+ * - Devuelve un arreglo de días `{ key, weekday, dayNum, monthShort, fullLabel }`.
  */
 function generateUpcomingBusinessDays(count = 5) {
   const weekdays = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -777,120 +753,23 @@ function generateUpcomingBusinessDays(count = 5) {
   return days;
 }
 
-/**
- * Anima de forma suave y progresiva el rango de precios del estimador (rolling numbers).
- *
- * Precondiciones:
- * - `targetMin` y `targetMax` son números no negativos; existe `#est-price-range` en el DOM.
- *
- * Postcondiciones:
- * - Interpola visualmente los valores desde la cifra previa hasta el nuevo rango en ~360 ms.
- */
-function animatePriceRange(targetMin, targetMax, immediate = false) {
-  const el = document.getElementById('est-price-range');
-  if (!el) return;
-
-  if (priceAnimFrame) {
-    window.cancelAnimationFrame(priceAnimFrame);
-    priceAnimFrame = null;
-  }
-
-  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (immediate || prefersReduced || (displayedMin === 0 && displayedMax === 0)) {
-    displayedMin = targetMin;
-    displayedMax = targetMax;
-    el.textContent = `${formatArs(targetMin)} – ${formatArs(targetMax)}`;
-    return;
-  }
-
-  const startMin = displayedMin;
-  const startMax = displayedMax;
-  const duration = 360;
-  const startTime = performance.now();
-
-  const step = (now) => {
-    const progress = Math.min(1, (now - startTime) / duration);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    const curMin = Math.round((startMin + (targetMin - startMin) * eased) / 500) * 500;
-    const curMax = Math.round((startMax + (targetMax - startMax) * eased) / 500) * 500;
-    displayedMin = progress >= 1 ? targetMin : curMin;
-    displayedMax = progress >= 1 ? targetMax : curMax;
-    el.textContent = `${formatArs(displayedMin)} – ${formatArs(displayedMax)}`;
-
-    if (progress < 1) {
-      priceAnimFrame = window.requestAnimationFrame(step);
-    } else {
-      priceAnimFrame = null;
-    }
-  };
-
-  priceAnimFrame = window.requestAnimationFrame(step);
-}
-
-/**
- * Realiza un crossfade suave entre las capas fotográficas del hero institucional.
- *
- * Precondiciones:
- * - Existen `#inst-hero-photo-a` y `#inst-hero-photo-b` en el DOM.
- *
- * Postcondiciones:
- * - Muestra la fotografía real del rubro activo sin saltos visuales.
- */
-function transitionHeroPhoto(imageSrc, imageAlt) {
-  const imgA = document.getElementById('inst-hero-photo-a');
-  const imgB = document.getElementById('inst-hero-photo-b');
-  if (!imgA || !imgB) return;
-
-  const currentImg = activeHeroSlot === 'a' ? imgA : imgB;
-  const nextImg = activeHeroSlot === 'a' ? imgB : imgA;
-
-  if (currentImg.getAttribute('src') === imageSrc) {
-    currentImg.alt = imageAlt;
-    currentImg.classList.add('is-active');
-    nextImg.classList.remove('is-active');
-    return;
-  }
-
-  nextImg.src = imageSrc;
-  nextImg.alt = imageAlt;
-
-  const activate = () => {
-    nextImg.classList.add('is-active');
-    currentImg.classList.remove('is-active');
-    activeHeroSlot = activeHeroSlot === 'a' ? 'b' : 'a';
-  };
-
-  if (nextImg.complete) {
-    activate();
-  } else {
-    nextImg.addEventListener('load', activate, { once: true });
-    nextImg.addEventListener('error', activate, { once: true });
-  }
-}
-
-/**
- * Carga las reservas persistidas del rubro profesional desde localStorage.
- *
- * Precondiciones:
- * - `rubroId` existe en `RUBRO_PROFILES`.
- *
- * Postcondiciones:
- * - Actualiza `state.bookings` con la lista validada del rubro activo.
- */
 function loadRubroBookings(rubroId) {
   const saved = loadDemoState(STORAGE_PREFIX + rubroId, () => ({ bookings: [] }));
   state.bookings = Array.isArray(saved.bookings) ? saved.bookings : [];
 }
 
-/**
- * Guarda las reservas actuales del rubro profesional en localStorage.
- */
 function persistRubroBookings() {
   saveDemoState(STORAGE_PREFIX + state.rubroId, { bookings: state.bookings });
 }
 
 /**
- * Renderiza la identidad, barra interna, hero full-bleed y trust strip del rubro activo.
+ * Actualiza identidad visual, cabecera del rubro, fotografía y barra de credenciales.
+ *
+ * Precondiciones:
+ * - `state.rubroId` apunta a una entrada válida de `RUBRO_PROFILES`.
+ *
+ * Postcondiciones:
+ * - Refleja `data-theme`, textos, foto real del rubro y credenciales en el DOM.
  */
 function renderIdentity() {
   const profile = getActiveProfile();
@@ -910,22 +789,23 @@ function renderIdentity() {
   setText('nav-estimator-link', profile.navEstimatorLabel);
   setText('nav-booking-link', profile.navBookingLabel);
 
-  setText('hero-eyebrow', profile.heroEyebrow);
+  setText('hero-kicker', profile.heroKicker);
   setText('hero-title', profile.heroTitle);
   setText('hero-lead', profile.heroLead);
   setText('hero-cta-primary', profile.heroCtaPrimary);
   setText('hero-cta-secondary', profile.heroCtaSecondary);
+  setText('inst-hero-caption', profile.heroCaption);
 
-  setText('services-eyebrow', profile.servicesEyebrow);
+  setText('services-kicker', profile.servicesKicker);
   setText('services-title', profile.servicesTitle);
   setText('services-lead', profile.servicesLead);
 
-  setText('estimator-eyebrow', profile.estimator.eyebrow);
+  setText('estimator-kicker', profile.estimator.kicker);
   setText('estimator-title', profile.estimator.title);
   setText('estimator-lead', profile.estimator.lead);
   setText('est-output-kicker', profile.estimator.outputKicker);
 
-  setText('booking-eyebrow', profile.booking.eyebrow);
+  setText('booking-kicker', profile.booking.kicker);
   setText('booking-title', profile.booking.title);
   setText('booking-lead', profile.booking.lead);
   setText('client-extra-label', profile.booking.extraLabel);
@@ -933,7 +813,11 @@ function renderIdentity() {
   const extraInput = document.getElementById('client-extra');
   if (extraInput) extraInput.placeholder = profile.booking.extraPlaceholder;
 
-  transitionHeroPhoto(profile.heroImage, profile.heroImageAlt);
+  const heroPhoto = document.getElementById('inst-hero-photo');
+  if (heroPhoto) {
+    heroPhoto.src = profile.heroImage;
+    heroPhoto.alt = profile.heroImageAlt;
+  }
 
   const trustStrip = document.getElementById('hero-trust-strip');
   if (trustStrip) {
@@ -955,7 +839,7 @@ function renderIdentity() {
       profile.brandName
     )}</strong> — Firma profesional ficticia (${escapeHtml(
       profile.rubroLabel
-    )}). Cambiá el rubro desde la barra superior para ver una arquitectura y estética completamente distintas.`;
+    )}). Cambiá el rubro desde la barra superior para ver otra arquitectura y formato visual.`;
   }
 
   const topbarCta = document.getElementById('topbar-talven-cta');
@@ -963,20 +847,20 @@ function renderIdentity() {
     topbarCta.setAttribute(
       'href',
       buildWhatsAppUrl(
-        `Hola equipo de TALVEN, probé la demo institucional con el ejemplo "${profile.brandName}" (${profile.rubroLabel}) y quiero una web así para mi estudio o consultorio.`
+        `Hola equipo de TALVEN, probé la demo institucional con "${profile.brandName}" (${profile.rubroLabel}) y quiero una web así para mi estudio o consultorio.`
       )
     );
   }
 }
 
 /**
- * Renderiza la sección de servicios utilizando una arquitectura visual distinta para cada profesión.
+ * Renderiza los servicios utilizando una estructura visual diferente para cada rubro.
  *
  * Precondiciones:
- * - Existe `#services-showcase` en el DOM y `profile.layout` es `'bento' | 'split' | 'fintech' | 'prestige'`.
+ * - Existe `#services-showcase` en el DOM y `profile.layout` es `'swiss' | 'clinic' | 'arch' | 'editorial'`.
  *
  * Postcondiciones:
- * - Inyecta el layout específico de la profesión con botones que precargan el estimador o la reserva.
+ * - Inserta las áreas de práctica con acciones que precargan el estimador o la reserva.
  */
 function renderServicesShowcase() {
   const container = document.getElementById('services-showcase');
@@ -984,21 +868,21 @@ function renderServicesShowcase() {
 
   const profile = getActiveProfile();
 
-  if (profile.layout === 'bento') {
+  if (profile.layout === 'clinic') {
     container.innerHTML = `
-      <div class="services-bento">
+      <div class="services-clinic">
         ${profile.services
           .map(
             (svc, idx) => `
-            <article class="bento-svc-card">
-              <div class="bento-svc-card__top">
-                <span class="bento-svc-card__icon">${getClinicIconSvg(idx)}</span>
-                <span class="bento-svc-card__code">${escapeHtml(svc.code)}</span>
+            <article class="clinic-svc-card">
+              <div class="clinic-svc-card__top">
+                <span class="clinic-svc-card__icon">${getClinicIconSvg(idx)}</span>
+                <span class="clinic-svc-card__code">${escapeHtml(svc.code)}</span>
               </div>
-              <h3 class="bento-svc-card__title">${escapeHtml(svc.title)}</h3>
-              <p class="bento-svc-card__desc">${escapeHtml(svc.desc)}</p>
-              <div class="svc-chips">
-                ${svc.deliverables.map((d) => `<span class="svc-chip">${escapeHtml(d)}</span>`).join('')}
+              <h3 class="clinic-svc-card__title">${escapeHtml(svc.title)}</h3>
+              <p class="clinic-svc-card__desc">${escapeHtml(svc.desc)}</p>
+              <div class="clinic-chips">
+                ${svc.deliverables.map((d) => `<span class="clinic-chip">${escapeHtml(d)}</span>`).join('')}
               </div>
               <div class="svc-card-actions">
                 <button class="inst-btn inst-btn--brand inst-btn--sm" type="button" data-svc-estimate="${escapeHtml(svc.id)}">
@@ -1017,18 +901,18 @@ function renderServicesShowcase() {
     return;
   }
 
-  if (profile.layout === 'split') {
+  if (profile.layout === 'arch') {
     container.innerHTML = `
-      <div class="services-split">
+      <div class="services-arch">
         ${profile.services
           .map(
             (svc, idx) => `
-            <article class="split-svc-row ${idx % 2 === 1 ? 'split-svc-row--dark' : ''}">
+            <article class="arch-svc-row ${idx % 2 === 1 ? 'arch-svc-row--dark' : ''}">
               <div>
-                <div class="split-svc-row__num">${escapeHtml(svc.code)}</div>
-                <h3 class="split-svc-row__title">${escapeHtml(svc.title)}</h3>
-                <p class="split-svc-row__desc">${escapeHtml(svc.desc)}</p>
-                <div class="svc-card-actions" style="margin-top: 1.4rem">
+                <div class="arch-svc-row__num">${escapeHtml(svc.code)}</div>
+                <h3 class="arch-svc-row__title">${escapeHtml(svc.title)}</h3>
+                <p class="arch-svc-row__desc">${escapeHtml(svc.desc)}</p>
+                <div class="svc-card-actions arch-svc-row__actions">
                   <button class="inst-btn inst-btn--brand inst-btn--sm" type="button" data-svc-estimate="${escapeHtml(svc.id)}">
                     Calcular por m2
                   </button>
@@ -1037,11 +921,9 @@ function renderServicesShowcase() {
                   </button>
                 </div>
               </div>
-              <div>
-                <ul class="split-svc-list">
-                  ${svc.deliverables.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}
-                </ul>
-              </div>
+              <ul class="svc-list-bullets">
+                ${svc.deliverables.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}
+              </ul>
             </article>
           `
           )
@@ -1051,29 +933,29 @@ function renderServicesShowcase() {
     return;
   }
 
-  if (profile.layout === 'prestige') {
+  if (profile.layout === 'editorial') {
     container.innerHTML = `
-      <div class="services-prestige">
+      <div class="services-editorial">
         ${profile.services
           .map(
             (svc) => `
-            <article class="prestige-svc-card">
-              <div style="display: flex; justify-content: space-between; align-items: baseline">
-                <span class="prestige-svc-card__roman">${escapeHtml(svc.roman)}</span>
-                <span class="inst-field__label">${escapeHtml(svc.code)}</span>
-              </div>
-              <h3 class="prestige-svc-card__title">${escapeHtml(svc.title)}</h3>
-              <p class="bento-svc-card__desc">${escapeHtml(svc.desc)}</p>
-              <ul class="split-svc-list" style="margin-top: 0.25rem">
-                ${svc.deliverables.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}
-              </ul>
-              <div class="svc-card-actions">
-                <button class="inst-btn inst-btn--brand inst-btn--sm" type="button" data-svc-estimate="${escapeHtml(svc.id)}">
-                  Estimar honorarios
-                </button>
-                <button class="inst-btn inst-btn--outline inst-btn--sm" type="button" data-svc-book="${escapeHtml(svc.bookingType)}">
-                  Solicitar entrevista
-                </button>
+            <article class="editorial-svc-row">
+              <div class="editorial-svc-row__roman">${escapeHtml(svc.roman)}</div>
+              <div class="editorial-svc-row__body">
+                <span class="editorial-svc-row__code">${escapeHtml(svc.code)}</span>
+                <h3 class="editorial-svc-row__title">${escapeHtml(svc.title)}</h3>
+                <p class="editorial-svc-row__desc">${escapeHtml(svc.desc)}</p>
+                <ul class="svc-list-bullets">
+                  ${svc.deliverables.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}
+                </ul>
+                <div class="svc-card-actions">
+                  <button class="inst-btn inst-btn--brand inst-btn--sm" type="button" data-svc-estimate="${escapeHtml(svc.id)}">
+                    Estimar honorarios
+                  </button>
+                  <button class="inst-btn inst-btn--outline inst-btn--sm" type="button" data-svc-book="${escapeHtml(svc.bookingType)}">
+                    Solicitar entrevista
+                  </button>
+                </div>
               </div>
             </article>
           `
@@ -1084,23 +966,27 @@ function renderServicesShowcase() {
     return;
   }
 
-  // Default: Contable Fintech Advisory
+  // Formato Swiss corporate (Estudio Contable)
   container.innerHTML = `
-    <div class="services-fintech">
+    <div class="services-swiss">
       ${profile.services
         .map(
           (svc) => `
-          <article class="fintech-svc-card">
-            <div class="fintech-svc-card__meta">
-              <span class="inst-field__label">${escapeHtml(svc.code)}</span>
-              <span class="fintech-pill">${escapeHtml(svc.badge || 'Plan activo')}</span>
+          <article class="swiss-svc-row">
+            <div>
+              <div class="swiss-svc-row__meta">
+                <span class="swiss-svc-row__code">${escapeHtml(svc.code)}</span>
+                <span class="swiss-svc-row__badge">${escapeHtml(svc.badge || 'Plan activo')}</span>
+              </div>
+              <h3 class="swiss-svc-row__title">${escapeHtml(svc.title)}</h3>
             </div>
-            <h3 class="bento-svc-card__title">${escapeHtml(svc.title)}</h3>
-            <p class="bento-svc-card__desc">${escapeHtml(svc.desc)}</p>
-            <ul class="split-svc-list">
-              ${svc.deliverables.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}
-            </ul>
-            <div class="svc-card-actions">
+            <div>
+              <p class="swiss-svc-row__desc">${escapeHtml(svc.desc)}</p>
+              <ul class="svc-list-bullets">
+                ${svc.deliverables.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="swiss-svc-row__actions">
               <button class="inst-btn inst-btn--brand inst-btn--sm" type="button" data-svc-estimate="${escapeHtml(svc.id)}">
                 Simular en estimador
               </button>
@@ -1117,13 +1003,13 @@ function renderServicesShowcase() {
 }
 
 /**
- * Renderiza los controles del estimador y actualiza el panel de cálculo en tiempo real.
+ * Actualiza controles del estimador y anima suavemente el rango con `animateNumber`.
  *
  * Precondiciones:
- * - `state.estimator` contiene valores compatibles con el perfil activo.
+ * - `state.estimator` contiene valores válidos para el rubro activo.
  *
  * Postcondiciones:
- * - Actualiza botones segmentados, slider, desglose, entregables y dispara `animatePriceRange`.
+ * - Sincroniza botones, slider, desglose, entregables y cifras rodantes del rango.
  */
 function renderEstimator(immediatePrice = false) {
   const profile = getActiveProfile();
@@ -1145,11 +1031,7 @@ function renderEstimator(immediatePrice = false) {
     g1Wrap.innerHTML = cfg.g1Options
       .map(
         (opt) => `
-        <button
-          type="button"
-          class="seg-btn ${state.estimator.g1 === opt.id ? 'is-active' : ''}"
-          data-est-g1="${escapeHtml(opt.id)}"
-        >
+        <button type="button" class="seg-btn ${state.estimator.g1 === opt.id ? 'is-active' : ''}" data-est-g1="${escapeHtml(opt.id)}">
           ${escapeHtml(opt.label)}
         </button>
       `
@@ -1163,11 +1045,7 @@ function renderEstimator(immediatePrice = false) {
     g2Wrap.innerHTML = cfg.g2Options
       .map(
         (opt) => `
-        <button
-          type="button"
-          class="seg-btn ${state.estimator.g2 === opt.id ? 'is-active' : ''}"
-          data-est-g2="${escapeHtml(opt.id)}"
-        >
+        <button type="button" class="seg-btn ${state.estimator.g2 === opt.id ? 'is-active' : ''}" data-est-g2="${escapeHtml(opt.id)}">
           ${escapeHtml(opt.label)}
         </button>
       `
@@ -1191,7 +1069,15 @@ function renderEstimator(immediatePrice = false) {
   if (addon2) addon2.checked = Boolean(state.estimator.addon2);
 
   const result = cfg.calculate(state.estimator);
-  animatePriceRange(result.min, result.max, immediatePrice);
+  const minEl = document.getElementById('est-price-min');
+  const maxEl = document.getElementById('est-price-max');
+  const roundStep = (val) => formatArs(Math.round(val / 500) * 500);
+  const duration = immediatePrice || (displayedMin === 0 && displayedMax === 0) ? 0 : 360;
+
+  animateNumber(minEl, displayedMin, result.min, (v) => (v === result.min ? formatArs(result.min) : roundStep(v)), duration);
+  animateNumber(maxEl, displayedMax, result.max, (v) => (v === result.max ? formatArs(result.max) : roundStep(v)), duration);
+  displayedMin = result.min;
+  displayedMax = result.max;
 
   setText('est-price-note', result.unitNote);
 
@@ -1216,13 +1102,13 @@ function renderEstimator(immediatePrice = false) {
 }
 
 /**
- * Cambia el paso visible del asistente de reserva con animación direccional y actualiza el progreso.
+ * Cambia el paso activo del asistente de reserva con transición direccional.
  *
  * Precondiciones:
  * - `targetStep` es `1`, `2`, `3` o `'done'`.
  *
  * Postcondiciones:
- * - Oculta paneles inactivos, aplica animación de deslizamiento y actualiza el indicador visual superior.
+ * - Muestra solo el panel objetivo y actualiza la barra de progreso superior.
  */
 function setWizardStep(targetStep, direction = 'next') {
   state.wizardStep = targetStep;
@@ -1261,34 +1147,19 @@ function setWizardStep(targetStep, direction = 'next') {
   });
 
   if (targetStep === 3) {
-    renderWizardSummaryBar();
+    const bar = document.getElementById('wizard-summary-bar');
+    if (bar) {
+      bar.innerHTML = `
+        <strong>${escapeHtml(state.booking.type)}</strong>
+        <span>·</span>
+        <span>${escapeHtml(state.booking.modality)}</span>
+        <span>·</span>
+        <strong>${escapeHtml(state.booking.dateLabel)} a las ${escapeHtml(state.booking.slot)} h</strong>
+      `;
+    }
   }
 }
 
-/**
- * Renderiza el resumen compacto de la selección de pasos 1 y 2 en la cabecera del paso 3.
- */
-function renderWizardSummaryBar() {
-  const bar = document.getElementById('wizard-summary-bar');
-  if (!bar) return;
-  bar.innerHTML = `
-    <strong>${escapeHtml(state.booking.type)}</strong>
-    <span>·</span>
-    <span>${escapeHtml(state.booking.modality)}</span>
-    <span>·</span>
-    <strong>${escapeHtml(state.booking.dateLabel)} a las ${escapeHtml(state.booking.slot)} h</strong>
-  `;
-}
-
-/**
- * Renderiza los pasos 1 y 2 del asistente (motivo, modalidad, días hábiles y horarios disponibles).
- *
- * Precondiciones:
- * - `upcomingDaysCache` fue generado y el perfil activo posee listas de `types`, `modalities` y `slots`.
- *
- * Postcondiciones:
- * - Sincroniza las tarjetas clickeables y deshabilita franjas ya tomadas en la agenda guardada.
- */
 function renderWizardOptions() {
   const profile = getActiveProfile();
 
@@ -1297,11 +1168,7 @@ function renderWizardOptions() {
     typesGrid.innerHTML = profile.booking.types
       .map(
         (item) => `
-        <button
-          type="button"
-          class="wizard-choice-card ${state.booking.type === item.label ? 'is-selected' : ''}"
-          data-booking-type="${escapeHtml(item.label)}"
-        >
+        <button type="button" class="wizard-choice-card ${state.booking.type === item.label ? 'is-selected' : ''}" data-booking-type="${escapeHtml(item.label)}">
           <span class="wizard-choice-card__title">${escapeHtml(item.label)}</span>
           <span class="wizard-choice-card__meta">${escapeHtml(item.meta)}</span>
         </button>
@@ -1315,11 +1182,7 @@ function renderWizardOptions() {
     modGrid.innerHTML = profile.booking.modalities
       .map(
         (item) => `
-        <button
-          type="button"
-          class="wizard-choice-card ${state.booking.modality === item.label ? 'is-selected' : ''}"
-          data-booking-modality="${escapeHtml(item.label)}"
-        >
+        <button type="button" class="wizard-choice-card ${state.booking.modality === item.label ? 'is-selected' : ''}" data-booking-modality="${escapeHtml(item.label)}">
           <span class="wizard-choice-card__title">${escapeHtml(item.label)}</span>
           <span class="wizard-choice-card__meta">${escapeHtml(item.meta)}</span>
         </button>
@@ -1333,11 +1196,7 @@ function renderWizardOptions() {
     datesWrap.innerHTML = upcomingDaysCache
       .map(
         (day) => `
-        <button
-          type="button"
-          class="date-pill ${state.booking.dateKey === day.key ? 'is-selected' : ''}"
-          data-booking-date="${escapeHtml(day.key)}"
-        >
+        <button type="button" class="date-pill ${state.booking.dateKey === day.key ? 'is-selected' : ''}" data-booking-date="${escapeHtml(day.key)}">
           <span class="date-pill__day">${escapeHtml(day.weekday)}</span>
           <span class="date-pill__num">${escapeHtml(day.dayNum)}</span>
           <span class="date-pill__month">${escapeHtml(day.monthShort)}</span>
@@ -1351,10 +1210,8 @@ function renderWizardOptions() {
     state.bookings.filter((b) => b.dateKey === state.booking.dateKey).map((b) => b.slot)
   );
 
-  // Si el slot elegido quedó ocupado, seleccionar automáticamente el primer horario libre
   if (occupiedSlots.has(state.booking.slot) || !state.booking.slot) {
-    const firstFree = profile.booking.slots.find((s) => !occupiedSlots.has(s)) || '';
-    state.booking.slot = firstFree;
+    state.booking.slot = profile.booking.slots.find((s) => !occupiedSlots.has(s)) || '';
   }
 
   const slotsWrap = document.getElementById('booking-slots');
@@ -1381,9 +1238,6 @@ function renderWizardOptions() {
   if (nextStep2Btn) nextStep2Btn.disabled = !state.booking.slot;
 }
 
-/**
- * Renderiza la lista lateral de turnos registrados en localStorage para el rubro activo.
- */
 function renderRecentBookings() {
   const list = document.getElementById('recent-bookings');
   const resetBtn = document.getElementById('btn-reset-bookings');
@@ -1394,7 +1248,7 @@ function renderRecentBookings() {
 
   if (state.bookings.length === 0) {
     list.innerHTML = `
-      <p style="font-size: 0.86rem; line-height: 1.6; color: var(--in-ink-muted)">
+      <p class="recent-empty">
         Todavía no registraste turnos de prueba en <strong>${escapeHtml(
           profile.brandName
         )}</strong>. Completá los 3 pasos para probar la reserva instantánea y el bloqueo automático de horarios.
@@ -1419,15 +1273,6 @@ function renderRecentBookings() {
     .join('');
 }
 
-/**
- * Construye el mensaje precargado de confirmación de turno para WhatsApp.
- *
- * Precondiciones:
- * - `record` contiene código, motivo, modalidad, fecha, horario y datos del solicitante.
- *
- * Postcondiciones:
- * - Devuelve una cadena clara lista para codificar con `buildWhatsAppUrl`.
- */
 function buildBookingWhatsAppMessage(record) {
   const profile = getActiveProfile();
   const lines = [
@@ -1440,26 +1285,13 @@ function buildBookingWhatsAppMessage(record) {
     `Teléfono: ${record.clientPhone}`
   ];
 
-  if (record.clientExtra) {
-    lines.push(`${profile.booking.extraLabel}: ${record.clientExtra}`);
-  }
-  if (record.clientNotes) {
-    lines.push(`Comentarios: ${record.clientNotes}`);
-  }
+  if (record.clientExtra) lines.push(`${profile.booking.extraLabel}: ${record.clientExtra}`);
+  if (record.clientNotes) lines.push(`Comentarios: ${record.clientNotes}`);
   lines.push('');
   lines.push('(Reserva generada desde la demo institucional interactiva de TALVEN)');
   return lines.join('\n');
 }
 
-/**
- * Muestra la pantalla de confirmación animada en el wizard con el comprobante del turno creado.
- *
- * Precondiciones:
- * - `record` es un registro de turno recién persistido.
- *
- * Postcondiciones:
- * - Actualiza código, filas del comprobante y enlace de WhatsApp, y transiciona al estado `'done'`.
- */
 function showConfirmedReceipt(record) {
   const profile = getActiveProfile();
   const codeEl = document.getElementById('receipt-code');
@@ -1493,10 +1325,7 @@ function showConfirmedReceipt(record) {
       .join('');
   }
 
-  if (waLink) {
-    waLink.href = buildWhatsAppUrl(buildBookingWhatsAppMessage(record));
-  }
-
+  if (waLink) waLink.href = buildWhatsAppUrl(buildBookingWhatsAppMessage(record));
   setWizardStep('done', 'next');
 }
 
@@ -1504,11 +1333,10 @@ function showConfirmedReceipt(record) {
  * Valida y registra la reserva de prueba desde el paso 3 del asistente.
  *
  * Precondiciones:
- * - El usuario envió el formulario `#booking-form`.
+ * - El usuario envió `#booking-form` con fecha y horario elegidos.
  *
  * Postcondiciones:
- * - Si los campos obligatorios son válidos, persiste el turno en localStorage, bloquea el horario
- *   y muestra la confirmación animada; de lo contrario informa el faltante.
+ * - Si los datos son válidos, persiste el turno en localStorage y muestra la confirmación.
  */
 function handleBookingSubmit(event) {
   event.preventDefault();
@@ -1577,17 +1405,17 @@ function handleBookingSubmit(event) {
   renderWizardOptions();
   renderRecentBookings();
   showConfirmedReceipt(record);
-  showToast(`Turno ${code} confirmado en agenda de prueba`);
+  notify(`Turno ${code} confirmado en agenda de prueba`);
 }
 
 /**
- * Cambia integralmente el rubro profesional activo transformando diseño, layout, estimador y agenda.
+ * Cambia el rubro profesional transformando formato, servicios, estimador y agenda.
  *
  * Precondiciones:
  * - `nextRubroId` existe en `RUBRO_PROFILES`.
  *
  * Postcondiciones:
- * - Actualiza `data-theme`, resetea el wizard al paso 1 con datos del nuevo rubro y renderiza toda la página.
+ * - Persiste la preferencia, reinicia el asistente al paso 1 y actualiza toda la página.
  */
 function switchRubro(nextRubroId, announce = true) {
   if (!RUBRO_PROFILES[nextRubroId]) return;
@@ -1625,7 +1453,7 @@ function switchRubro(nextRubroId, announce = true) {
   setWizardStep(1, 'next');
 
   if (announce) {
-    showToast(`Cambiaste el formato a ${profile.brandName} (${profile.rubroLabel})`);
+    notify(`Cambiaste el formato a ${profile.brandName} (${profile.rubroLabel})`);
   }
 }
 
@@ -1637,32 +1465,24 @@ function updateScrollProgress() {
   bar.style.transform = `scaleX(${ratio})`;
 }
 
-/**
- * Vincula todos los eventos interactivos de rubros, servicios, estimador y asistente de 3 pasos.
- */
 function bindEvents() {
   const rubroSelect = document.getElementById('rubro-select');
   if (rubroSelect) {
-    rubroSelect.addEventListener('change', (e) => {
-      switchRubro(e.target.value, true);
-    });
+    rubroSelect.addEventListener('change', (e) => switchRubro(e.target.value, true));
   }
 
-  // Botones dentro de los 4 formatos de servicios
   const showcase = document.getElementById('services-showcase');
   if (showcase) {
     showcase.addEventListener('click', (e) => {
       const estBtn = e.target.closest('[data-svc-estimate]');
       if (estBtn) {
-        const svcId = estBtn.getAttribute('data-svc-estimate');
-        const profile = getActiveProfile();
-        const svc = profile.services.find((s) => s.id === svcId);
+        const svc = getActiveProfile().services.find((s) => s.id === estBtn.getAttribute('data-svc-estimate'));
         if (svc && svc.preset) {
           state.estimator = { ...svc.preset };
           renderEstimator(false);
           const estSec = document.getElementById('estimador');
           if (estSec) estSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          showToast(`Cargamos el escenario "${svc.title}" en el estimador`);
+          notify(`Cargamos el escenario "${svc.title}" en el estimador`);
         }
         return;
       }
@@ -1676,13 +1496,12 @@ function bindEvents() {
           setWizardStep(1, 'next');
           const turnSec = document.getElementById('turnos');
           if (turnSec) turnSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          showToast(`Seleccionamos "${bookingType}" en el asistente`);
+          notify(`Seleccionamos "${bookingType}" en el asistente`);
         }
       }
     });
   }
 
-  // Controles del estimador en vivo
   const g1Wrap = document.getElementById('est-g1-buttons');
   if (g1Wrap) {
     g1Wrap.addEventListener('click', (e) => {
@@ -1730,18 +1549,16 @@ function bindEvents() {
   const copyEstBtn = document.getElementById('btn-copy-estimate');
   if (copyEstBtn) {
     copyEstBtn.addEventListener('click', () => {
-      const profile = getActiveProfile();
-      const result = profile.estimator.calculate(state.estimator);
+      const result = getActiveProfile().estimator.calculate(state.estimator);
       const notesInput = document.getElementById('client-notes');
       if (notesInput) notesInput.value = result.summaryText;
       setWizardStep(1, 'next');
       const turnSec = document.getElementById('turnos');
       if (turnSec) turnSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      showToast('Sumamos tu estimación a las notas de la reserva');
+      notify('Sumamos tu estimación a las notas de la reserva');
     });
   }
 
-  // Navegación del Wizard de 3 pasos
   document.querySelectorAll('[data-go-step]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = Number(btn.getAttribute('data-go-step'));
@@ -1775,8 +1592,7 @@ function bindEvents() {
     datesWrap.addEventListener('click', (e) => {
       const pill = e.target.closest('[data-booking-date]');
       if (!pill) return;
-      const key = pill.getAttribute('data-booking-date');
-      const found = upcomingDaysCache.find((d) => d.key === key);
+      const found = upcomingDaysCache.find((d) => d.key === pill.getAttribute('data-booking-date'));
       if (!found) return;
       state.booking.dateKey = found.key;
       state.booking.dateLabel = found.fullLabel;
@@ -1823,28 +1639,18 @@ function bindEvents() {
       state.bookings = [];
       renderWizardOptions();
       renderRecentBookings();
-      showToast('Agenda de prueba limpiada');
+      notify('Agenda de prueba limpiada');
     });
   }
 
   window.addEventListener('scroll', updateScrollProgress, { passive: true });
 }
 
-/**
- * Inicializa el sitio institucional resolviendo el rubro desde la URL o almacenamiento local.
- *
- * Precondiciones:
- * - El DOM de `demos/web-institucional.html` está disponible.
- *
- * Postcondiciones:
- * - Hidrata enlaces de WhatsApp, enlaza eventos y renderiza la profesión inicial activa.
- */
 function init() {
   hydrateStaticWhatsAppLinks();
   bindEvents();
 
-  const params = new URLSearchParams(window.location.search);
-  const urlRubro = params.get('rubro');
+  const urlRubro = new URLSearchParams(window.location.search).get('rubro');
   const savedPref = loadDemoState(ACTIVE_RUBRO_KEY, () => ({ rubroId: DEFAULT_RUBRO_ID }));
   const initialRubro =
     (urlRubro && RUBRO_PROFILES[urlRubro] && urlRubro) ||
