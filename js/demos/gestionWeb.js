@@ -47,6 +47,7 @@ const dom = {
   rubroSelect: document.getElementById('web-rubro-select'),
   resetBtn: document.getElementById('web-reset-btn'),
   whatsappCta: document.getElementById('web-whatsapp-cta'),
+  businessInitials: document.getElementById('web-business-initials'),
   businessName: document.getElementById('web-business-name'),
   rubroLabel: document.getElementById('web-rubro-label'),
   unitNote: document.getElementById('web-unit-note'),
@@ -199,11 +200,80 @@ function syncWhatsAppLink() {
   dom.whatsappCta.setAttribute('href', buildWhatsAppUrl(msg));
 }
 
+function getBusinessInitials(name) {
+  const words = String(name || '')
+    .replace(/&/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter((w) => w.length > 2 || /^[A-ZÁÉÍÓÚÑ]/i.test(w));
+  if (words.length >= 2) {
+    return (words[0][0] + words[1][0]).toUpperCase();
+  }
+  return String(name || 'TW').slice(0, 2).toUpperCase();
+}
+
+/**
+ * Anima numéricamente un contador KPI desde 0 hasta su valor final con desaceleración cúbica.
+ *
+ * Precondiciones:
+ * - `element` es un nodo del DOM válido y `targetValue` es un número finito.
+ * - `options.format` puede ser `'currency'`, `'percent'` o `'integer'`; `options.duration` en ms.
+ *
+ * Postcondiciones:
+ * - Actualiza progresivamente el texto del nodo hasta fijar el valor final exacto (o de forma inmediata
+ *   si el usuario activó `prefers-reduced-motion`).
+ */
+function animateCounter(element, targetValue, { format = 'integer', duration = 520 } = {}) {
+  if (!element) return;
+  const target = Number(targetValue) || 0;
+  const formatVal = (val) => {
+    if (format === 'currency') return formatARS(val);
+    if (format === 'percent') return `${Math.round(val)}%`;
+    return String(Math.round(val));
+  };
+
+  const prefersReduced =
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (prefersReduced || duration <= 0 || target === 0) {
+    element.textContent = formatVal(target);
+    return;
+  }
+
+  const startTime = performance.now();
+  const step = (now) => {
+    const elapsed = now - startTime;
+    const progress = Math.min(1, elapsed / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = target * eased;
+    element.textContent = formatVal(progress < 1 ? current : target);
+    if (progress < 1) {
+      requestAnimationFrame(step);
+    }
+  };
+
+  requestAnimationFrame(step);
+}
+
+function runKpiCounters(root = dom.main) {
+  if (!root) return;
+  root.querySelectorAll('[data-counter-target]').forEach((el) => {
+    const target = Number(el.getAttribute('data-counter-target')) || 0;
+    const format = el.getAttribute('data-counter-format') || 'integer';
+    animateCounter(el, target, { format, duration: 520 });
+  });
+}
+
 function updateSidebarChrome() {
   const rubro = getCurrentRubro();
   const lowCount = rubro.products.filter((p) => p.stock <= p.minimo).length;
 
   dom.rubroSelect.value = appState.activeRubro;
+  if (dom.businessInitials) {
+    dom.businessInitials.textContent = getBusinessInitials(rubro.businessName);
+  }
   dom.businessName.textContent = rubro.businessName;
   dom.rubroLabel.textContent = rubro.label;
   dom.unitNote.textContent = `Unidad base del rubro: ${rubro.unitLabel}`;
@@ -290,27 +360,28 @@ function buildCategoryChartSvg(byCategory) {
   }
 
   const maxValue = Math.max(...byCategory.map((item) => item.value), 1);
-  const rowHeight = 46;
-  const topPad = 12;
+  const rowHeight = 48;
+  const topPad = 10;
   const chartHeight = topPad + byCategory.length * rowHeight + 8;
-  const labelWidth = 132;
-  const barMaxWidth = 310;
+  const labelWidth = 140;
+  const barMaxWidth = 300;
   const valueStartX = labelWidth + barMaxWidth + 16;
+  const palette = ['#2563EB', '#4F46E5', '#0EA5E9', '#059669', '#6366F1'];
 
   const rowsMarkup = byCategory
     .map((item, idx) => {
       const y = topPad + idx * rowHeight;
-      const barWidth = Math.max(4, Math.round((item.value / maxValue) * barMaxWidth));
-      const fill = idx === 0 ? '#0d2630' : idx % 2 === 1 ? '#1c4454' : '#a89674';
-      const shortCat = item.categoria.length > 18 ? `${item.categoria.slice(0, 17)}.` : item.categoria;
+      const barWidth = Math.max(6, Math.round((item.value / maxValue) * barMaxWidth));
+      const fill = palette[idx % palette.length];
+      const shortCat = item.categoria.length > 19 ? `${item.categoria.slice(0, 18)}.` : item.categoria;
 
       return `
         <g transform="translate(0, ${y})">
-          <text x="0" y="16" fill="#11232b" font-family="Inter, sans-serif" font-size="12.5" font-weight="500">${escapeHtml(shortCat)}</text>
-          <text x="0" y="31" fill="#596970" font-family="IBM Plex Mono, monospace" font-size="10.5">${item.count} SKU · ${item.units} u.</text>
-          <rect x="${labelWidth}" y="8" width="${barMaxWidth}" height="16" rx="3" fill="#eae5d9" />
-          <rect class="chart-bar-animate" style="animation-delay: ${idx * 75}ms" x="${labelWidth}" y="8" width="${barWidth}" height="16" rx="3" fill="${fill}" />
-          <text x="${valueStartX}" y="20" fill="#11232b" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="500">${escapeHtml(formatARS(item.value))}</text>
+          <text x="0" y="16" fill="#0F172A" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">${escapeHtml(shortCat)}</text>
+          <text x="0" y="32" fill="#64748B" font-family="IBM Plex Mono, monospace" font-size="10.5">${item.count} SKU · ${item.units} u.</text>
+          <rect x="${labelWidth}" y="8" width="${barMaxWidth}" height="16" rx="8" fill="#EEF2F7" />
+          <rect class="chart-bar-animate" style="animation-delay: ${idx * 70}ms" x="${labelWidth}" y="8" width="${barWidth}" height="16" rx="8" fill="${fill}" />
+          <text x="${valueStartX}" y="20" fill="#0F172A" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600">${escapeHtml(formatARS(item.value))}</text>
         </g>
       `;
     })
@@ -326,6 +397,116 @@ function buildCategoryChartSvg(byCategory) {
       >
         ${rowsMarkup}
       </svg>
+    </div>
+  `;
+}
+
+/**
+ * Construye un gráfico donut SVG animado que resume la salud del inventario (óptimo vs bajo mínimo vs sin stock).
+ *
+ * Precondiciones:
+ * - `products` es el arreglo de artículos activos del rubro.
+ *
+ * Postcondiciones:
+ * - Devuelve el marcado HTML con el anillo SVG animado y la leyenda detallada de cantidades.
+ */
+function buildInventoryHealthDonutSvg(products) {
+  const total = products.length;
+  if (!total) {
+    return '<p class="empty-state">Cargá artículos para ver el estado del inventario.</p>';
+  }
+
+  const outCount = products.filter((p) => p.stock <= 0).length;
+  const lowCount = products.filter((p) => p.stock > 0 && p.stock <= p.minimo).length;
+  const okCount = Math.max(0, total - lowCount - outCount);
+  const okPct = Math.round((okCount / total) * 100);
+
+  const radius = 54;
+  const circumference = 2 * Math.PI * radius;
+
+  const segments = [
+    { key: 'ok', count: okCount, color: '#059669' },
+    { key: 'low', count: lowCount, color: '#D97706' },
+    { key: 'out', count: outCount, color: '#E11D48' }
+  ].filter((s) => s.count > 0);
+
+  let cumulativeFraction = 0;
+  const arcsMarkup = segments
+    .map((seg, idx) => {
+      const fraction = seg.count / total;
+      const segLength = fraction * circumference;
+      const targetOffset = circumference - segLength;
+      const rotationDeg = -90 + cumulativeFraction * 360;
+      cumulativeFraction += fraction;
+
+      return `
+        <circle
+          class="donut-segment"
+          cx="80"
+          cy="80"
+          r="${radius}"
+          fill="none"
+          stroke="${seg.color}"
+          stroke-width="15"
+          stroke-linecap="butt"
+          stroke-dasharray="${circumference.toFixed(2)}"
+          stroke-dashoffset="${targetOffset.toFixed(2)}"
+          style="--ring-circumference: ${circumference.toFixed(2)}; --ring-target: ${targetOffset.toFixed(2)}; animation-delay: ${idx * 110}ms; transform: rotate(${rotationDeg.toFixed(2)}deg);"
+        />
+      `;
+    })
+    .join('');
+
+  return `
+    <div class="health-donut-layout">
+      <svg class="health-donut-svg" viewBox="0 0 160 160" role="img" aria-label="Salud del inventario: ${okPct}% óptimo">
+        <circle cx="80" cy="80" r="${radius}" fill="none" stroke="#EEF2F7" stroke-width="15" />
+        ${arcsMarkup}
+        <text
+          x="80"
+          y="76"
+          text-anchor="middle"
+          fill="#0F172A"
+          font-family="Plus Jakarta Sans, Inter, sans-serif"
+          font-size="24"
+          font-weight="700"
+          data-counter-target="${okPct}"
+          data-counter-format="percent"
+        >${okPct}%</text>
+        <text
+          x="80"
+          y="96"
+          text-anchor="middle"
+          fill="#64748B"
+          font-family="Inter, sans-serif"
+          font-size="10.5"
+          font-weight="500"
+        >Stock normal</text>
+      </svg>
+
+      <div class="health-legend">
+        <div class="health-legend__item">
+          <span class="health-legend__left">
+            <span class="health-legend__swatch" style="background-color: #059669;"></span>
+            Óptimo
+          </span>
+          <span class="health-legend__val">${okCount} SKU</span>
+        </div>
+        <div class="health-legend__item">
+          <span class="health-legend__left">
+            <span class="health-legend__swatch" style="background-color: #D97706;"></span>
+            Bajo mínimo
+          </span>
+          <span class="health-legend__val">${lowCount} SKU</span>
+        </div>
+        <div class="health-legend__item">
+          <span class="health-legend__left">
+            <span class="health-legend__swatch" style="background-color: #E11D48;"></span>
+            Sin stock
+          </span>
+          <span class="health-legend__val">${outCount} SKU</span>
+        </div>
+      </div>
     </div>
   `;
 }
@@ -402,20 +583,44 @@ function renderResumenModule() {
 
     <section class="kpi-grid" aria-label="Indicadores principales">
       <article class="kpi-card">
-        <p class="kpi-card__label">Facturación registrada</p>
-        <p class="kpi-card__value">${escapeHtml(formatARS(metrics.totalSales))}</p>
+        <div class="kpi-card__top">
+          <p class="kpi-card__label">Facturación registrada</p>
+          <span class="kpi-card__icon kpi-card__icon--blue" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none">
+              <path d="M3.5 14.5 8 10l3 3 5.5-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M13 6.5h3.5V10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+        </div>
+        <p class="kpi-card__value" data-counter-target="${metrics.totalSales}" data-counter-format="currency">${escapeHtml(formatARS(metrics.totalSales))}</p>
         <p class="kpi-card__note">${rubro.sales.length} operaciones en historial</p>
       </article>
 
       <article class="kpi-card${flashKpiClass}">
-        <p class="kpi-card__label">Valorización de inventario</p>
-        <p class="kpi-card__value">${escapeHtml(formatARS(metrics.inventoryValue))}</p>
+        <div class="kpi-card__top">
+          <p class="kpi-card__label">Valorización de inventario</p>
+          <span class="kpi-card__icon kpi-card__icon--emerald" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none">
+              <path d="M10 2.5 17 6.2v7.6L10 17.5 3 13.8V6.2L10 2.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+              <path d="M3 6.2 10 10l7-3.8M10 10v7.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+            </svg>
+          </span>
+        </div>
+        <p class="kpi-card__value" data-counter-target="${metrics.inventoryValue}" data-counter-format="currency">${escapeHtml(formatARS(metrics.inventoryValue))}</p>
         <p class="kpi-card__note">Costo: ${escapeHtml(formatARS(metrics.inventoryCost))} · ${metrics.totalUnits} u.</p>
       </article>
 
       <article class="kpi-card${flashKpiClass}">
-        <p class="kpi-card__label">Artículos a reponer</p>
-        <p class="kpi-card__value">${metrics.lowStockItems.length}</p>
+        <div class="kpi-card__top">
+          <p class="kpi-card__label">Artículos a reponer</p>
+          <span class="kpi-card__icon kpi-card__icon--amber" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none">
+              <path d="M10 3.2 17.4 16H2.6L10 3.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+              <path d="M10 8.2v3.6M10 14h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </span>
+        </div>
+        <p class="kpi-card__value" data-counter-target="${metrics.lowStockItems.length}" data-counter-format="integer">${metrics.lowStockItems.length}</p>
         <p class="kpi-card__note">${
           metrics.lowStockItems.length > 0
             ? `De ${rubro.products.length} artículos activos`
@@ -424,13 +629,22 @@ function renderResumenModule() {
       </article>
 
       <article class="kpi-card">
-        <p class="kpi-card__label">Clientes y proveedores</p>
-        <p class="kpi-card__value">${rubro.contacts.length}</p>
+        <div class="kpi-card__top">
+          <p class="kpi-card__label">Clientes y proveedores</p>
+          <span class="kpi-card__icon kpi-card__icon--violet" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none">
+              <circle cx="8" cy="7.2" r="2.8" stroke="currentColor" stroke-width="1.7" />
+              <path d="M3 16c.6-2.5 2.5-3.8 5-3.8s4.4 1.3 5 3.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              <path d="M14.5 7.5a2 2 0 1 1 0 4M15.2 13c1.2.4 2.1 1.3 2.4 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </span>
+        </div>
+        <p class="kpi-card__value" data-counter-target="${rubro.contacts.length}" data-counter-format="integer">${rubro.contacts.length}</p>
         <p class="kpi-card__note">${metrics.clientsCount} clientes · ${metrics.suppliersCount} proveedores</p>
       </article>
     </section>
 
-    <div class="overview-grid">
+    <div class="analytics-grid">
       <section class="panel-box" aria-labelledby="chart-cat-title">
         <div class="panel-box__head">
           <h3 id="chart-cat-title" class="panel-box__title">Valorización por categoría</h3>
@@ -439,33 +653,41 @@ function renderResumenModule() {
         ${buildCategoryChartSvg(metrics.byCategory)}
       </section>
 
-      <section class="panel-box" aria-labelledby="low-stock-title">
+      <section class="panel-box" aria-labelledby="chart-health-title">
         <div class="panel-box__head">
-          <h3 id="low-stock-title" class="panel-box__title">Artículos bajo stock mínimo</h3>
-          <button type="button" class="action-link" data-action="go-low-stock">Ver en inventario</button>
+          <h3 id="chart-health-title" class="panel-box__title">Salud del inventario</h3>
+          <span class="cell-mono">${rubro.products.length} SKU</span>
         </div>
-        ${
-          metrics.lowStockItems.length > 0
-            ? `
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>SKU</th>
-                  <th>Artículo</th>
-                  <th>Stock</th>
-                  <th>Estado</th>
-                  <th>Acción</th>
-                </tr>
-              </thead>
-              <tbody>${lowStockRows}</tbody>
-            </table>
-          </div>
-        `
-            : '<p class="empty-state">No hay artículos por debajo del stock mínimo. El inventario está cubierto.</p>'
-        }
+        ${buildInventoryHealthDonutSvg(rubro.products)}
       </section>
     </div>
+
+    <section class="panel-box" aria-labelledby="low-stock-title">
+      <div class="panel-box__head">
+        <h3 id="low-stock-title" class="panel-box__title">Artículos bajo stock mínimo</h3>
+        <button type="button" class="action-link" data-action="go-low-stock">Ver en inventario</button>
+      </div>
+      ${
+        metrics.lowStockItems.length > 0
+          ? `
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Artículo</th>
+                <th>Stock</th>
+                <th>Estado</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody>${lowStockRows}</tbody>
+          </table>
+        </div>
+      `
+          : '<p class="empty-state">No hay artículos por debajo del stock mínimo. El inventario está cubierto.</p>'
+      }
+    </section>
 
     <section class="panel-box" aria-labelledby="recent-sales-title">
       <div class="panel-box__head">
@@ -495,6 +717,8 @@ function renderResumenModule() {
       }
     </section>
   `;
+
+  runKpiCounters(dom.main);
 }
 
 /* ==========================================================================
@@ -1273,7 +1497,7 @@ function openModal(title, bodyHtml, footerHtml) {
     <div class="demo-modal-backdrop" id="web-modal-backdrop">
       <div class="demo-modal" role="dialog" aria-modal="true" aria-labelledby="web-modal-title">
         <div class="demo-modal__head">
-          <h3 id="web-modal-title" style="font-size: 1.15rem; color: var(--color-ink-900);">${escapeHtml(title)}</h3>
+          <h3 id="web-modal-title" style="font-size: 1.15rem; color: #0f172a; font-weight: 700;">${escapeHtml(title)}</h3>
           <button type="button" class="action-link" data-modal-close aria-label="Cerrar ventana">Cerrar</button>
         </div>
         <div class="demo-modal__body">${bodyHtml}</div>
@@ -1514,7 +1738,7 @@ function openContactModal(contactId = null) {
 }
 
 function openConfirmModal(title, message, confirmLabel, onConfirm) {
-  const bodyHtml = `<p style="font-size: 0.9375rem; color: var(--color-ink-700);">${escapeHtml(message)}</p>`;
+  const bodyHtml = `<p style="font-size: 0.9375rem; color: #334155;">${escapeHtml(message)}</p>`;
   const footerHtml = `
     <button type="button" class="btn btn--ghost-dark btn--sm" data-modal-close>Cancelar</button>
     <button type="button" id="modal-confirm-btn" class="btn btn--dark btn--sm">${escapeHtml(confirmLabel)}</button>
@@ -1602,7 +1826,7 @@ function mergeImportedProducts(records) {
 
 function openImportModal() {
   const bodyHtml = `
-    <p style="font-size: 0.875rem; color: var(--color-ink-700); margin-bottom: 1rem;">
+    <p style="font-size: 0.875rem; color: #334155; margin-bottom: 1rem;">
       Subí un archivo <strong>.csv</strong> o <strong>.json</strong> con tu lista de artículos. Si el código SKU ya existe, se actualiza; si es nuevo, se agrega al catálogo.
     </p>
 
@@ -1612,8 +1836,8 @@ function openImportModal() {
     </div>
 
     <div id="web-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Seleccionar o arrastrar archivo CSV o JSON">
-      <p style="font-weight: 500; color: var(--color-ink-900);">Arrastrá tu archivo acá o hacé clic para elegirlo</p>
-      <p style="font-size: 0.8125rem; color: var(--color-ink-500); margin-top: 0.25rem;">
+      <p style="font-weight: 600; color: #0f172a;">Arrastrá tu archivo acá o hacé clic para elegirlo</p>
+      <p style="font-size: 0.8125rem; color: #64748b; margin-top: 0.25rem;">
         Columnas sugeridas: sku, nombre, categoria, precio, costo, stock, minimo, proveedor
       </p>
       <input id="web-import-file" type="file" accept=".csv,.json,.txt" hidden />
