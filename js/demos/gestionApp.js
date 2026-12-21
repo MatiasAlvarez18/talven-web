@@ -8,9 +8,11 @@ import {
   exportToPdf,
   downloadImportTemplate
 } from './dataTransfer.js';
+import { escapeHtml, showToast, animateNumber, formatTimeNow, triggerViewTransition } from './ui.js';
 import { buildWhatsAppUrl, hydrateStaticWhatsAppLinks } from '../utils/whatsapp.js';
 
 const STORAGE_KEY = 'gestion_app';
+const THEME_STORAGE_KEY = 'talven_demo_v1_gestion_app_theme';
 const PAYMENT_METHODS = [
   'Efectivo',
   'Transferencia',
@@ -19,8 +21,32 @@ const PAYMENT_METHODS = [
   'Cuenta corriente'
 ];
 
+const SUN_ICON_SVG = `
+  <svg width="15" height="15" viewBox="0 0 20 20" fill="none">
+    <circle cx="10" cy="10" r="3.6" stroke="currentColor" stroke-width="1.7" />
+    <path
+      d="M10 2.2v2.2M10 15.6v2.2M2.2 10h2.2M15.6 10h2.2M4.5 4.5l1.55 1.55M13.95 13.95l1.55 1.55M15.5 4.5l-1.55 1.55M6.05 13.95L4.5 15.5"
+      stroke="currentColor"
+      stroke-width="1.7"
+      stroke-linecap="round"
+    />
+  </svg>
+`;
+
+const MOON_ICON_SVG = `
+  <svg width="15" height="15" viewBox="0 0 20 20" fill="none">
+    <path
+      d="M15.8 12.6A6.5 6.5 0 0 1 7.4 4.2a6.5 6.5 0 1 0 8.4 8.4Z"
+      stroke="currentColor"
+      stroke-width="1.7"
+      stroke-linejoin="round"
+    />
+  </svg>
+`;
+
 const uiState = {
   activeMode: 'mostrador',
+  theme: 'dark',
   posSearch: '',
   posCategory: 'Todas',
   abmSearch: '',
@@ -41,10 +67,13 @@ const uiState = {
 };
 
 let appState = null;
-let toastTimer = null;
-const activeAnimations = new WeakMap();
 
 const dom = {
+  desktopStage: document.getElementById('app-desktop-stage'),
+  themeMeta: document.querySelector('meta[name="theme-color"]'),
+  themeToggle: document.getElementById('app-theme-toggle'),
+  themeToggleIcon: document.getElementById('app-theme-toggle-icon'),
+  themeToggleLabel: document.getElementById('app-theme-toggle-label'),
   rubroSelect: document.getElementById('app-rubro-select'),
   resetBtn: document.getElementById('app-reset-btn'),
   whatsappCta: document.getElementById('app-whatsapp-cta'),
@@ -74,14 +103,69 @@ const dom = {
   toast: document.getElementById('app-toast')
 };
 
+const notify = (message) => showToast(dom.toast, message, 3200);
+const formatInteger = (n) => String(Math.round(n));
+
+function readStoredTheme() {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return saved === 'light' || saved === 'dark' ? saved : 'dark';
+  } catch {
+    return 'dark';
+  }
+}
+
 /**
- * Construye el estado inicial independiente para los tres rubros del punto de venta.
+ * Aplica el tema visual claro u oscuro sobre el escenario POS y lo persiste localmente.
  *
  * Precondiciones:
- * - `RUBRO_PRESETS` provee las configuraciones de `ferreteria`, `indumentaria` y `distribuidora`.
+ * - `theme` es `'dark'` o `'light'`.
  *
  * Postcondiciones:
- * - Devuelve un estado mutable con `activeRubro`, `rubros` y marca temporal `lastSavedAt`.
+ * - Sincroniza `data-app-theme` en `body` y `.desktop-stage`, actualiza el botón de cambio
+ *   de tema (`aria-pressed`, icono y texto) y guarda la preferencia cuando `persist` es verdadero.
+ */
+function applyAppTheme(theme, persist = true) {
+  const resolved = theme === 'light' ? 'light' : 'dark';
+  uiState.theme = resolved;
+
+  document.body.dataset.appTheme = resolved;
+  if (dom.desktopStage) {
+    dom.desktopStage.dataset.appTheme = resolved;
+  }
+  if (dom.themeMeta) {
+    dom.themeMeta.setAttribute('content', resolved === 'light' ? '#E8EDF4' : '#090B10');
+  }
+
+  const isLight = resolved === 'light';
+  if (dom.themeToggle) {
+    dom.themeToggle.setAttribute('aria-pressed', String(isLight));
+    dom.themeToggle.setAttribute('aria-label', isLight ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro');
+  }
+  if (dom.themeToggleLabel) {
+    dom.themeToggleLabel.textContent = isLight ? 'Modo oscuro' : 'Modo claro';
+  }
+  if (dom.themeToggleIcon) {
+    dom.themeToggleIcon.innerHTML = isLight ? MOON_ICON_SVG : SUN_ICON_SVG;
+  }
+
+  if (persist) {
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, resolved);
+    } catch {
+      // Sin almacenamiento local disponible.
+    }
+  }
+}
+
+/**
+ * Construye el estado inicial independiente para todos los rubros del punto de venta.
+ *
+ * Precondiciones:
+ * - `RUBRO_PRESETS` provee las configuraciones de cada rubro habilitado.
+ *
+ * Postcondiciones:
+ * - Devuelve un estado mutable con `activeRubro`, `rubros` y `lastSavedAt`.
  */
 function createInitialState() {
   const rubros = {};
@@ -97,7 +181,7 @@ function createInitialState() {
 }
 
 /**
- * Verifica la integridad del estado cargado desde localStorage antes de inicializar la UI.
+ * Verifica la integridad del estado cargado desde localStorage antes de inicializar la interfaz.
  *
  * Precondiciones:
  * - `candidate` es el resultado retornado por `loadDemoState`.
@@ -133,21 +217,14 @@ function getCurrentRubro() {
 function persistState() {
   appState.lastSavedAt = new Date().toISOString();
   saveDemoState(STORAGE_KEY, appState);
-  updateStatusBar();
-}
-
-function escapeHtml(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+  updateStatusBar(formatTimeNow());
 }
 
 function parseNumericInput(value, fallback = 0) {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
-  const cleaned = String(value ?? '')
+  const raw = String(value ?? '').trim();
+  if (!raw) return fallback;
+  const cleaned = raw
     .replace(/\$/g, '')
     .replace(/\s+/g, '')
     .replace(/\.(?=\d{3}(\D|$))/g, '')
@@ -166,8 +243,8 @@ function formatTodayIso() {
 
 function formatTimeFromIso(iso) {
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '--:--:--';
-  return date.toLocaleTimeString('es-AR', { hour12: false });
+  if (Number.isNaN(date.getTime())) return formatTimeNow();
+  return date.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
 }
 
 function generateNextId(items, prefix, baseNumber) {
@@ -200,77 +277,11 @@ function getProductStatus(product) {
   return { label: `Stock: ${product.stock}`, className: 'pill-status--ok' };
 }
 
-function showToast(message) {
-  dom.toast.textContent = message;
-  dom.toast.hidden = false;
-  if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    dom.toast.hidden = true;
-  }, 3200);
-}
-
-function triggerViewAnimate(element) {
-  if (!element) return;
-  element.classList.remove('view-animate');
-  void element.offsetWidth;
-  element.classList.add('view-animate');
-}
-
 function triggerElementFlash(element, className) {
   if (!element) return;
   element.classList.remove(className);
   void element.offsetWidth;
   element.classList.add(className);
-}
-
-/**
- * Anima la transición numérica de un elemento del DOM (moneda o entero) cancelando animaciones previas.
- *
- * Precondiciones:
- * - `element` es un nodo válido del DOM; `fromValue` y `toValue` son números finitos.
- *
- * Postcondiciones:
- * - Actualiza el texto de `element` con interpolación cúbica hasta fijar `toValue` (o al instante
- *   si `prefers-reduced-motion` está activo).
- */
-function animateNumericValue(element, fromValue, toValue, { format = 'currency', duration = 260 } = {}) {
-  if (!element) return;
-  const startVal = Number(fromValue) || 0;
-  const endVal = Number(toValue) || 0;
-  const formatVal = (v) => (format === 'currency' ? formatARS(v) : String(Math.round(v)));
-
-  const prevFrame = activeAnimations.get(element);
-  if (prevFrame) {
-    cancelAnimationFrame(prevFrame);
-    activeAnimations.delete(element);
-  }
-
-  const prefersReduced =
-    typeof window !== 'undefined' &&
-    window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (prefersReduced || duration <= 0 || startVal === endVal) {
-    element.textContent = formatVal(endVal);
-    return;
-  }
-
-  const startTime = performance.now();
-  const step = (now) => {
-    const progress = Math.min(1, (now - startTime) / duration);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    const current = startVal + (endVal - startVal) * eased;
-    element.textContent = formatVal(progress < 1 ? current : endVal);
-    if (progress < 1) {
-      const frameId = requestAnimationFrame(step);
-      activeAnimations.set(element, frameId);
-    } else {
-      activeAnimations.delete(element);
-    }
-  };
-
-  const frameId = requestAnimationFrame(step);
-  activeAnimations.set(element, frameId);
 }
 
 function syncWhatsAppLink() {
@@ -280,14 +291,14 @@ function syncWhatsAppLink() {
   dom.whatsappCta.setAttribute('href', buildWhatsAppUrl(msg));
 }
 
-function updateStatusBar() {
+function updateStatusBar(savedTimeLabel = null) {
   const rubro = getCurrentRubro();
   const lowCount = rubro.products.filter((p) => p.stock <= p.minimo).length;
 
   dom.statusRubro.textContent = `Rubro: ${rubro.label} · ${rubro.businessName}`;
   dom.statusSkus.textContent = `SKUs: ${rubro.products.length}`;
   dom.statusLow.textContent = `Bajo mínimo: ${lowCount}`;
-  dom.statusSaved.textContent = `Guardado local: ${formatTimeFromIso(appState.lastSavedAt)}`;
+  dom.statusSaved.textContent = `Guardado local: ${savedTimeLabel || formatTimeFromIso(appState.lastSavedAt)}`;
 }
 
 function updateWindowChrome() {
@@ -307,10 +318,6 @@ function updateWindowChrome() {
   updateStatusBar();
   syncWhatsAppLink();
 }
-
-/* ==========================================================================
-   Panel Derecho: Ticket / Comprobante en curso
-   ========================================================================== */
 
 function populateTicketControls() {
   const rubro = getCurrentRubro();
@@ -357,18 +364,16 @@ function renderTicketPane() {
   const nextSaleId = generateNextId(rubro.sales, 'VTA', 2040);
   dom.ticketNextId.textContent = `Comprobante ${nextSaleId}`;
 
-  // Sincroniza precios/nombres actuales y elimina ítems cuyo producto ya no exista
   uiState.ticket.items = uiState.ticket.items
     .map((line) => {
       const prod = rubro.products.find((p) => p.id === line.productId);
       if (!prod || prod.stock <= 0) return null;
-      const clampedQty = Math.min(line.cantidad, prod.stock);
       return {
         productId: prod.id,
         sku: prod.sku,
         nombre: prod.nombre,
         precio: prod.precio,
-        cantidad: clampedQty
+        cantidad: Math.min(line.cantidad, prod.stock)
       };
     })
     .filter(Boolean);
@@ -382,7 +387,7 @@ function renderTicketPane() {
     dom.ticketItemsList.innerHTML = `
       <div class="ticket-empty">
         <p>El ticket está vacío.</p>
-        <p style="margin-top: 0.35rem;">Hacé clic en un artículo del mostrador o presioná <strong>Ctrl+K</strong> para buscar y sumar.</p>
+        <p class="ticket-empty__hint">Hacé clic en un artículo del mostrador o presioná <strong>Ctrl+K</strong> para buscar y sumar.</p>
       </div>
     `;
   } else {
@@ -432,7 +437,7 @@ function renderTicketPane() {
   uiState.lastTicketTotal = totals.total;
 
   if (subtotalChanged) {
-    animateNumericValue(dom.ticketSubtotal, prevSubtotal, totals.subtotal, { format: 'currency', duration: 240 });
+    animateNumber(dom.ticketSubtotal, prevSubtotal, totals.subtotal, formatARS, 240);
   } else {
     dom.ticketSubtotal.textContent = formatARS(totals.subtotal);
   }
@@ -446,7 +451,7 @@ function renderTicketPane() {
   }
 
   if (totalChanged) {
-    animateNumericValue(dom.ticketTotal, prevTotal, totals.total, { format: 'currency', duration: 280 });
+    animateNumber(dom.ticketTotal, prevTotal, totals.total, formatARS, 280);
   } else {
     dom.ticketTotal.textContent = formatARS(totals.total);
   }
@@ -479,14 +484,14 @@ function addProductToTicket(productId) {
   if (!product) return;
 
   if (product.stock <= 0) {
-    showToast(`${product.nombre} no tiene stock disponible.`);
+    notify(`${product.nombre} no tiene stock disponible.`);
     return;
   }
 
   const existing = uiState.ticket.items.find((item) => item.productId === productId);
   if (existing) {
     if (existing.cantidad + 1 > product.stock) {
-      showToast(`Stock máximo alcanzado para ${product.sku} (${product.stock} u. disponibles).`);
+      notify(`Stock máximo alcanzado para ${product.sku} (${product.stock} u. disponibles).`);
       return;
     }
     existing.cantidad += 1;
@@ -505,7 +510,7 @@ function addProductToTicket(productId) {
   }
 
   renderTicketPane();
-  showToast(`Sumado al ticket: ${product.nombre}.`);
+  notify(`Sumado al ticket: ${product.nombre}.`);
 }
 
 function clearTicket(silent = false) {
@@ -516,7 +521,7 @@ function clearTicket(silent = false) {
   populateTicketControls();
   renderTicketPane();
   if (!silent) {
-    showToast('Nuevo ticket listo para cargar.');
+    notify('Nuevo ticket listo para cargar.');
   }
 }
 
@@ -591,14 +596,14 @@ function exportSaleReceiptPdf(sale, rubro) {
 function confirmActiveTicket(withPdf) {
   const rubro = getCurrentRubro();
   if (uiState.ticket.items.length === 0) {
-    showToast('Agregá al menos un artículo antes de confirmar la venta.');
+    notify('Agregá al menos un artículo antes de confirmar la venta.');
     return;
   }
 
   for (const line of uiState.ticket.items) {
     const product = rubro.products.find((p) => p.id === line.productId);
     if (!product || product.stock < line.cantidad) {
-      showToast(`Stock insuficiente para ${line.nombre}. Revisá las cantidades.`);
+      notify(`Stock insuficiente para ${line.nombre}. Revisá las cantidades.`);
       renderTicketPane();
       return;
     }
@@ -614,7 +619,7 @@ function confirmActiveTicket(withPdf) {
   const sale = {
     id: generateNextId(rubro.sales, 'VTA', 2040),
     fecha: formatTodayIso(),
-    hora: new Date().toLocaleTimeString('es-AR', { hour12: false }),
+    hora: formatTimeNow(),
     cliente: uiState.ticket.cliente || 'Consumidor Final',
     detalle,
     medioPago: uiState.ticket.medioPago || 'Efectivo',
@@ -633,17 +638,13 @@ function confirmActiveTicket(withPdf) {
   }
 
   clearTicket(true);
-  renderActiveMode();
-  showToast(
+  renderActiveMode(false);
+  notify(
     withPdf
       ? `Venta ${sale.id} confirmada (${formatARS(sale.total)}) y PDF descargado.`
       : `Venta ${sale.id} confirmada por ${formatARS(sale.total)}.`
   );
 }
-
-/* ==========================================================================
-   Modo 1: Mostrador / Venta Rápida
-   ========================================================================== */
 
 function getFilteredPosProducts() {
   const rubro = getCurrentRubro();
@@ -682,7 +683,7 @@ function buildPosGridMarkup(products) {
               <span class="pos-card__sku">${escapeHtml(p.sku)}</span>
               <span class="pill-status ${status.className}">${status.label}</span>
             </div>
-            <p class="pos-card__name" style="margin-top: 0.45rem;">${escapeHtml(p.nombre)}</p>
+            <p class="pos-card__name">${escapeHtml(p.nombre)}</p>
             <p class="pos-card__cat">${escapeHtml(p.categoria)}</p>
           </div>
           <div class="pos-card__foot">
@@ -731,7 +732,7 @@ function renderMostradorMode() {
     .join('');
 
   dom.modeContent.innerHTML = `
-    <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+    <div class="mode-stack">
       <div class="pos-search-bar">
         <div class="pos-search-wrap">
           <input
@@ -777,20 +778,17 @@ function renderMostradorMode() {
     }
   });
 
-  dom.modeContent.querySelectorAll('[data-pos-cat]').forEach((btn) => {
+  const catButtons = Array.from(dom.modeContent.querySelectorAll('[data-pos-cat]'));
+  catButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       uiState.posCategory = btn.dataset.posCat;
-      dom.modeContent.querySelectorAll('[data-pos-cat]').forEach((el) => {
+      catButtons.forEach((el) => {
         el.classList.toggle('is-active', el.dataset.posCat === uiState.posCategory);
       });
       refreshPosGridOnly();
     });
   });
 }
-
-/* ==========================================================================
-   Modo 2: ABM de Artículos
-   ========================================================================== */
 
 function getFilteredAbmProducts() {
   const rubro = getCurrentRubro();
@@ -883,7 +881,7 @@ function renderAbmMode() {
   const filtered = getFilteredAbmProducts();
 
   dom.modeContent.innerHTML = `
-    <div style="display: flex; flex-direction: column; gap: 1rem;">
+    <div class="mode-stack mode-stack--lg">
       <section class="panel-box" aria-labelledby="abm-form-title">
         <div class="panel-box__head">
           <h3 id="abm-form-title" class="panel-box__title">
@@ -900,15 +898,15 @@ function renderAbmMode() {
           <div class="field-grid field-grid--three">
             <div class="field">
               <label class="field__label" for="abm-sku">SKU</label>
-              <input id="abm-sku" class="field__input" required value="${escapeHtml(editing ? editing.sku : '')}" placeholder="Ej: FER-050" />
+              <input id="abm-sku" name="sku" class="field__input" required value="${escapeHtml(editing ? editing.sku : '')}" placeholder="Ej: FER-050" />
             </div>
-            <div class="field" style="grid-column: span 2;">
+            <div class="field field--span-2">
               <label class="field__label" for="abm-name">Nombre del artículo</label>
-              <input id="abm-name" class="field__input" required value="${escapeHtml(editing ? editing.nombre : '')}" placeholder="Ej: Sierra circular 1400W" />
+              <input id="abm-name" name="nombre" class="field__input" required value="${escapeHtml(editing ? editing.nombre : '')}" placeholder="Ej: Sierra circular 1400W" />
             </div>
             <div class="field">
               <label class="field__label" for="abm-cat">Categoría</label>
-              <input id="abm-cat" list="abm-cat-list" class="field__input" value="${escapeHtml(
+              <input id="abm-cat" name="categoria" list="abm-cat-list" class="field__input" value="${escapeHtml(
                 editing ? editing.categoria : categories[0] || 'General'
               )}" />
               <datalist id="abm-cat-list">
@@ -917,29 +915,29 @@ function renderAbmMode() {
             </div>
             <div class="field">
               <label class="field__label" for="abm-price">Precio venta ($)</label>
-              <input id="abm-price" type="number" min="0" step="1" class="field__input" required value="${editing ? editing.precio : ''}" placeholder="0" />
+              <input id="abm-price" name="precio" type="number" min="0" step="1" class="field__input" required value="${editing ? editing.precio : ''}" placeholder="0" />
             </div>
             <div class="field">
               <label class="field__label" for="abm-cost">Costo ($)</label>
-              <input id="abm-cost" type="number" min="0" step="1" class="field__input" value="${editing ? editing.costo : ''}" placeholder="0" />
+              <input id="abm-cost" name="costo" type="number" min="0" step="1" class="field__input" value="${editing ? editing.costo : ''}" placeholder="0" />
             </div>
             <div class="field">
               <label class="field__label" for="abm-stock">Stock actual</label>
-              <input id="abm-stock" type="number" min="0" step="1" class="field__input" required value="${editing ? editing.stock : 10}" />
+              <input id="abm-stock" name="stock" type="number" min="0" step="1" class="field__input" required value="${editing ? editing.stock : 10}" />
             </div>
             <div class="field">
               <label class="field__label" for="abm-min">Stock mínimo</label>
-              <input id="abm-min" type="number" min="0" step="1" class="field__input" required value="${editing ? editing.minimo : 5}" />
+              <input id="abm-min" name="minimo" type="number" min="0" step="1" class="field__input" required value="${editing ? editing.minimo : 5}" />
             </div>
             <div class="field">
               <label class="field__label" for="abm-supplier">Proveedor</label>
-              <input id="abm-supplier" class="field__input" value="${escapeHtml(editing ? editing.proveedor : '')}" placeholder="Proveedor habitual" />
+              <input id="abm-supplier" name="proveedor" class="field__input" value="${escapeHtml(editing ? editing.proveedor : '')}" placeholder="Proveedor habitual" />
             </div>
           </div>
 
           <div id="abm-form-error" class="form-error" hidden></div>
 
-          <div style="margin-top: 0.9rem; display: flex; justify-content: flex-end; gap: 0.55rem;">
+          <div class="form-actions">
             <button type="submit" class="btn btn--dark btn--sm">
               ${editing ? 'Guardar cambios' : 'Agregar artículo'}
             </button>
@@ -952,8 +950,7 @@ function renderAbmMode() {
           <input
             type="search"
             id="abm-search"
-            class="field__input"
-            style="max-width: 280px;"
+            class="field__input search-input--compact"
             placeholder="Filtrar listado por SKU o nombre..."
             value="${escapeHtml(uiState.abmSearch)}"
             aria-label="Filtrar artículos del ABM"
@@ -987,28 +984,30 @@ function renderAbmMode() {
 function handleAbmFormSubmit(event) {
   event.preventDefault();
   const rubro = getCurrentRubro();
+  const fields = event.currentTarget.elements;
   const errorBox = document.getElementById('abm-form-error');
 
-  const sku = document.getElementById('abm-sku').value.trim().toUpperCase();
-  const nombre = document.getElementById('abm-name').value.trim();
-  const categoria = document.getElementById('abm-cat').value.trim() || 'General';
-  const proveedor = document.getElementById('abm-supplier').value.trim() || 'Sin proveedor';
-  const precio = Math.max(0, Math.round(parseNumericInput(document.getElementById('abm-price').value, -1)));
-  const costo = Math.max(0, Math.round(parseNumericInput(document.getElementById('abm-cost').value, 0)));
-  const stock = Math.max(0, Math.round(parseNumericInput(document.getElementById('abm-stock').value, 0)));
-  const minimo = Math.max(0, Math.round(parseNumericInput(document.getElementById('abm-min').value, 5)));
+  const sku = fields.sku.value.trim().toUpperCase();
+  const nombre = fields.nombre.value.trim();
+  const categoria = fields.categoria.value.trim() || 'General';
+  const proveedor = fields.proveedor.value.trim() || 'Sin proveedor';
+  const rawPrice = parseNumericInput(fields.precio.value, -1);
+  const costo = Math.max(0, Math.round(parseNumericInput(fields.costo.value, 0)));
+  const stock = Math.max(0, Math.round(parseNumericInput(fields.stock.value, 0)));
+  const minimo = Math.max(0, Math.round(parseNumericInput(fields.minimo.value, 5)));
 
   if (!sku || !nombre) {
     errorBox.textContent = 'Completá el código SKU y el nombre del artículo.';
     errorBox.hidden = false;
     return;
   }
-  if (precio < 0 || Number.isNaN(precio)) {
+  if (rawPrice < 0 || Number.isNaN(rawPrice)) {
     errorBox.textContent = 'Ingresá un precio de venta válido.';
     errorBox.hidden = false;
     return;
   }
 
+  const precio = Math.round(rawPrice);
   const editing = uiState.editingProductId
     ? rubro.products.find((p) => p.id === uiState.editingProductId)
     : null;
@@ -1027,17 +1026,10 @@ function handleAbmFormSubmit(event) {
   }
 
   if (editing) {
-    editing.sku = sku;
-    editing.nombre = nombre;
-    editing.categoria = categoria;
-    editing.proveedor = proveedor;
-    editing.precio = precio;
-    editing.costo = costo;
-    editing.stock = stock;
-    editing.minimo = minimo;
+    Object.assign(editing, { sku, nombre, categoria, proveedor, precio, costo, stock, minimo });
     uiState.editingProductId = null;
     uiState.flashAbmProductIds.add(editing.id);
-    showToast(`Artículo ${sku} actualizado.`);
+    notify(`Artículo ${sku} actualizado.`);
   } else {
     const createdId = generateNextId(rubro.products, 'PRD', 600);
     rubro.products.unshift({
@@ -1052,7 +1044,7 @@ function handleAbmFormSubmit(event) {
       minimo
     });
     uiState.flashAbmProductIds.add(createdId);
-    showToast(`Artículo ${sku} agregado al catálogo.`);
+    notify(`Artículo ${sku} agregado al catálogo.`);
   }
 
   persistState();
@@ -1060,10 +1052,6 @@ function handleAbmFormSubmit(event) {
   renderTicketPane();
   renderAbmMode();
 }
-
-/* ==========================================================================
-   Modo 3: Historial de Comprobantes
-   ========================================================================== */
 
 function getFilteredHistory() {
   const rubro = getCurrentRubro();
@@ -1123,18 +1111,23 @@ function buildHistoryTableMarkup(sales) {
 
 function refreshHistoryTableOnly() {
   const container = document.getElementById('history-table-container');
+  const countEl = document.getElementById('history-match-count');
   if (!container) return;
-  container.innerHTML = buildHistoryTableMarkup(getFilteredHistory());
+  const filtered = getFilteredHistory();
+  container.innerHTML = buildHistoryTableMarkup(filtered);
+  if (countEl) {
+    countEl.textContent = `${filtered.length} comprobante${filtered.length === 1 ? '' : 's'}`;
+  }
 }
 
-function renderHistorialMode() {
+function renderHistorialMode(animateKpis = true) {
   const rubro = getCurrentRubro();
   const totalAmount = rubro.sales.reduce((acc, s) => acc + (Number(s.total) || 0), 0);
   const avgTicket = rubro.sales.length ? Math.round(totalAmount / rubro.sales.length) : 0;
   const filtered = getFilteredHistory();
 
   dom.modeContent.innerHTML = `
-    <div style="display: flex; flex-direction: column; gap: 1rem;">
+    <div class="mode-stack mode-stack--lg">
       <div class="history-kpis">
         <div class="kpi-card">
           <p class="kpi-card__label">Comprobantes emitidos</p>
@@ -1155,13 +1148,12 @@ function renderHistorialMode() {
           <input
             type="search"
             id="history-search"
-            class="field__input"
-            style="max-width: 300px;"
+            class="field__input search-input--compact"
             placeholder="Buscá por número, cliente o artículo..."
             value="${escapeHtml(uiState.historySearch)}"
             aria-label="Buscar en historial de comprobantes"
           />
-          <span class="cell-mono">${filtered.length} comprobante${filtered.length === 1 ? '' : 's'}</span>
+          <span id="history-match-count" class="cell-mono">${filtered.length} comprobante${filtered.length === 1 ? '' : 's'}</span>
         </div>
 
         <div id="history-table-container">
@@ -1171,9 +1163,11 @@ function renderHistorialMode() {
     </div>
   `;
 
-  animateNumericValue(document.getElementById('history-kpi-count'), 0, rubro.sales.length, { format: 'integer', duration: 420 });
-  animateNumericValue(document.getElementById('history-kpi-total'), 0, totalAmount, { format: 'currency', duration: 480 });
-  animateNumericValue(document.getElementById('history-kpi-avg'), 0, avgTicket, { format: 'currency', duration: 480 });
+  if (animateKpis) {
+    animateNumber(document.getElementById('history-kpi-count'), 0, rubro.sales.length, formatInteger, 420);
+    animateNumber(document.getElementById('history-kpi-total'), 0, totalAmount, formatARS, 480);
+    animateNumber(document.getElementById('history-kpi-avg'), 0, avgTicket, formatARS, 480);
+  }
 
   document.getElementById('history-search').addEventListener('input', (e) => {
     uiState.historySearch = e.target.value;
@@ -1213,10 +1207,6 @@ function restoreStockFromSale(rubro, sale) {
   }
   return restoredUnits;
 }
-
-/* ==========================================================================
-   Modo 4: Importar / Exportar Archivos
-   ========================================================================== */
 
 /**
  * Procesa e incorpora registros CSV/JSON importados en el inventario del POS.
@@ -1325,13 +1315,13 @@ function renderArchivosMode() {
           </div>
         </div>
 
-        <p style="font-size: 0.875rem; color: #cbd5e1; margin-bottom: 0.85rem;">
+        <p class="panel-desc">
           Cargá listas de precios o existencias desde Excel (CSV) o JSON. Los SKU repetidos se actualizan y los nuevos se incorporan al mostrador al instante.
         </p>
 
         <div id="pos-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Arrastrar o elegir archivo CSV o JSON">
-          <p style="font-weight: 600; color: #f8fafc;">Arrastrá tu archivo .csv o .json acá, o hacé clic para seleccionarlo</p>
-          <p style="font-size: 0.8125rem; color: #94a3b8; margin-top: 0.25rem;">
+          <p class="dropzone__title">Arrastrá tu archivo .csv o .json acá, o hacé clic para seleccionarlo</p>
+          <p class="dropzone__hint">
             Columnas aceptadas: sku, nombre, categoria, precio, costo, stock, minimo, proveedor
           </p>
           <input id="pos-import-file" type="file" accept=".csv,.json,.txt" hidden />
@@ -1347,7 +1337,7 @@ function renderArchivosMode() {
           <span class="cell-mono">Descarga inmediata</span>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 0.7rem;">
+        <div class="export-list">
           <div class="export-row">
             <div>
               <strong>Stock e inventario actual</strong>
@@ -1384,11 +1374,11 @@ function renderArchivosMode() {
 
   document.getElementById('pos-tpl-csv').addEventListener('click', () => {
     downloadImportTemplate('csv');
-    showToast('Plantilla CSV descargada.');
+    notify('Plantilla CSV descargada.');
   });
   document.getElementById('pos-tpl-json').addEventListener('click', () => {
     downloadImportTemplate('json');
-    showToast('Plantilla JSON descargada.');
+    notify('Plantilla JSON descargada.');
   });
 
   const handleFile = async (file) => {
@@ -1405,7 +1395,7 @@ function renderArchivosMode() {
       };
       updateWindowChrome();
       renderArchivosMode();
-      showToast(`Importación ${format}: ${result.added} nuevos, ${result.updated} actualizados.`);
+      notify(`Importación ${format}: ${result.added} nuevos, ${result.updated} actualizados.`);
     } catch (err) {
       errorBox.textContent = err.message || 'No se pudo procesar el archivo.';
       errorBox.hidden = false;
@@ -1475,7 +1465,7 @@ function handleExportDataset(dataset, format) {
         ]
       });
     }
-    showToast(`Stock exportado en formato ${format.toUpperCase()}.`);
+    notify(`Stock exportado en formato ${format.toUpperCase()}.`);
     return;
   }
 
@@ -1508,13 +1498,9 @@ function handleExportDataset(dataset, format) {
         ]
       });
     }
-    showToast(`Ventas exportadas en formato ${format.toUpperCase()}.`);
+    notify(`Ventas exportadas en formato ${format.toUpperCase()}.`);
   }
 }
-
-/* ==========================================================================
-   Modal de confirmación accesible
-   ========================================================================== */
 
 function closeModal() {
   dom.modalRoot.innerHTML = '';
@@ -1526,10 +1512,10 @@ function openConfirmModal(title, message, confirmLabel, onConfirm) {
     <div class="demo-modal-backdrop" id="app-modal-backdrop">
       <div class="demo-modal" role="dialog" aria-modal="true" aria-labelledby="app-modal-title">
         <div class="demo-modal__head">
-          <h3 id="app-modal-title" style="font-size: 1.1rem; color: #f8fafc; font-weight: 600;">${escapeHtml(title)}</h3>
+          <h3 id="app-modal-title" class="demo-modal__title">${escapeHtml(title)}</h3>
           <button type="button" class="action-link" data-modal-close>Cerrar</button>
         </div>
-        <p style="font-size: 0.9375rem; color: #cbd5e1;">${escapeHtml(message)}</p>
+        <p class="demo-modal__message">${escapeHtml(message)}</p>
         <div class="demo-modal__foot">
           <button type="button" class="btn btn--ghost-dark btn--sm" data-modal-close>Cancelar</button>
           <button type="button" id="app-modal-confirm" class="btn btn--dark btn--sm">${escapeHtml(confirmLabel)}</button>
@@ -1554,24 +1540,29 @@ function openConfirmModal(title, message, confirmLabel, onConfirm) {
   });
 }
 
-/* ==========================================================================
-   Renderizado de modo activo, delegación de eventos y atajos de teclado
-   ========================================================================== */
-
 function renderActiveMode(animate = false) {
   updateWindowChrome();
   if (uiState.activeMode === 'mostrador') renderMostradorMode();
   else if (uiState.activeMode === 'abm') renderAbmMode();
-  else if (uiState.activeMode === 'historial') renderHistorialMode();
+  else if (uiState.activeMode === 'historial') renderHistorialMode(animate);
   else if (uiState.activeMode === 'archivos') renderArchivosMode();
   if (animate) {
-    triggerViewAnimate(dom.modeContent);
+    triggerViewTransition(dom.modeContent);
   }
 }
 
 function switchMode(mode) {
   uiState.activeMode = mode;
   renderActiveMode(true);
+}
+
+function resetUiFilters() {
+  uiState.posSearch = '';
+  uiState.posCategory = 'Todas';
+  uiState.abmSearch = '';
+  uiState.editingProductId = null;
+  uiState.historySearch = '';
+  uiState.lastImportPreview = null;
 }
 
 function handleModeContentClick(event) {
@@ -1606,7 +1597,7 @@ function handleModeContentClick(event) {
       updateWindowChrome();
       renderTicketPane();
       refreshAbmTableOnly();
-      showToast(`Stock de ${product.sku} actualizado a ${product.stock} u.`);
+      notify(`Stock de ${product.sku} actualizado a ${product.stock} u.`);
       return;
     }
 
@@ -1628,8 +1619,8 @@ function handleModeContentClick(event) {
           if (uiState.editingProductId === id) uiState.editingProductId = null;
           persistState();
           renderTicketPane();
-          renderActiveMode();
-          showToast(`Artículo ${product.sku} eliminado.`);
+          renderActiveMode(false);
+          notify(`Artículo ${product.sku} eliminado.`);
         }
       );
       return;
@@ -1645,7 +1636,7 @@ function handleModeContentClick(event) {
 
     if (action === 'pdf') {
       exportSaleReceiptPdf(sale, rubro);
-      showToast(`Comprobante ${sale.id} descargado en PDF.`);
+      notify(`Comprobante ${sale.id} descargado en PDF.`);
       return;
     }
 
@@ -1659,8 +1650,8 @@ function handleModeContentClick(event) {
           rubro.sales = rubro.sales.filter((s) => s.id !== id);
           persistState();
           renderTicketPane();
-          renderActiveMode();
-          showToast(
+          renderActiveMode(false);
+          notify(
             restored > 0
               ? `Comprobante ${sale.id} anulado. Se repusieron ${restored} u. al stock.`
               : `Comprobante ${sale.id} anulado del historial.`
@@ -1708,7 +1699,7 @@ function handleTicketListClick(event) {
   if (action === 'inc') {
     const product = rubro.products.find((p) => p.id === id);
     if (product && item.cantidad + 1 > product.stock) {
-      showToast(`Stock máximo disponible para ${product.sku}: ${product.stock} u.`);
+      notify(`Stock máximo disponible para ${product.sku}: ${product.stock} u.`);
       return;
     }
     item.cantidad += 1;
@@ -1774,7 +1765,7 @@ function handleKeyboardShortcuts(event) {
     if (uiState.activeMode === 'abm' && uiState.editingProductId) {
       uiState.editingProductId = null;
       renderAbmMode();
-      showToast('Edición cancelada.');
+      notify('Edición cancelada.');
     }
   }
 }
@@ -1786,33 +1777,35 @@ function handleKeyboardShortcuts(event) {
  * - El documento `demos/gestion-app.html` está cargado en el navegador.
  *
  * Postcondiciones:
- * - Recupera el estado persistido, hidrata los enlaces de WhatsApp, renderiza el mostrador
- *   y el ticket activo, y activa todos los atajos de teclado operativos.
+ * - Aplica el tema guardado, recupera el estado persistido, hidrata WhatsApp, renderiza el
+ *   mostrador y el ticket activo sin retraso inicial y activa los atajos de teclado.
  */
 function init() {
+  applyAppTheme(readStoredTheme(), false);
   appState = ensureValidState(loadDemoState(STORAGE_KEY, createInitialState));
   hydrateStaticWhatsAppLinks();
 
-  dom.modeTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      switchMode(tab.dataset.mode);
+  if (dom.themeToggle) {
+    dom.themeToggle.addEventListener('click', () => {
+      const nextTheme = uiState.theme === 'dark' ? 'light' : 'dark';
+      applyAppTheme(nextTheme, true);
+      notify(nextTheme === 'light' ? 'Modo claro activado.' : 'Modo oscuro activado.');
     });
+  }
+
+  dom.modeTabs.forEach((tab) => {
+    tab.addEventListener('click', () => switchMode(tab.dataset.mode));
   });
 
   dom.rubroSelect.addEventListener('change', (e) => {
     const nextRubro = e.target.value;
     if (!RUBRO_PRESETS[nextRubro]) return;
     appState.activeRubro = nextRubro;
-    uiState.posSearch = '';
-    uiState.posCategory = 'Todas';
-    uiState.abmSearch = '';
-    uiState.editingProductId = null;
-    uiState.historySearch = '';
-    uiState.lastImportPreview = null;
+    resetUiFilters();
     clearTicket(true);
     persistState();
     renderActiveMode(true);
-    showToast(`Rubro cambiado a ${getCurrentRubro().label}.`);
+    notify(`Rubro cambiado a ${getCurrentRubro().label}.`);
   });
 
   dom.resetBtn.addEventListener('click', () => {
@@ -1824,16 +1817,11 @@ function init() {
         const currentRubroId = appState.activeRubro;
         appState = resetDemoState(STORAGE_KEY, createInitialState);
         appState.activeRubro = currentRubroId;
-        uiState.posSearch = '';
-        uiState.posCategory = 'Todas';
-        uiState.abmSearch = '';
-        uiState.editingProductId = null;
-        uiState.historySearch = '';
-        uiState.lastImportPreview = null;
+        resetUiFilters();
         clearTicket(true);
         persistState();
         renderActiveMode(true);
-        showToast('Datos de demostración restaurados.');
+        notify('Datos de demostración restaurados.');
       }
     );
   });
@@ -1849,8 +1837,7 @@ function init() {
   });
 
   dom.ticketDiscount.addEventListener('input', (e) => {
-    const val = Math.min(100, Math.max(0, Math.round(parseNumericInput(e.target.value, 0))));
-    uiState.ticket.descuentoPct = val;
+    uiState.ticket.descuentoPct = Math.min(100, Math.max(0, Math.round(parseNumericInput(e.target.value, 0))));
     renderTicketPane();
   });
 
