@@ -3,14 +3,11 @@
 body[data-app-theme='dark'],
 .desktop-stage[data-app-theme='dark'] {
   --pos-backdrop: #090b10;
-  --pos-stage-glow-1: rgba(56, 189, 248, 0.09);
-  --pos-stage-glow-2: rgba(16, 185, 129, 0.1);
   --pos-window: #11141c;
   --pos-window-shadow:
     0 1px 0 rgba(255, 255, 255, 0.05) inset,
-    0 32px 80px -16px rgba(0, 0, 0, 0.78),
-    0 12px 28px -8px rgba(0, 0, 0, 0.5);
-  --pos-titlebar-bg: linear-gradient(180deg, #131722 0%, #0d1017 100%);
+    0 24px 60px -16px rgba(0, 0, 0, 0.72);
+  --pos-titlebar-bg: #10131c;
   --pos-surface: #181c27;
   --pos-surface-hover: #1f2433;
   --pos-surface-muted: #131620;
@@ -66,14 +63,11 @@ body[data-app-theme='dark'],
 body[data-app-theme='light'],
 .desktop-stage[data-app-theme='light'] {
   --pos-backdrop: #e8edf4;
-  --pos-stage-glow-1: rgba(37, 99, 235, 0.06);
-  --pos-stage-glow-2: rgba(5, 150, 105, 0.06);
   --pos-window: #ffffff;
   --pos-window-shadow:
     0 1px 0 rgba(255, 255, 255, 0.9) inset,
-    0 24px 54px -16px rgba(15, 23, 42, 0.18),
-    0 6px 18px -6px rgba(15, 23, 42, 0.08);
-  --pos-titlebar-bg: linear-gradient(180deg, #f8fafc 0%, #eff4fa 100%);
+    0 20px 44px -16px rgba(15, 23, 42, 0.16);
+  --pos-titlebar-bg: #f1f5f9;
   --pos-surface: #f8fafc;
   --pos-surface-hover: #f1f5f9;
   --pos-surface-muted: #eef2f7;
@@ -177,9 +171,6 @@ body {
 
 .desktop-stage {
   background-color: var(--pos-backdrop);
-  background-image:
-    radial-gradient(ellipse 65% 48% at 14% 8%, var(--pos-stage-glow-1) 0%, transparent 62%),
-    radial-gradient(ellipse 55% 48% at 88% 90%, var(--pos-stage-glow-2) 0%, transparent 60%);
   padding: clamp(0.85rem, 2vw, 1.5rem);
   min-height: calc(100vh - 58px);
   transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;

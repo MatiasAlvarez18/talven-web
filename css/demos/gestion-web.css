@@ -87,9 +87,6 @@ body {
   grid-template-columns: 272px minmax(0, 1fr);
   min-height: calc(100vh - 58px);
   background-color: var(--saas-bg);
-  background-image:
-    radial-gradient(circle at 86% 4%, rgba(37, 99, 235, 0.055) 0%, transparent 38%),
-    radial-gradient(circle at 12% 96%, rgba(99, 102, 241, 0.045) 0%, transparent 40%);
 }
 
 .workspace-sidebar {
@@ -123,13 +120,12 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+  background-color: #2563eb;
   color: #ffffff;
   font-family: var(--font-display);
   font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-  box-shadow: 0 6px 14px -4px rgba(37, 99, 235, 0.45);
 }
 
 .workspace-brand__kicker {
