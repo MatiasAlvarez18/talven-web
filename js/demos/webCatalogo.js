@@ -1,31 +1,35 @@
 /**
- * Controlador interactivo de la tienda comercial adaptable por rubro (Demo Web 01 — TALVEN).
- * Cambia de forma integral la estructura visual, grilla editorial, paleta, fotografía real de producto,
- * carrito deslizable off-canvas persistido por rubro, recibo animado y envío directo por WhatsApp.
+ * Controlador de la tienda comercial adaptable por rubro (Demo Web 01 — TALVEN).
+ * Gestiona cuatro formatos comerciales distintos, búsqueda, modal de producto,
+ * carrito off-canvas persistido por rubro y envío de pedido por WhatsApp.
  */
 
 import { loadDemoState, saveDemoState } from './storage.js';
+import { escapeHtml, showToast, animateNumber } from './ui.js';
 import { buildWhatsAppUrl, hydrateStaticWhatsAppLinks } from '../utils/whatsapp.js';
 
 const STORAGE_PREFIX = 'web_catalogo_rubro_v3_';
 const ACTIVE_RUBRO_KEY = 'web_catalogo_active_rubro_v3';
+const DEFAULT_RUBRO_ID = 'hogar';
 
 export const RUBRO_CATALOGS = Object.freeze({
   hogar: {
     id: 'hogar',
     theme: 'hogar',
+    layoutMode: 'gallery',
     orderPrefix: 'CS',
     brandMark: 'CS',
     brandName: 'Casa Sur',
     rubroLabel: 'Hogar y Mobiliario',
     tagline: 'Hogar y Mobiliario · Palermo, CABA',
-    eyebrow: 'Colección Permanente · Objetos y Mobiliario',
+    kicker: 'Colección Permanente · Taller y Mobiliario',
     heroTitle: 'Objetos nobles y mobiliario pensado para habitar con calma.',
     heroLead:
       'Piezas en madera maciza, cerámica de taller, iluminación cálida y textiles de telar nacional. Armá tu pedido y confirmalo directo por WhatsApp.',
     heroCtaPrimary: 'Explorar colección',
     heroImage: '../assets/images/demos/cat-hogar-hero.jpg',
     heroImageAlt: 'Ambiente editorial de Casa Sur con mobiliario en madera maciza, textiles crudos e iluminación cálida',
+    heroCaption: 'Showroom Palermo · Entregas coordinadas en 48 h',
     highlights: ['Envío bonificado desde $ 260.000', 'Despacho en 48 h a todo el país', 'Showroom en Palermo'],
     searchPlaceholder: 'Buscar lámpara, roble, cerámica...',
     notePlaceholder: 'Ej: Retiro por showroom Palermo o envío a Caballito después de las 15 h.',
@@ -178,18 +182,20 @@ export const RUBRO_CATALOGS = Object.freeze({
   indumentaria: {
     id: 'indumentaria',
     theme: 'indumentaria',
+    layoutMode: 'lookbook',
     orderPrefix: 'AB',
     brandMark: 'AB',
     brandName: 'Atelier Bruma',
     rubroLabel: 'Indumentaria Urbana',
     tagline: 'Colección Atemporal · Buenos Aires',
-    eyebrow: 'Cápsula Otoño / Invierno · Series Cortas',
+    kicker: 'Cápsula Otoño / Invierno · Series Cortas',
     heroTitle: 'Moldería limpia y géneros nobles para todos los días.',
     heroLead:
       'Prendas esenciales confeccionadas en series cortas en Buenos Aires. Elegí tus piezas del lookbook y cerrá tu pedido sin fricción.',
     heroCtaPrimary: 'Ver lookbook',
     heroImage: '../assets/images/demos/cat-indumentaria-hero.jpg',
     heroImageAlt: 'Editorial de indumentaria urbana minimalista de Atelier Bruma en tonos neutros',
+    heroCaption: '',
     highlights: ['Cambios sin costo por 30 días', 'Envío gratis desde $ 180.000', 'Estudio en Chacarita'],
     searchPlaceholder: 'Buscar abrigo, sweater, camisa...',
     notePlaceholder: 'Ej: Talle M en camisas y 42 en pantalón. Retiro por estudio Chacarita.',
@@ -388,18 +394,20 @@ export const RUBRO_CATALOGS = Object.freeze({
   gastronomia: {
     id: 'gastronomia',
     theme: 'gastronomia',
+    layoutMode: 'menu',
     orderPrefix: 'AM',
     brandMark: 'AM',
     brandName: 'Almacén del Molino',
     rubroLabel: 'Gastronomía y Café',
     tagline: 'Tostadero, Masa Madre y Despensa · CABA',
-    eyebrow: 'Tueste semanal · Hornada diaria desde las 7 h',
+    kicker: 'Hornada diaria desde las 7 h · Envíos en el día',
     heroTitle: 'Café de especialidad, masa madre y despensa de pequeños productores.',
     heroLead:
-      'Tostamos lotes frescos todas las semanas y horneamos panes de fermentación lenta a diario. Retirá por el local o recibilo hoy en CABA.',
-    heroCtaPrimary: 'Ver la despensa',
+      'Elegí directo de nuestra carta diaria de tueste, panadería y frascos. Retirá por el local o recibilo hoy en CABA.',
+    heroCtaPrimary: 'Ir a la carta',
     heroImage: '../assets/images/demos/cat-gastronomia-hero.jpg',
     heroImageAlt: 'Mesa gastronómica de Almacén del Molino con café de especialidad y panificación artesanal',
+    heroCaption: '',
     highlights: ['Entregas en el día en CABA', 'Envío gratis desde $ 65.000', 'Molienda a pedido'],
     searchPlaceholder: 'Buscar café, masa madre, oliva...',
     notePlaceholder: 'Ej: Molido para filtro V60 o prensa francesa. Entregar entre 10 y 13 h.',
@@ -408,11 +416,10 @@ export const RUBRO_CATALOGS = Object.freeze({
     categories: ['Café de Especialidad', 'Panadería', 'Pastelería', 'Despensa', 'Combos'],
     weeklySpotlight: {
       productId: 'am-cmb-01',
-      ribbon: 'Destacado de la semana',
-      kicker: 'Edición curada de fin de semana · Stock diario limitado',
+      kicker: 'Sugerencia de la semana · Stock diario limitado',
       title: 'Box Desayuno del Molino para Dos',
-      desc: 'Café recién tostado de Colombia (250 g con molienda a elección), hogaza de masa madre recién horneada, laminados de manteca y frasco de dulce artesanal.',
-      ctaLabel: 'Sumar box al pedido'
+      desc: 'Café recién tostado de Colombia (250 g con molienda a elección), hogaza de masa madre, laminados de manteca y dulce artesanal.',
+      ctaLabel: 'Sumar box'
     },
     products: [
       {
@@ -424,8 +431,8 @@ export const RUBRO_CATALOGS = Object.freeze({
         stock: 22,
         featuredRank: 1,
         tag: 'Tueste semanal',
-        specBadge: 'Lavado · 1750 msnm',
-        shortDesc: 'Lote lavado de altura con notas a panela, mandarina madura y cacao suave.',
+        specBadge: 'Lavado · 1750 msnm · Notas panela y cacao',
+        shortDesc: 'Lote lavado de altura con notas a panela, mandarina madura y cacao suave. En grano o molido a pedido.',
         longDesc:
           'Cosecha reciente de pequeños productores de Huila. Tueste medio claro en tandas chicas con válvula desgasificadora. Podés pedirlo en grano o molido a medida.',
         specs: [
@@ -447,8 +454,8 @@ export const RUBRO_CATALOGS = Object.freeze({
         stock: 18,
         featuredRank: 2,
         tag: 'Horneado hoy',
-        specBadge: '24 h fermentación fría',
-        shortDesc: 'Pan de campo con 24 horas de fermentación en frío, corteza crocante y miga húmeda.',
+        specBadge: 'Harina orgánica · 24 h fermentación fría',
+        shortDesc: 'Pan de campo con corteza crocante, miga húmeda y fermento natural sin levadura comercial.',
         longDesc:
           'Elaborada con harina orgánica molida a la piedra, agua filtrada y sal marina. Sin levadura comercial ni conservantes; se mantiene fresca 3 a 4 días.',
         specs: [
@@ -470,8 +477,8 @@ export const RUBRO_CATALOGS = Object.freeze({
         stock: 14,
         featuredRank: 3,
         tag: '100% Manteca',
-        specBadge: 'Hojaldre 18 h reposo',
-        shortDesc: 'Selección horneada a la mañana con croissants de manteca, pain au chocolat y roll de cardamomo.',
+        specBadge: 'Hojaldre 18 h · Croissants y pain au chocolat',
+        shortDesc: 'Selección horneada a las 7 h con croissants de manteca, pain au chocolat y roll de cardamomo.',
         longDesc:
           'Laminado artesanal con manteca de primera calidad y reposo de 18 horas en frío para lograr capas aireadas y crujientes.',
         specs: [
@@ -493,8 +500,8 @@ export const RUBRO_CATALOGS = Object.freeze({
         stock: 15,
         featuredRank: 4,
         tag: 'Cosecha temprana',
-        specBadge: 'Acidez < 0,25% · Mendoza',
-        shortDesc: 'Varietal Arauco y Arbequina de primera prensada en frío con notas herbáceas.',
+        specBadge: 'Acidez < 0,25% · Maipú, Mendoza',
+        shortDesc: 'Varietal Arauco y Arbequina de primera prensada en frío con notas herbáceas frescas.',
         longDesc:
           'Producido en Maipú, Mendoza, y envasado en botella oscura para preservar polifenoles y aromas frescos. Ideal para pan de campo y terminación de platos.',
         specs: [
@@ -516,7 +523,7 @@ export const RUBRO_CATALOGS = Object.freeze({
         stock: 16,
         featuredRank: 5,
         tag: 'Productores locales',
-        specBadge: '3 frascos de vidrio',
+        specBadge: '3 frascos de vidrio · Sin TACC',
         shortDesc: 'Miel cruda de pradera, dulce de leche en paila de cobre y mermelada de frutos patagónicos.',
         longDesc:
           'Selección de frascos artesanales sin conservantes elaborados en pequeños lotes por productores de Lobos y Río Negro.',
@@ -539,8 +546,8 @@ export const RUBRO_CATALOGS = Object.freeze({
         stock: 9,
         featuredRank: 6,
         tag: 'Para regalar',
-        specBadge: 'Café + Pan + Laminados + DDL',
-        shortDesc: 'Café Colombia 250 g, hogaza de masa madre, 4 piezas de pastelería y dulce artesanal.',
+        specBadge: 'Café 250 g + Hogaza + 4 laminados + DDL',
+        shortDesc: 'Caja curada lista para resolver el fin de semana o enviar como regalo con tarjeta dedicatoria.',
         longDesc:
           'Nuestra caja curada lista para resolver el fin de semana o enviar como regalo corporativo con tarjeta dedicatoria impresa sin cargo.',
         specs: [
@@ -559,19 +566,21 @@ export const RUBRO_CATALOGS = Object.freeze({
   tecnologia: {
     id: 'tecnologia',
     theme: 'tecnologia',
+    layoutMode: 'hardware',
     orderPrefix: 'NA',
     brandMark: 'NA',
     brandName: 'Núcleo Audio & Setup',
     rubroLabel: 'Tecnología y Accesorios',
     tagline: 'Hardware de Estudio · Garantía Oficial AR',
-    eyebrow: 'Hardware Curado · Modo Estudio',
+    kicker: 'Hardware Calibrado · Serie Estudio',
     heroTitle: 'Audio preciso y periféricos sobrios para tu escritorio.',
     heroLead:
       'Equipamiento calibrado para edición, desarrollo y home office exigente. Revisá especificaciones reales y cerrá tu setup con asesoramiento directo.',
     heroCtaPrimary: 'Explorar equipamiento',
     heroImage: '../assets/images/demos/cat-tecnologia-hero.jpg',
     heroImageAlt: 'Escritorio oscuro de estudio de Núcleo Audio & Setup con equipamiento de audio y periféricos',
-    highlights: ['Garantía oficial 12 meses AR', 'Envío asegurado gratis desde $ 220.000', 'Factura A y B'],
+    heroCaption: 'Stock local CABA · Factura A/B y soporte técnico directo',
+    highlights: ['Garantía oficial 12 meses AR', 'Envío asegurado gratis > $ 220.000', 'Factura A y B inmediata'],
     searchPlaceholder: 'Buscar ANC, teclado 75%, mouse...',
     notePlaceholder: 'Ej: Factura A con CUIT o preferencia de switch táctil/lineal.',
     freeShippingThreshold: 220000,
@@ -634,7 +643,7 @@ export const RUBRO_CATALOGS = Object.freeze({
         stock: 13,
         featuredRank: 3,
         tag: 'Silencioso',
-        specBadge: '8000 DPI · MagScroll · 3 Dispos.',
+        specBadge: '8000 DPI · MagScroll · 3 Equipos',
         shortDesc: 'Rueda electromagnética ultrarrápida, sensor óptico de 8000 DPI y cambio instantáneo entre 3 equipos.',
         longDesc:
           'Diseñado para jornadas extensas de código, planillas o edición. Funciona sobre vidrio, carga por USB-C y entrega hasta 70 días de uso por carga.',
@@ -721,8 +730,6 @@ export const RUBRO_CATALOGS = Object.freeze({
   }
 });
 
-const DEFAULT_RUBRO_ID = 'hogar';
-
 const state = {
   rubroId: DEFAULT_RUBRO_ID,
   search: '',
@@ -737,18 +744,9 @@ const state = {
   drawerOpen: false
 };
 
-let toastTimer = null;
 let lastFocusedElement = null;
-let activeHeroSlot = 'a';
-
-function escapeHtml(text) {
-  return String(text)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
+let prevSubtotal = 0;
+let prevTotal = 0;
 
 function formatArs(amount) {
   return `$ ${Math.round(Number(amount) || 0).toLocaleString('es-AR')}`;
@@ -758,26 +756,18 @@ function getActiveRubro() {
   return RUBRO_CATALOGS[state.rubroId] || RUBRO_CATALOGS[DEFAULT_RUBRO_ID];
 }
 
-function showToast(message) {
-  const el = document.getElementById('demo-toast');
-  if (!el) return;
-  el.textContent = message;
-  el.hidden = false;
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => {
-    el.hidden = true;
-  }, 2600);
+function notify(message) {
+  showToast(document.getElementById('demo-toast'), message, 2600);
 }
 
 /**
- * Carga el estado persistido del carrito y datos del cliente para un rubro específico.
+ * Carga el estado persistido del carrito y notas del cliente para el rubro indicado.
  *
  * Precondiciones:
- * - `rubroId` corresponde a una clave existente en `RUBRO_CATALOGS`.
+ * - `rubroId` existe en `RUBRO_CATALOGS`.
  *
  * Postcondiciones:
- * - Actualiza `state.cart`, `state.customerName`, `state.customerNote` y `state.lastConfirmedOrder`
- *   descartando productos inválidos o cantidades fuera de stock.
+ * - Actualiza `state.cart`, `state.customerName`, `state.customerNote` y `state.lastConfirmedOrder`.
  */
 function loadRubroState(rubroId) {
   const rubro = RUBRO_CATALOGS[rubroId] || RUBRO_CATALOGS[DEFAULT_RUBRO_ID];
@@ -792,10 +782,8 @@ function loadRubroState(rubroId) {
   if (saved.cart && typeof saved.cart === 'object') {
     Object.entries(saved.cart).forEach(([productId, qty]) => {
       const product = rubro.products.find((p) => p.id === productId);
-      const parsedQty = Math.floor(Number(qty));
-      if (product && parsedQty > 0) {
-        validCart[productId] = Math.min(parsedQty, product.stock);
-      }
+      const parsed = Math.floor(Number(qty));
+      if (product && parsed > 0) validCart[productId] = Math.min(parsed, product.stock);
     });
   }
 
@@ -806,15 +794,6 @@ function loadRubroState(rubroId) {
     saved.lastConfirmedOrder && typeof saved.lastConfirmedOrder === 'object' ? saved.lastConfirmedOrder : null;
 }
 
-/**
- * Persiste el carrito y datos del cliente del rubro activo en localStorage.
- *
- * Precondiciones:
- * - `state.rubroId` identifica un rubro válido.
- *
- * Postcondiciones:
- * - Guarda la instantánea actual bajo la clave del rubro activo sin interferir con otros rubros.
- */
 function persistRubroState() {
   saveDemoState(STORAGE_PREFIX + state.rubroId, {
     cart: state.cart,
@@ -825,10 +804,10 @@ function persistRubroState() {
 }
 
 /**
- * Calcula los totales del carrito activo, cantidad de unidades y umbral de envío bonificado.
+ * Calcula los totales del carrito activo, unidades y umbral de envío bonificado.
  *
  * Precondiciones:
- * - `state.cart` contiene pares `{ [productId]: cantidadEnteraPositiva }` del rubro activo.
+ * - `state.cart` contiene cantidades positivas de productos válidos del rubro activo.
  *
  * Postcondiciones:
  * - Devuelve `{ items, totalUnits, subtotal, shipping, total, remainingForFree, freeProgressPct }`.
@@ -848,8 +827,7 @@ function computeCartMetrics() {
     items.push({ product, qty, lineTotal });
   });
 
-  const shipping =
-    subtotal === 0 ? 0 : subtotal >= rubro.freeShippingThreshold ? 0 : rubro.standardShippingCost;
+  const shipping = subtotal === 0 ? 0 : subtotal >= rubro.freeShippingThreshold ? 0 : rubro.standardShippingCost;
   const total = subtotal + shipping;
   const remainingForFree = Math.max(0, rubro.freeShippingThreshold - subtotal);
   const freeProgressPct = Math.min(100, Math.round((subtotal / rubro.freeShippingThreshold) * 100));
@@ -858,13 +836,13 @@ function computeCartMetrics() {
 }
 
 /**
- * Construye el mensaje formateado de pedido listo para enviar por WhatsApp.
+ * Construye el mensaje estructurado de pedido para enviar por WhatsApp.
  *
  * Precondiciones:
- * - `metrics` corresponde al resultado de `computeCartMetrics()`.
+ * - `metrics` proviene de `computeCartMetrics()`.
  *
  * Postcondiciones:
- * - Devuelve una cadena clara en español argentino con marca, ítems, totales y notas del cliente.
+ * - Devuelve el texto listo para codificar con `buildWhatsAppUrl`.
  */
 function buildOrderWhatsAppMessage(metrics) {
   const rubro = getActiveRubro();
@@ -884,68 +862,14 @@ function buildOrderWhatsAppMessage(metrics) {
   lines.push(`Envío estimado: ${metrics.shipping === 0 ? 'Bonificado' : formatArs(metrics.shipping)}`);
   lines.push(`Total estimado: ${formatArs(metrics.total)}`);
 
-  if (state.customerName.trim()) {
-    lines.push(`Nombre: ${state.customerName.trim()}`);
-  }
-  if (state.customerNote.trim()) {
-    lines.push(`Notas / entrega: ${state.customerNote.trim()}`);
-  }
+  if (state.customerName.trim()) lines.push(`Nombre: ${state.customerName.trim()}`);
+  if (state.customerNote.trim()) lines.push(`Notas / entrega: ${state.customerNote.trim()}`);
 
   lines.push('');
   lines.push('(Pedido generado desde la demo interactiva de TALVEN)');
   return lines.join('\n');
 }
 
-/**
- * Realiza un crossfade suave entre las dos capas fotográficas del hero al cambiar de rubro.
- *
- * Precondiciones:
- * - Existen `#hero-photo-a` y `#hero-photo-b` en el DOM y `imageSrc` es una ruta local válida.
- *
- * Postcondiciones:
- * - Activa la capa entrante con la nueva fotografía real y desactiva la anterior sin parpadeos.
- */
-function transitionHeroPhoto(imageSrc, imageAlt) {
-  const imgA = document.getElementById('hero-photo-a');
-  const imgB = document.getElementById('hero-photo-b');
-  if (!imgA || !imgB) return;
-
-  const currentImg = activeHeroSlot === 'a' ? imgA : imgB;
-  const nextImg = activeHeroSlot === 'a' ? imgB : imgA;
-
-  if (currentImg.getAttribute('src') === imageSrc) {
-    currentImg.alt = imageAlt;
-    currentImg.classList.add('is-active');
-    nextImg.classList.remove('is-active');
-    return;
-  }
-
-  nextImg.src = imageSrc;
-  nextImg.alt = imageAlt;
-
-  const activate = () => {
-    nextImg.classList.add('is-active');
-    currentImg.classList.remove('is-active');
-    activeHeroSlot = activeHeroSlot === 'a' ? 'b' : 'a';
-  };
-
-  if (nextImg.complete) {
-    activate();
-  } else {
-    nextImg.addEventListener('load', activate, { once: true });
-    nextImg.addEventListener('error', activate, { once: true });
-  }
-}
-
-/**
- * Dispara la animación de pulso y chip flotante "+N" sobre el botón de carrito en la barra de tienda.
- *
- * Precondiciones:
- * - Existen `#nav-cart-btn` y `#nav-cart-fly` en el DOM.
- *
- * Postcondiciones:
- * - Reinicia y reproduce la microinteracción visual confirmando la adición al pedido.
- */
 function triggerCartPulse(delta = 1) {
   const btn = document.getElementById('nav-cart-btn');
   const fly = document.getElementById('nav-cart-fly');
@@ -963,13 +887,13 @@ function triggerCartPulse(delta = 1) {
 }
 
 /**
- * Abre o cierra el carrito deslizable off-canvas gestionando accesibilidad y bloqueo de scroll.
+ * Abre o cierra el panel deslizable del carrito gestionando foco y bloqueo de scroll.
  *
  * Precondiciones:
- * - `isOpen` es booleano y existen `#cart-drawer` y `#cart-drawer-backdrop`.
+ * - Existen `#cart-drawer` y `#cart-drawer-backdrop` en el DOM.
  *
  * Postcondiciones:
- * - Actualiza clases `.is-open`, atributos ARIA y enfoca el botón de cierre o restaura el foco previo.
+ * - Sincroniza clases `.is-open`, atributos ARIA y foco accesible.
  */
 function setDrawerOpen(isOpen) {
   const drawer = document.getElementById('cart-drawer');
@@ -989,66 +913,42 @@ function setDrawerOpen(isOpen) {
   if (state.drawerOpen) {
     lastFocusedElement = document.activeElement;
     const closeBtn = document.getElementById('drawer-close-btn');
-    if (closeBtn) window.setTimeout(() => closeBtn.focus(), 80);
+    if (closeBtn) window.setTimeout(() => closeBtn.focus(), 60);
   } else if (lastFocusedElement && typeof lastFocusedElement.focus === 'function' && !state.modalProductId) {
     lastFocusedElement.focus();
   }
 }
 
-/**
- * Filtra y ordena el listado de productos del rubro activo según búsqueda, categoría y criterio elegido.
- *
- * Precondiciones:
- * - `state.rubroId` referencia un rubro válido en `RUBRO_CATALOGS`.
- *
- * Postcondiciones:
- * - Devuelve un nuevo arreglo con los productos coincidentes sin mutar la definición inmutable del catálogo.
- */
 function getFilteredProducts() {
   const rubro = getActiveRubro();
   const q = state.search.trim().toLowerCase();
 
   const filtered = rubro.products.filter((product) => {
-    const matchesCat = state.category === 'Todas' || product.category === state.category;
-    if (!matchesCat) return false;
+    if (state.category !== 'Todas' && product.category !== state.category) return false;
     if (!q) return true;
-
-    const haystack = [
-      product.name,
-      product.sku,
-      product.category,
-      product.shortDesc,
-      product.tag,
-      product.specBadge || ''
-    ]
+    return [product.name, product.sku, product.category, product.shortDesc, product.tag, product.specBadge || '']
       .join(' ')
-      .toLowerCase();
-
-    return haystack.includes(q);
+      .toLowerCase()
+      .includes(q);
   });
 
   const sorted = [...filtered];
-  if (state.sort === 'price-asc') {
-    sorted.sort((a, b) => a.price - b.price);
-  } else if (state.sort === 'price-desc') {
-    sorted.sort((a, b) => b.price - a.price);
-  } else if (state.sort === 'name-asc') {
-    sorted.sort((a, b) => a.name.localeCompare(b.name, 'es'));
-  } else {
-    sorted.sort((a, b) => a.featuredRank - b.featuredRank);
-  }
+  if (state.sort === 'price-asc') sorted.sort((a, b) => a.price - b.price);
+  else if (state.sort === 'price-desc') sorted.sort((a, b) => b.price - a.price);
+  else if (state.sort === 'name-asc') sorted.sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  else sorted.sort((a, b) => a.featuredRank - b.featuredRank);
 
   return sorted;
 }
 
 /**
- * Aplica identidad visual, textos del hero, navegación y controles correspondientes al rubro activo.
+ * Aplica identidad visual, textos del hero, menú lateral y controles según el rubro activo.
  *
  * Precondiciones:
- * - `rubroId` es una clave válida de `RUBRO_CATALOGS`.
+ * - `state.rubroId` apunta a una entrada válida de `RUBRO_CATALOGS`.
  *
  * Postcondiciones:
- * - Actualiza `data-theme`, título del documento, hero cinematográfico, destacado semanal y campos del drawer.
+ * - Actualiza `data-theme`, fotografía del hero, barra lateral de gastronomía y enlaces de marca.
  */
 function renderRubroIdentity() {
   const rubro = getActiveRubro();
@@ -1065,49 +965,52 @@ function renderRubroIdentity() {
   setText('store-brand-mark', rubro.brandMark);
   setText('store-brand-name', rubro.brandName);
   setText('store-brand-tagline', rubro.tagline);
-  setText('hero-eyebrow', rubro.eyebrow);
+  setText('hero-kicker', rubro.kicker);
   setText('hero-title', rubro.heroTitle);
   setText('hero-lead', rubro.heroLead);
+  setText('hero-caption', rubro.heroCaption);
   setText('drawer-brand-kicker', `${rubro.brandName} · Pedido online`);
 
   const ctaPrimary = document.querySelector('#hero-cta-primary span');
   if (ctaPrimary) ctaPrimary.textContent = rubro.heroCtaPrimary;
 
-  transitionHeroPhoto(rubro.heroImage, rubro.heroImageAlt);
+  const heroPhoto = document.getElementById('hero-photo');
+  if (heroPhoto) {
+    heroPhoto.src = rubro.heroImage;
+    heroPhoto.alt = rubro.heroImageAlt;
+  }
 
   const highlightsEl = document.getElementById('hero-highlights');
   if (highlightsEl) {
     highlightsEl.innerHTML = rubro.highlights
-      .map(
-        (item) => `
-        <span class="store-hero__highlight-item">
-          <span class="store-hero__highlight-dot" aria-hidden="true"></span>
-          <span>${escapeHtml(item)}</span>
-        </span>
-      `
-      )
+      .map((item) => `<span class="store-hero__highlight-item">${escapeHtml(item)}</span>`)
       .join('');
+  }
+
+  const sidebar = document.getElementById('market-sidebar');
+  const shippingNote = document.getElementById('market-shipping-note');
+  if (sidebar) sidebar.hidden = rubro.layoutMode !== 'menu';
+  if (shippingNote) {
+    shippingNote.textContent = `Envío bonificado en CABA superando ${formatArs(rubro.freeShippingThreshold)}. Pedidos hasta las 15 h se entregan hoy.`;
   }
 
   const searchInput = document.getElementById('catalog-search');
   if (searchInput) searchInput.placeholder = rubro.searchPlaceholder;
 
-  const customerNameInput = document.getElementById('customer-name');
-  if (customerNameInput) customerNameInput.value = state.customerName;
+  const nameInput = document.getElementById('customer-name');
+  if (nameInput) nameInput.value = state.customerName;
 
-  const customerNoteInput = document.getElementById('customer-note');
-  if (customerNoteInput) {
-    customerNoteInput.placeholder = rubro.notePlaceholder;
-    customerNoteInput.value = state.customerNote;
+  const noteInput = document.getElementById('customer-note');
+  if (noteInput) {
+    noteInput.placeholder = rubro.notePlaceholder;
+    noteInput.value = state.customerNote;
   }
 
   const footerBrand = document.getElementById('store-footer-brand');
   if (footerBrand) {
-    footerBrand.innerHTML = `<strong>${escapeHtml(
-      rubro.brandName
-    )}</strong> — Comercio ficticio de ejemplo (${escapeHtml(
+    footerBrand.innerHTML = `<strong>${escapeHtml(rubro.brandName)}</strong> — Comercio ficticio de ejemplo (${escapeHtml(
       rubro.rubroLabel
-    )}). Cambiá el rubro desde la barra superior para ver un formato y diseño completamente distinto.`;
+    )}). Cambiá el rubro desde la barra superior para ver otro formato y arquitectura comercial.`;
   }
 
   const topbarCta = document.getElementById('topbar-talven-cta');
@@ -1115,7 +1018,7 @@ function renderRubroIdentity() {
     topbarCta.setAttribute(
       'href',
       buildWhatsAppUrl(
-        `Hola equipo de TALVEN, probé la demo de tienda comercial con el ejemplo "${rubro.brandName}" (${rubro.rubroLabel}) y quiero una web así para mi negocio.`
+        `Hola equipo de TALVEN, probé la demo de tienda comercial con "${rubro.brandName}" (${rubro.rubroLabel}) y quiero una web así para mi negocio.`
       )
     );
   }
@@ -1123,15 +1026,6 @@ function renderRubroIdentity() {
   renderWeeklySpotlight();
 }
 
-/**
- * Renderiza el banner horizontal "Destacado de la semana" exclusivo para Gastronomía.
- *
- * Precondiciones:
- * - Existe `#weekly-spotlight` en el DOM.
- *
- * Postcondiciones:
- * - Muestra el banner split con fotografía real en `gastronomia` y lo oculta en el resto de rubros.
- */
 function renderWeeklySpotlight() {
   const section = document.getElementById('weekly-spotlight');
   if (!section) return;
@@ -1162,27 +1056,17 @@ function renderWeeklySpotlight() {
           loading="lazy"
           decoding="async"
         />
-        <span class="weekly-card__ribbon">${escapeHtml(spot.ribbon)}</span>
       </div>
       <div class="weekly-card__body">
         <span class="weekly-card__kicker">${escapeHtml(spot.kicker)}</span>
-        <h2 class="weekly-card__title">${escapeHtml(spot.title)}</h2>
+        <h3 class="weekly-card__title">${escapeHtml(spot.title)}</h3>
         <p class="weekly-card__desc">${escapeHtml(spot.desc)}</p>
         <div class="weekly-card__footer">
           <span class="weekly-card__price">${formatArs(product.price)}</span>
-          <button
-            class="store-btn store-btn--primary"
-            type="button"
-            data-spotlight-add="${escapeHtml(product.id)}"
-          >
+          <button class="store-btn store-btn--primary store-btn--sm" type="button" data-spotlight-add="${escapeHtml(product.id)}">
             + ${escapeHtml(spot.ctaLabel)}
           </button>
-          <button
-            class="store-btn store-btn--outline store-btn--sm"
-            type="button"
-            data-action="detail"
-            data-product-id="${escapeHtml(product.id)}"
-          >
+          <button class="store-btn store-btn--outline store-btn--sm" type="button" data-action="detail" data-product-id="${escapeHtml(product.id)}">
             Ver contenido
           </button>
         </div>
@@ -1191,15 +1075,6 @@ function renderWeeklySpotlight() {
   `;
 }
 
-/**
- * Renderiza los enlaces rápidos de categoría en la barra superior y las pills de filtro del catálogo.
- *
- * Precondiciones:
- * - Existen `#store-nav-categories` y `#category-filters` en el DOM.
- *
- * Postcondiciones:
- * - Sincroniza el estado activo entre la barra de navegación y la barra de filtros.
- */
 function renderCategoryControls() {
   const rubro = getActiveRubro();
   const allCats = ['Todas', ...rubro.categories];
@@ -1207,18 +1082,13 @@ function renderCategoryControls() {
   const navLinks = document.getElementById('store-nav-categories');
   if (navLinks) {
     navLinks.innerHTML = allCats
-      .map((cat) => {
-        const isActive = state.category === cat;
-        return `
-          <button
-            type="button"
-            class="store-nav__cat-btn ${isActive ? 'is-active' : ''}"
-            data-nav-category="${escapeHtml(cat)}"
-          >
-            ${escapeHtml(cat === 'Todas' ? 'Todo' : cat)}
-          </button>
-        `;
-      })
+      .map(
+        (cat) => `
+        <button type="button" class="store-nav__cat-btn ${state.category === cat ? 'is-active' : ''}" data-nav-category="${escapeHtml(cat)}">
+          ${escapeHtml(cat === 'Todas' ? 'Todo' : cat)}
+        </button>
+      `
+      )
       .join('');
   }
 
@@ -1226,18 +1096,28 @@ function renderCategoryControls() {
   if (filterWrap) {
     filterWrap.innerHTML = allCats
       .map((cat) => {
-        const count =
-          cat === 'Todas' ? rubro.products.length : rubro.products.filter((p) => p.category === cat).length;
+        const count = cat === 'Todas' ? rubro.products.length : rubro.products.filter((p) => p.category === cat).length;
         const isActive = state.category === cat;
         return `
-          <button
-            type="button"
-            class="cat-pill ${isActive ? 'is-active' : ''}"
-            data-category="${escapeHtml(cat)}"
-            aria-pressed="${isActive}"
-          >
+          <button type="button" class="cat-pill ${isActive ? 'is-active' : ''}" data-category="${escapeHtml(cat)}" aria-pressed="${isActive}">
             <span>${escapeHtml(cat)}</span>
             <span class="cat-pill__count">${count}</span>
+          </button>
+        `;
+      })
+      .join('');
+  }
+
+  const marketList = document.getElementById('market-category-list');
+  if (marketList) {
+    marketList.innerHTML = allCats
+      .map((cat) => {
+        const count = cat === 'Todas' ? rubro.products.length : rubro.products.filter((p) => p.category === cat).length;
+        const isActive = state.category === cat;
+        return `
+          <button type="button" class="market-cat-btn ${isActive ? 'is-active' : ''}" data-category="${escapeHtml(cat)}" aria-pressed="${isActive}">
+            <span>${escapeHtml(cat === 'Todas' ? 'Toda la carta' : cat)}</span>
+            <span class="market-cat-btn__count">${count}</span>
           </button>
         `;
       })
@@ -1246,26 +1126,22 @@ function renderCategoryControls() {
 }
 
 /**
- * Renderiza la grilla principal de productos con formato editorial adaptable al rubro.
+ * Renderiza el catálogo usando filas horizontales tipo menú para Gastronomía
+ * o tarjetas adaptadas por rubro para Hogar, Indumentaria y Tecnología.
  *
  * Precondiciones:
  * - Existen `#product-grid` y `#results-meta` en el DOM.
  *
  * Postcondiciones:
- * - Actualiza las tarjetas con fotografía real, barra quick-add deslizante y animación escalonada.
+ * - Actualiza el listado con fotografía local real y acciones de suma/detalle.
  */
-function renderProducts(animate = true) {
+function renderProducts() {
   const grid = document.getElementById('product-grid');
   const meta = document.getElementById('results-meta');
   if (!grid) return;
 
   const rubro = getActiveRubro();
   const products = getFilteredProducts();
-
-  // Activar spreads editoriales asimétricos en Casa Sur solo cuando no hay filtros activos
-  const useEditorialSpread =
-    rubro.id === 'hogar' && state.category === 'Todas' && !state.search.trim() && products.length >= 6;
-  grid.classList.toggle('is-editorial-spread', useEditorialSpread);
 
   if (meta) {
     const suffix = products.length === 1 ? 'producto' : 'productos';
@@ -1275,8 +1151,8 @@ function renderProducts(animate = true) {
   if (products.length === 0) {
     grid.innerHTML = `
       <div class="empty-state">
-        <h3 style="font-size: 1.35rem; margin-bottom: 0.45rem">No encontramos coincidencias</h3>
-        <p style="color: var(--st-ink-muted); max-width: 44ch; margin-inline: auto; margin-bottom: 1.2rem">
+        <h3 class="empty-state__title">No encontramos coincidencias</h3>
+        <p class="empty-state__text">
           Probá con otro término de búsqueda o volvé a mostrar todas las categorías de ${escapeHtml(rubro.brandName)}.
         </p>
         <button id="btn-reset-filters" class="store-btn store-btn--primary store-btn--sm" type="button">
@@ -1287,17 +1163,68 @@ function renderProducts(animate = true) {
     return;
   }
 
+  if (rubro.layoutMode === 'menu') {
+    grid.innerHTML = products
+      .map((product) => {
+        const inCart = state.cart[product.id] || 0;
+        const reachedStock = inCart >= product.stock;
+        return `
+          <article class="menu-row" data-product-id="${escapeHtml(product.id)}">
+            <div class="menu-row__thumb-wrap" data-action="detail" data-product-id="${escapeHtml(product.id)}">
+              <img
+                class="menu-row__img"
+                src="${escapeHtml(product.image)}"
+                alt="${escapeHtml(product.name)}"
+                style="object-position: ${escapeHtml(product.imagePos || 'center center')}"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+
+            <div class="menu-row__info">
+              <div class="menu-row__top">
+                <span class="menu-row__cat">${escapeHtml(product.category)}</span>
+                ${product.specBadge ? `<span class="menu-row__spec">${escapeHtml(product.specBadge)}</span>` : ''}
+                ${inCart > 0 ? `<span class="product-card__in-cart">${inCart} en pedido</span>` : ''}
+              </div>
+              <h3 class="menu-row__title" data-action="detail" data-product-id="${escapeHtml(product.id)}">
+                ${escapeHtml(product.name)}
+              </h3>
+              <p class="menu-row__desc">${escapeHtml(product.shortDesc)}</p>
+            </div>
+
+            <div class="menu-row__aside">
+              <span class="menu-row__price">${formatArs(product.price)}</span>
+              <div class="menu-row__actions">
+                <button type="button" class="menu-row__detail-link" data-action="detail" data-product-id="${escapeHtml(product.id)}">
+                  Detalle
+                </button>
+                <button
+                  type="button"
+                  class="store-btn store-btn--primary store-btn--sm"
+                  data-action="add"
+                  data-product-id="${escapeHtml(product.id)}"
+                  ${reachedStock ? 'disabled' : ''}
+                >
+                  ${reachedStock ? 'Tope stock' : '+ Sumar'}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+    return;
+  }
+
   grid.innerHTML = products
-    .map((product, index) => {
+    .map((product) => {
       const inCart = state.cart[product.id] || 0;
       const reachedStock = inCart >= product.stock;
+      const showSpecLine = rubro.layoutMode === 'hardware' && product.specBadge;
 
       return `
-        <article
-          class="product-card ${animate ? 'product-card--animate' : ''}"
-          style="--card-idx: ${index}"
-          data-product-id="${escapeHtml(product.id)}"
-        >
+        <article class="product-card" data-product-id="${escapeHtml(product.id)}">
           <div class="product-card__media" data-action="detail" data-product-id="${escapeHtml(product.id)}">
             <img
               class="product-card__img"
@@ -1311,12 +1238,7 @@ function renderProducts(animate = true) {
               <span class="product-card__tag">${escapeHtml(product.tag)}</span>
               ${inCart > 0 ? `<span class="product-card__in-cart">${inCart} en pedido</span>` : ''}
             </div>
-            ${
-              product.specBadge
-                ? `<span class="product-card__spec-chip">${escapeHtml(product.specBadge)}</span>`
-                : ''
-            }
-            <div class="product-card__quickbar" onclick="event.stopPropagation()">
+            <div class="product-card__quickbar">
               <button
                 type="button"
                 class="quickbar-btn quickbar-btn--add"
@@ -1332,7 +1254,7 @@ function renderProducts(animate = true) {
                 data-action="detail"
                 data-product-id="${escapeHtml(product.id)}"
               >
-                Ver detalle
+                Detalle
               </button>
             </div>
           </div>
@@ -1345,6 +1267,7 @@ function renderProducts(animate = true) {
             <h3 class="product-card__title" data-action="detail" data-product-id="${escapeHtml(product.id)}">
               ${escapeHtml(product.name)}
             </h3>
+            ${showSpecLine ? `<div class="product-card__spec">${escapeHtml(product.specBadge)}</div>` : ''}
             <p class="product-card__desc">${escapeHtml(product.shortDesc)}</p>
             <div class="product-card__foot">
               <span class="product-card__price">${formatArs(product.price)}</span>
@@ -1366,15 +1289,15 @@ function renderProducts(animate = true) {
 }
 
 /**
- * Actualiza el contenido del Off-Canvas Cart Drawer, barra de envío bonificado, totales y enlace WhatsApp.
+ * Actualiza el contenido del carrito off-canvas, progreso de envío, totales animados y enlace WhatsApp.
  *
  * Precondiciones:
- * - Existen los elementos de UI del drawer en el DOM.
+ * - Existen los elementos del drawer en `demos/web-catalogo.html`.
  *
  * Postcondiciones:
- * - Refleja fielmente el estado actual del carrito, recibo de confirmación y URL codificada de WhatsApp.
+ * - Refleja ítems, subtotal/total animados con `animateNumber` y URL actualizada de WhatsApp.
  */
-function renderCartDrawer() {
+function renderCartDrawer(animateTotals = true) {
   const rubro = getActiveRubro();
   const metrics = computeCartMetrics();
 
@@ -1419,14 +1342,14 @@ function renderCartDrawer() {
         <div class="drawer-empty">
           Todavía no sumaste productos a tu pedido en <strong>${escapeHtml(
             rubro.brandName
-          )}</strong>. Pasá el cursor sobre cualquier foto del catálogo para agregar en un clic.
+          )}</strong>. Elegí cualquier producto del catálogo para agregar en un clic.
         </div>
       `;
     } else {
       itemsWrap.innerHTML = metrics.items
         .map(
-          ({ product, qty, lineTotal }, idx) => `
-          <div class="order-item" style="--item-idx: ${idx}">
+          ({ product, qty, lineTotal }) => `
+          <div class="order-item">
             <img
               class="order-item__thumb"
               src="${escapeHtml(product.image)}"
@@ -1448,26 +1371,9 @@ function renderCartDrawer() {
               </div>
               <div class="order-item__bottom">
                 <div class="qty-stepper" aria-label="Cantidad de ${escapeHtml(product.name)}">
-                  <button
-                    type="button"
-                    class="qty-stepper__btn"
-                    data-cart-action="dec"
-                    data-product-id="${escapeHtml(product.id)}"
-                    aria-label="Restar unidad"
-                  >
-                    -
-                  </button>
+                  <button type="button" class="qty-stepper__btn" data-cart-action="dec" data-product-id="${escapeHtml(product.id)}" aria-label="Restar unidad">-</button>
                   <span class="qty-stepper__val">${qty}</span>
-                  <button
-                    type="button"
-                    class="qty-stepper__btn"
-                    data-cart-action="inc"
-                    data-product-id="${escapeHtml(product.id)}"
-                    ${qty >= product.stock ? 'disabled' : ''}
-                    aria-label="Sumar unidad"
-                  >
-                    +
-                  </button>
+                  <button type="button" class="qty-stepper__btn" data-cart-action="inc" data-product-id="${escapeHtml(product.id)}" ${qty >= product.stock ? 'disabled' : ''} aria-label="Sumar unidad">+</button>
                 </div>
                 <span class="order-item__price">${formatArs(lineTotal)}</span>
               </div>
@@ -1482,12 +1388,16 @@ function renderCartDrawer() {
   const subtotalEl = document.getElementById('order-subtotal');
   const shippingEl = document.getElementById('order-shipping');
   const totalEl = document.getElementById('order-total');
-  if (subtotalEl) subtotalEl.textContent = formatArs(metrics.subtotal);
+
+  animateNumber(subtotalEl, animateTotals ? prevSubtotal : metrics.subtotal, metrics.subtotal, formatArs, 280);
+  animateNumber(totalEl, animateTotals ? prevTotal : metrics.total, metrics.total, formatArs, 280);
+  prevSubtotal = metrics.subtotal;
+  prevTotal = metrics.total;
+
   if (shippingEl) {
     shippingEl.textContent =
       metrics.subtotal === 0 ? '$ 0' : metrics.shipping === 0 ? 'Bonificado' : formatArs(metrics.shipping);
   }
-  if (totalEl) totalEl.textContent = formatArs(metrics.total);
 
   const hasItems = metrics.items.length > 0;
   const confirmBtn = document.getElementById('btn-confirm-order');
@@ -1502,15 +1412,6 @@ function renderCartDrawer() {
   }
 }
 
-/**
- * Modifica la cantidad de un producto dentro del carrito respetando stock máximo disponible.
- *
- * Precondiciones:
- * - `productId` existe en los productos del rubro activo y `delta` es un entero distinto de cero.
- *
- * Postcondiciones:
- * - Actualiza `state.cart`, persiste en localStorage, re-renderiza la grilla y el drawer y dispara feedback táctil.
- */
 function updateCartQuantity(productId, delta, sourceBtn = null) {
   const rubro = getActiveRubro();
   const product = rubro.products.find((p) => p.id === productId);
@@ -1519,20 +1420,17 @@ function updateCartQuantity(productId, delta, sourceBtn = null) {
   const current = state.cart[productId] || 0;
   const next = Math.max(0, Math.min(product.stock, current + delta));
 
-  if (next === 0) {
-    delete state.cart[productId];
-  } else {
-    state.cart[productId] = next;
-  }
+  if (next === 0) delete state.cart[productId];
+  else state.cart[productId] = next;
 
   state.lastConfirmedOrder = null;
   persistRubroState();
-  renderCartDrawer();
-  renderProducts(false);
+  renderCartDrawer(true);
+  renderProducts();
 
   if (delta > 0 && next > current) {
     triggerCartPulse(delta);
-    showToast(`Sumaste ${product.name} al pedido`);
+    notify(`Sumaste ${product.name} al pedido`);
     if (sourceBtn) {
       const original = sourceBtn.textContent;
       sourceBtn.classList.add('is-added');
@@ -1540,21 +1438,21 @@ function updateCartQuantity(productId, delta, sourceBtn = null) {
       window.setTimeout(() => {
         sourceBtn.classList.remove('is-added');
         sourceBtn.textContent = original;
-      }, 900);
+      }, 850);
     }
   } else if (delta > 0 && next === current) {
-    showToast(`Alcanzaste el stock disponible (${product.stock} u.)`);
+    notify(`Alcanzaste el stock disponible (${product.stock} u.)`);
   }
 }
 
 /**
- * Abre el modal Quick-View con fotografía real y especificaciones técnicas del producto seleccionado.
+ * Abre el modal Quick-View con fotografía real y especificaciones del producto.
  *
  * Precondiciones:
- * - `productId` corresponde a un producto del rubro activo.
+ * - `productId` existe en el rubro activo.
  *
  * Postcondiciones:
- * - Muestra `#product-modal-backdrop`, bloquea el scroll de fondo y enfoca el botón de cierre.
+ * - Muestra `#product-modal-backdrop`, bloquea el scroll y mueve el foco al cierre.
  */
 function openProductModal(productId) {
   const rubro = getActiveRubro();
@@ -1575,14 +1473,9 @@ function openProductModal(productId) {
   const qtyValEl = document.getElementById('modal-qty-val');
 
   if (preview) {
-    preview.innerHTML = `
-      <img
-        class="site-modal__img"
-        src="${escapeHtml(product.image)}"
-        alt="${escapeHtml(product.name)}"
-        style="object-position: ${escapeHtml(product.imagePos || 'center center')}"
-      />
-    `;
+    preview.innerHTML = `<img class="site-modal__img" src="${escapeHtml(product.image)}" alt="${escapeHtml(
+      product.name
+    )}" style="object-position: ${escapeHtml(product.imagePos || 'center center')}" />`;
   }
   if (skuEl) skuEl.textContent = `${product.category} · ${product.sku} · Stock: ${product.stock} u.`;
   if (titleEl) titleEl.textContent = product.name;
@@ -1610,15 +1503,6 @@ function openProductModal(productId) {
   if (closeBtn) closeBtn.focus();
 }
 
-/**
- * Cierra el modal de detalle de producto y restaura el foco al elemento previo.
- *
- * Precondiciones:
- * - Existe `#product-modal-backdrop` en el DOM.
- *
- * Postcondiciones:
- * - Oculta el modal y limpia `state.modalProductId`.
- */
 function closeProductModal() {
   const backdrop = document.getElementById('product-modal-backdrop');
   if (!backdrop) return;
@@ -1631,23 +1515,13 @@ function closeProductModal() {
   }
 }
 
-/**
- * Confirma el pedido de prueba generando un código único y mostrando el recibo animado en el drawer.
- *
- * Precondiciones:
- * - El carrito del rubro activo contiene al menos un producto.
- *
- * Postcondiciones:
- * - Guarda el comprobante en `state.lastConfirmedOrder`, persiste en localStorage y actualiza la vista.
- */
 function confirmDemoOrder() {
   const rubro = getActiveRubro();
   const metrics = computeCartMetrics();
   if (metrics.items.length === 0) return;
 
   const codeNumber = String(1000 + Math.floor(Math.random() * 8999));
-  const now = new Date();
-  const timeStr = now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+  const timeStr = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
 
   state.lastConfirmedOrder = {
     code: `${rubro.orderPrefix}-${codeNumber}`,
@@ -1657,18 +1531,18 @@ function confirmDemoOrder() {
   };
 
   persistRubroState();
-  renderCartDrawer();
-  showToast(`Pedido ${state.lastConfirmedOrder.code} confirmado`);
+  renderCartDrawer(false);
+  notify(`Pedido ${state.lastConfirmedOrder.code} confirmado`);
 }
 
 /**
- * Cambia el rubro activo transformando por completo diseño, estructura de grilla y estado del carrito.
+ * Cambia el rubro activo transformando formato, grilla, identidad visual y carrito persistido.
  *
  * Precondiciones:
  * - `nextRubroId` existe en `RUBRO_CATALOGS`.
  *
  * Postcondiciones:
- * - Persiste la preferencia de rubro, resetea filtros visuales, carga el carrito propio y renderiza todo el sitio.
+ * - Persiste la preferencia, restablece filtros y renderiza la tienda completa.
  */
 function switchRubro(nextRubroId, announce = true) {
   if (!RUBRO_CATALOGS[nextRubroId]) return;
@@ -1678,34 +1552,32 @@ function switchRubro(nextRubroId, announce = true) {
   state.category = 'Todas';
   state.search = '';
   state.sort = 'featured';
+  prevSubtotal = 0;
+  prevTotal = 0;
 
   saveDemoState(ACTIVE_RUBRO_KEY, { rubroId: nextRubroId });
   loadRubroState(nextRubroId);
 
   const rubroSelect = document.getElementById('rubro-select');
-  if (rubroSelect) rubroSelect.value = nextRubroId;
-
   const searchInput = document.getElementById('catalog-search');
   const clearBtn = document.getElementById('catalog-search-clear');
   const sortSelect = document.getElementById('catalog-sort');
+  if (rubroSelect) rubroSelect.value = nextRubroId;
   if (searchInput) searchInput.value = '';
   if (clearBtn) clearBtn.hidden = true;
   if (sortSelect) sortSelect.value = 'featured';
 
   renderRubroIdentity();
   renderCategoryControls();
-  renderProducts(true);
-  renderCartDrawer();
+  renderProducts();
+  renderCartDrawer(false);
 
   if (announce) {
     const rubro = getActiveRubro();
-    showToast(`Cambiaste el formato a ${rubro.brandName} (${rubro.rubroLabel})`);
+    notify(`Cambiaste el formato a ${rubro.brandName} (${rubro.rubroLabel})`);
   }
 }
 
-/**
- * Actualiza la barra superior de progreso de lectura según el desplazamiento de la página.
- */
 function updateScrollProgress() {
   const bar = document.getElementById('scroll-progress');
   if (!bar) return;
@@ -1714,18 +1586,12 @@ function updateScrollProgress() {
   bar.style.transform = `scaleX(${ratio})`;
 }
 
-/**
- * Vincula todos los escuchadores de eventos de la tienda comercial y del carrito off-canvas.
- */
 function bindEvents() {
   const rubroSelect = document.getElementById('rubro-select');
   if (rubroSelect) {
-    rubroSelect.addEventListener('change', (e) => {
-      switchRubro(e.target.value, true);
-    });
+    rubroSelect.addEventListener('change', (e) => switchRubro(e.target.value, true));
   }
 
-  // Buscador expansible integrado en la barra de navegación
   const searchWrap = document.getElementById('nav-search-wrap');
   const searchToggle = document.getElementById('nav-search-toggle');
   const searchInput = document.getElementById('catalog-search');
@@ -1742,7 +1608,7 @@ function bindEvents() {
     searchInput.addEventListener('input', (e) => {
       state.search = e.target.value;
       if (searchClear) searchClear.hidden = state.search.trim().length === 0;
-      renderProducts(false);
+      renderProducts();
     });
 
     searchInput.addEventListener('blur', () => {
@@ -1758,12 +1624,11 @@ function bindEvents() {
       state.search = '';
       searchInput.value = '';
       searchClear.hidden = true;
-      renderProducts(false);
+      renderProducts();
       searchInput.focus();
     });
   }
 
-  // Categorías rápidas en la barra de tienda
   const navCats = document.getElementById('store-nav-categories');
   if (navCats) {
     navCats.addEventListener('click', (e) => {
@@ -1771,34 +1636,34 @@ function bindEvents() {
       if (!btn) return;
       state.category = btn.getAttribute('data-nav-category');
       renderCategoryControls();
-      renderProducts(true);
+      renderProducts();
       const target = document.getElementById('catalogo-principal');
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
 
-  // Pills de filtro por categoría
-  const filterWrap = document.getElementById('category-filters');
-  if (filterWrap) {
-    filterWrap.addEventListener('click', (e) => {
+  const bindCategoryGroup = (containerId) => {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-category]');
       if (!btn) return;
       state.category = btn.getAttribute('data-category');
       renderCategoryControls();
-      renderProducts(true);
+      renderProducts();
     });
-  }
+  };
+  bindCategoryGroup('category-filters');
+  bindCategoryGroup('market-category-list');
 
-  // Ordenamiento
   const sortSelect = document.getElementById('catalog-sort');
   if (sortSelect) {
     sortSelect.addEventListener('change', (e) => {
       state.sort = e.target.value;
-      renderProducts(true);
+      renderProducts();
     });
   }
 
-  // Spotlight semanal (Gastronomía)
   const spotlight = document.getElementById('weekly-spotlight');
   if (spotlight) {
     spotlight.addEventListener('click', (e) => {
@@ -1808,13 +1673,10 @@ function bindEvents() {
         return;
       }
       const detailBtn = e.target.closest('[data-action="detail"]');
-      if (detailBtn) {
-        openProductModal(detailBtn.getAttribute('data-product-id'));
-      }
+      if (detailBtn) openProductModal(detailBtn.getAttribute('data-product-id'));
     });
   }
 
-  // Acciones dentro de la grilla de productos
   const grid = document.getElementById('product-grid');
   if (grid) {
     grid.addEventListener('click', (e) => {
@@ -1824,7 +1686,7 @@ function bindEvents() {
         if (searchInput) searchInput.value = '';
         if (searchClear) searchClear.hidden = true;
         renderCategoryControls();
-        renderProducts(true);
+        renderProducts();
         return;
       }
 
@@ -1836,13 +1698,10 @@ function bindEvents() {
       }
 
       const detailTrigger = e.target.closest('[data-action="detail"]');
-      if (detailTrigger) {
-        openProductModal(detailTrigger.getAttribute('data-product-id'));
-      }
+      if (detailTrigger) openProductModal(detailTrigger.getAttribute('data-product-id'));
     });
   }
 
-  // Apertura y cierre del Cart Drawer
   const cartBtn = document.getElementById('nav-cart-btn');
   const heroCartBtn = document.getElementById('hero-cta-secondary');
   const drawerCloseBtn = document.getElementById('drawer-close-btn');
@@ -1853,7 +1712,6 @@ function bindEvents() {
   if (drawerCloseBtn) drawerCloseBtn.addEventListener('click', () => setDrawerOpen(false));
   if (drawerBackdrop) drawerBackdrop.addEventListener('click', () => setDrawerOpen(false));
 
-  // Controles de ítems dentro del drawer
   const orderItems = document.getElementById('order-items');
   if (orderItems) {
     orderItems.addEventListener('click', (e) => {
@@ -1867,13 +1725,12 @@ function bindEvents() {
     });
   }
 
-  // Campos de nombre y notas del cliente
   const nameInput = document.getElementById('customer-name');
   if (nameInput) {
     nameInput.addEventListener('input', (e) => {
       state.customerName = e.target.value;
       persistRubroState();
-      renderCartDrawer();
+      renderCartDrawer(false);
     });
   }
 
@@ -1882,11 +1739,10 @@ function bindEvents() {
     noteInput.addEventListener('input', (e) => {
       state.customerNote = e.target.value;
       persistRubroState();
-      renderCartDrawer();
+      renderCartDrawer(false);
     });
   }
 
-  // Confirmar y vaciar pedido
   const confirmBtn = document.getElementById('btn-confirm-order');
   if (confirmBtn) confirmBtn.addEventListener('click', confirmDemoOrder);
 
@@ -1896,13 +1752,12 @@ function bindEvents() {
       state.cart = {};
       state.lastConfirmedOrder = null;
       persistRubroState();
-      renderCartDrawer();
-      renderProducts(false);
-      showToast('Vaciaste el pedido actual');
+      renderCartDrawer(true);
+      renderProducts();
+      notify('Vaciaste el pedido actual');
     });
   }
 
-  // Controles del modal de producto
   const modalBackdrop = document.getElementById('product-modal-backdrop');
   const modalCloseBtn = document.getElementById('modal-close-btn');
   const modalQtyDec = document.getElementById('modal-qty-dec');
@@ -1926,8 +1781,7 @@ function bindEvents() {
 
   if (modalQtyInc && modalQtyVal) {
     modalQtyInc.addEventListener('click', () => {
-      const rubro = getActiveRubro();
-      const product = rubro.products.find((p) => p.id === state.modalProductId);
+      const product = getActiveRubro().products.find((p) => p.id === state.modalProductId);
       const maxStock = product ? product.stock : 10;
       state.modalQty = Math.min(maxStock, state.modalQty + 1);
       modalQtyVal.textContent = String(state.modalQty);
@@ -1945,34 +1799,20 @@ function bindEvents() {
     });
   }
 
-  // Tecla Escape cierra modal o drawer
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (state.modalProductId) {
-      closeProductModal();
-    } else if (state.drawerOpen) {
-      setDrawerOpen(false);
-    }
+    if (state.modalProductId) closeProductModal();
+    else if (state.drawerOpen) setDrawerOpen(false);
   });
 
   window.addEventListener('scroll', updateScrollProgress, { passive: true });
 }
 
-/**
- * Inicializa la aplicación comercial resolviendo el rubro inicial desde la URL o almacenamiento local.
- *
- * Precondiciones:
- * - El DOM principal de `demos/web-catalogo.html` está disponible.
- *
- * Postcondiciones:
- * - Hidrata enlaces de WhatsApp, enlaza eventos y renderiza el rubro inicial activo.
- */
 function init() {
   hydrateStaticWhatsAppLinks();
   bindEvents();
 
-  const params = new URLSearchParams(window.location.search);
-  const urlRubro = params.get('rubro');
+  const urlRubro = new URLSearchParams(window.location.search).get('rubro');
   const savedPref = loadDemoState(ACTIVE_RUBRO_KEY, () => ({ rubroId: DEFAULT_RUBRO_ID }));
   const initialRubro =
     (urlRubro && RUBRO_CATALOGS[urlRubro] && urlRubro) ||
