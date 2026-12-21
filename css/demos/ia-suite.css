@@ -914,10 +914,9 @@ body {
 }
 
 .wf-savings-cell--highlight {
-  background: linear-gradient(135deg, #075e54 0%, #0d9488 100%);
-  border-color: transparent;
+  background-color: #075e54;
+  border-color: #064e46;
   color: #ffffff;
-  box-shadow: 0 10px 24px -10px rgba(7, 94, 84, 0.45);
 }
 
 .wf-savings-cell__label {
@@ -996,12 +995,12 @@ body {
   height: 100%;
   width: 0%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #10b981 0%, #0ea5e9 52%, #4f46e5 100%);
-  transition: width 440ms var(--ia-ease), background 300ms ease;
+  background-color: #075e54;
+  transition: width 440ms var(--ia-ease), background-color 300ms ease;
 }
 
 .wf-progress__fill.is-complete {
-  background: linear-gradient(90deg, #059669 0%, #10b981 100%);
+  background-color: #059669;
 }
 
 /* Flujo visual vertical paso a paso */
@@ -1023,15 +1022,15 @@ body {
   width: 2.5px;
   height: 0.95rem;
   background-color: #cbd5e1;
-  transition: background 340ms ease;
+  transition: background-color 340ms ease;
 }
 
 .wf-step-wrap.is-line-active:not(:last-child)::after {
-  background: linear-gradient(180deg, #10b981 0%, #4f46e5 100%);
+  background-color: #075e54;
 }
 
 .wf-step-wrap.is-line-done:not(:last-child)::after {
-  background: linear-gradient(180deg, #059669 0%, #10b981 100%);
+  background-color: #059669;
 }
 
 .wf-step {
