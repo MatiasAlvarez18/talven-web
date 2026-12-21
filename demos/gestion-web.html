@@ -8,13 +8,13 @@
       name="description"
       content="Probá un sistema de gestión administrativa web adaptable a distintos rubros: reportes en vivo, ABM de stock, ventas, clientes, importación CSV/JSON y exportación a Excel y PDF."
     />
-    <meta name="theme-color" content="#0D2630" />
+    <meta name="theme-color" content="#2563EB" />
 
     <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
 
@@ -25,14 +25,53 @@
     <link rel="stylesheet" href="../css/motion.css" />
 
     <style>
-      /* Refinamientos específicos del entorno Sistema de Gestión Web — Estética Executive SaaS */
+      /* ==========================================================================
+       * Identidad visual propia: Modern Crisp Light SaaS Workspace (Stripe / Linear)
+       * Completamente independiente de la estética petrol/beige de la landing.
+       * ========================================================================== */
+      :root {
+        --saas-bg: #f3f6fa;
+        --saas-surface: #ffffff;
+        --saas-surface-subtle: #f8fafc;
+        --saas-border: #e2e8f0;
+        --saas-border-strong: #cbd5e1;
+        --saas-ink-900: #0f172a;
+        --saas-ink-700: #334155;
+        --saas-ink-500: #64748b;
+        --saas-ink-400: #94a3b8;
+        --saas-primary: #2563eb;
+        --saas-primary-hover: #1d4ed8;
+        --saas-primary-soft: #eef2ff;
+        --saas-primary-border: #c7d2fe;
+        --saas-emerald: #059669;
+        --saas-emerald-soft: #ecfdf5;
+        --saas-emerald-border: #a7f3d0;
+        --saas-amber: #d97706;
+        --saas-amber-soft: #fffbeb;
+        --saas-amber-border: #fde68a;
+        --saas-rose: #e11d48;
+        --saas-rose-soft: #fff1f2;
+        --saas-rose-border: #fecdd3;
+        --saas-violet: #6366f1;
+        --saas-violet-soft: #eef2ff;
+        --saas-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+        --saas-shadow-md: 0 2px 6px rgba(15, 23, 42, 0.04), 0 14px 32px -10px rgba(15, 23, 42, 0.1);
+        --saas-ease: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      body {
+        background-color: var(--saas-bg);
+        color: var(--saas-ink-900);
+      }
+
+      /* Barra superior delgada de navegación del entorno de pruebas */
       .demo-topbar {
-        box-shadow: 0 4px 18px rgba(4, 14, 19, 0.24);
+        box-shadow: 0 2px 12px rgba(15, 23, 42, 0.18);
       }
 
       .demo-topbar__inner {
         width: 100%;
-        max-width: 1440px;
+        max-width: 1480px;
         margin-inline: auto;
         padding-inline: clamp(1rem, 2.5vw, 1.75rem);
       }
@@ -55,11 +94,11 @@
         background-color: var(--color-petrol-800);
         color: var(--color-paper-100);
         border: 1px solid var(--hairline-on-dark-strong);
-        border-radius: 6px;
-        padding: 0.42rem 0.75rem;
+        border-radius: 8px;
+        padding: 0.42rem 0.78rem;
         font-size: 0.8125rem;
         cursor: pointer;
-        transition: border-color var(--transition-fast), background-color var(--transition-fast);
+        transition: border-color 180ms ease, background-color 180ms ease;
       }
 
       .topbar-select:hover,
@@ -69,48 +108,180 @@
         background-color: var(--color-petrol-700);
       }
 
-      /* Elevación SaaS en barra lateral, tarjetas, paneles y botones */
-      .workspace-sidebar {
+      .demo-topbar .btn {
+        border-radius: 8px;
+      }
+
+      /* Estructura del SaaS Workspace */
+      .workspace-shell {
+        display: grid;
+        grid-template-columns: 272px minmax(0, 1fr);
+        min-height: calc(100vh - 58px);
+        background-color: var(--saas-bg);
         background-image:
-          radial-gradient(circle at 0% 0%, rgba(201, 186, 155, 0.1) 0%, transparent 48%),
-          linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, transparent 28%);
+          radial-gradient(circle at 86% 4%, rgba(37, 99, 235, 0.055) 0%, transparent 38%),
+          radial-gradient(circle at 12% 96%, rgba(99, 102, 241, 0.045) 0%, transparent 40%);
+      }
+
+      /* Barra lateral blanca limpia (estilo Linear / Stripe Light) */
+      .workspace-sidebar {
+        background-color: var(--saas-surface);
+        color: var(--saas-ink-900);
+        border-right: 1px solid var(--saas-border);
+        padding: 1.4rem 1rem 1.25rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.5rem;
+        box-shadow: 1px 0 0 rgba(15, 23, 42, 0.02);
+      }
+
+      .workspace-brand {
+        padding: 0.25rem 0.45rem 1.15rem;
+        border-bottom: 1px solid var(--saas-border);
+      }
+
+      .workspace-brand__top {
+        display: flex;
+        align-items: center;
+        gap: 0.72rem;
+      }
+
+      .workspace-brand__avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+        color: #ffffff;
+        font-family: var(--font-display);
+        font-size: 0.875rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        box-shadow: 0 6px 14px -4px rgba(37, 99, 235, 0.45);
+      }
+
+      .workspace-brand__kicker {
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--saas-primary);
+      }
+
+      .workspace-brand__title {
+        margin-top: 0.2rem;
+        font-family: var(--font-display);
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.25;
+        color: var(--saas-ink-900);
+      }
+
+      .workspace-brand__rubro {
+        margin-top: 0.5rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.24rem 0.6rem;
+        border-radius: 999px;
+        background-color: var(--saas-surface-subtle);
+        border: 1px solid var(--saas-border);
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--saas-ink-700);
+      }
+
+      .workspace-nav-section-label {
+        margin-top: 1.15rem;
+        margin-bottom: 0.45rem;
+        padding-inline: 0.65rem;
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--saas-ink-400);
+      }
+
+      .workspace-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.28rem;
+        margin-top: 0;
       }
 
       .workspace-nav__btn {
         position: relative;
-        overflow: hidden;
-        border-radius: 6px;
-        padding: 0.72rem 0.9rem 0.72rem 1.05rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        width: 100%;
+        padding: 0.68rem 0.8rem 0.68rem 0.9rem;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        color: var(--saas-ink-700);
+        font-size: 0.875rem;
+        font-weight: 500;
+        text-align: left;
+        cursor: pointer;
         transition:
-          background-color var(--transition-fast),
-          color var(--transition-fast),
-          border-color var(--transition-fast),
-          transform var(--transition-fast);
+          background-color 180ms ease,
+          color 180ms ease,
+          border-color 180ms ease,
+          transform 180ms var(--saas-ease);
       }
 
       .workspace-nav__btn::before {
         content: '';
         position: absolute;
         left: 0;
-        top: 7px;
-        bottom: 7px;
-        width: 3px;
-        border-radius: 0 3px 3px 0;
-        background-color: var(--color-sand-400);
+        top: 8px;
+        bottom: 8px;
+        width: 3.5px;
+        border-radius: 0 4px 4px 0;
+        background-color: var(--saas-primary);
         transform: scaleY(0);
         opacity: 0;
-        transition: transform 220ms var(--ease-architectural), opacity 180ms var(--ease-architectural);
+        transition: transform 240ms var(--saas-ease), opacity 200ms ease;
+      }
+
+      .workspace-nav__label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.62rem;
+        min-width: 0;
+      }
+
+      .workspace-nav__icon {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        color: var(--saas-ink-400);
+        transition: color 180ms ease;
       }
 
       .workspace-nav__btn:hover {
+        background-color: var(--saas-surface-subtle);
+        color: var(--saas-ink-900);
         transform: translateX(2px);
       }
 
+      .workspace-nav__btn:hover .workspace-nav__icon {
+        color: var(--saas-ink-700);
+      }
+
       .workspace-nav__btn.is-active {
-        background-color: rgba(28, 68, 84, 0.72);
-        border-color: rgba(201, 186, 155, 0.28);
-        color: var(--color-paper-100);
-        box-shadow: 0 4px 12px rgba(4, 15, 20, 0.18);
+        background-color: var(--saas-primary-soft);
+        border-color: var(--saas-primary-border);
+        color: var(--saas-primary);
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgba(37, 99, 235, 0.08);
       }
 
       .workspace-nav__btn.is-active::before {
@@ -118,175 +289,272 @@
         opacity: 1;
       }
 
-      .workspace-main .btn,
-      .demo-modal .btn,
-      .demo-topbar .btn,
-      .workspace-main .field__input,
-      .workspace-main .field__select,
-      .demo-modal .field__input,
-      .demo-modal .field__select,
-      .action-link,
-      .stock-stepper__btn,
-      .toggle-chip,
-      .filter-tabs,
-      .dropzone,
-      .form-error,
-      .import-summary,
-      .demo-toast {
-        border-radius: 6px;
+      .workspace-nav__btn.is-active .workspace-nav__icon {
+        color: var(--saas-primary);
       }
 
-      .kpi-card {
-        position: relative;
-        overflow: hidden;
-        border-radius: 6px;
+      .workspace-nav__count {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        font-weight: 500;
+        padding: 0.14rem 0.5rem;
+        border-radius: 999px;
+        background-color: var(--saas-surface-subtle);
+        border: 1px solid var(--saas-border);
+        color: var(--saas-ink-500);
+        white-space: nowrap;
+      }
+
+      .workspace-nav__btn.is-active .workspace-nav__count {
         background-color: #ffffff;
-        border: 1px solid rgba(17, 35, 43, 0.12);
-        box-shadow:
-          0 1px 2px rgba(13, 38, 48, 0.04),
-          0 8px 22px -8px rgba(13, 38, 48, 0.08);
-        transition:
-          transform var(--transition-base),
-          box-shadow var(--transition-base),
-          border-color var(--transition-base);
-      }
-
-      .kpi-card::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 3px;
-        background: linear-gradient(90deg, var(--color-petrol-900) 0%, var(--color-petrol-700) 65%, var(--color-sand-400) 100%);
-      }
-
-      .kpi-card:nth-child(2)::before {
-        background: linear-gradient(90deg, var(--color-petrol-700) 0%, var(--color-sand-500) 100%);
-      }
-
-      .kpi-card:nth-child(3)::before {
-        background: linear-gradient(90deg, var(--color-sand-500) 0%, var(--color-sand-400) 100%);
-      }
-
-      .kpi-card:nth-child(4)::before {
-        background: linear-gradient(90deg, #2b594a 0%, var(--color-petrol-700) 100%);
-      }
-
-      .kpi-card:hover {
-        transform: translateY(-2px);
-        border-color: rgba(17, 35, 43, 0.22);
-        box-shadow:
-          0 2px 6px rgba(13, 38, 48, 0.05),
-          0 16px 32px -10px rgba(13, 38, 48, 0.12);
-      }
-
-      .panel-box {
-        border-radius: 6px;
-        background-color: #ffffff;
-        border: 1px solid rgba(17, 35, 43, 0.12);
-        box-shadow:
-          0 1px 2px rgba(13, 38, 48, 0.04),
-          0 10px 26px -12px rgba(13, 38, 48, 0.08);
-      }
-
-      .table-wrap {
-        border-radius: 6px;
-      }
-
-      .data-table tbody tr {
-        transition: background-color 180ms var(--ease-architectural);
-      }
-
-      .chart-svg .chart-bar-animate {
-        transform-box: fill-box;
-        transform-origin: left center;
-      }
-
-      /* Animación suave de escala en modales y toast */
-      @keyframes webModalBackdropIn {
-        from {
-          opacity: 0;
-        }
-        to {
-          opacity: 1;
-        }
-      }
-
-      @keyframes webModalScaleIn {
-        from {
-          opacity: 0;
-          transform: translateY(10px) scale(0.97);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0) scale(1);
-        }
-      }
-
-      .demo-modal-backdrop {
-        backdrop-filter: blur(4px);
-        animation: webModalBackdropIn 200ms var(--ease-architectural) both;
-      }
-
-      .demo-modal {
-        border-radius: 6px;
-        box-shadow:
-          0 4px 12px rgba(9, 28, 36, 0.18),
-          0 28px 60px -12px rgba(4, 14, 19, 0.42);
-        animation: webModalScaleIn 260ms var(--ease-architectural) both;
-      }
-
-      @keyframes webToastIn {
-        from {
-          opacity: 0;
-          transform: translate(-50%, 8px);
-        }
-        to {
-          opacity: 1;
-          transform: translate(-50%, 0);
-        }
-      }
-
-      .demo-toast {
-        animation: webToastIn 240ms var(--ease-architectural) both;
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .demo-modal-backdrop,
-        .demo-modal,
-        .demo-toast {
-          animation: none !important;
-        }
-      }
-
-      .workspace-brand__rubro {
-        margin-top: 0.35rem;
-        font-size: 0.78rem;
-        color: var(--color-ink-300);
+        border-color: var(--saas-primary-border);
+        color: var(--saas-primary);
       }
 
       .workspace-sidebar__foot {
-        padding-top: 1rem;
-        border-top: 1px solid var(--hairline-on-dark);
-        font-size: 0.75rem;
-        color: var(--color-ink-300);
+        padding: 0.95rem;
+        border-radius: 12px;
+        background-color: var(--saas-surface-subtle);
+        border: 1px solid var(--saas-border);
+        font-size: 0.76rem;
+        line-height: 1.5;
+        color: var(--saas-ink-500);
         display: flex;
         flex-direction: column;
         gap: 0.45rem;
       }
 
       .workspace-sidebar__tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.42rem;
         font-family: var(--font-mono);
-        font-size: 0.6875rem;
-        letter-spacing: 0.08em;
+        font-size: 0.67rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: var(--color-sand-400);
+        color: var(--saas-emerald);
       }
 
-      .overview-grid {
+      .workspace-sidebar__dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background-color: var(--saas-emerald);
+        box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16);
+      }
+
+      #web-unit-note {
+        padding-top: 0.45rem;
+        border-top: 1px solid var(--saas-border);
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        color: var(--saas-ink-700);
+      }
+
+      /* Área principal del workspace */
+      .workspace-main {
+        padding: clamp(1.35rem, 2.8vw, 2.25rem);
+        display: flex;
+        flex-direction: column;
+        gap: 1.35rem;
+        min-width: 0;
+        max-width: 1320px;
+        width: 100%;
+      }
+
+      .workspace-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-bottom: 1.1rem;
+        border-bottom: 1px solid var(--saas-border);
+      }
+
+      .workspace-header__title {
+        font-family: var(--font-display);
+        font-size: clamp(1.45rem, 2.1vw, 1.85rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--saas-ink-900);
+      }
+
+      .workspace-header__sub {
+        margin-top: 0.25rem;
+        font-size: 0.875rem;
+        color: var(--saas-ink-500);
+      }
+
+      /* Botones modernos Cobalt Blue + Crisp Ghost dentro de la app */
+      .workspace-main .btn,
+      .demo-modal .btn {
+        border-radius: 9px;
+        font-weight: 600;
+        letter-spacing: -0.005em;
+        transition:
+          background-color 160ms ease,
+          border-color 160ms ease,
+          color 160ms ease,
+          transform 160ms var(--saas-ease),
+          box-shadow 180ms ease;
+      }
+
+      .workspace-main .btn--dark,
+      .demo-modal .btn--dark {
+        background-color: var(--saas-primary);
+        border: 1px solid var(--saas-primary);
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
+      }
+
+      .workspace-main .btn--dark:hover,
+      .demo-modal .btn--dark:hover {
+        background-color: var(--saas-primary-hover);
+        border-color: var(--saas-primary-hover);
+        color: #ffffff;
+        box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.36);
+        transform: translateY(-1px);
+      }
+
+      .workspace-main .btn--ghost-dark,
+      .demo-modal .btn--ghost-dark {
+        background-color: var(--saas-surface);
+        border: 1px solid var(--saas-border-strong);
+        color: var(--saas-ink-700);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      }
+
+      .workspace-main .btn--ghost-dark:hover,
+      .demo-modal .btn--ghost-dark:hover {
+        background-color: var(--saas-surface-subtle);
+        border-color: var(--saas-ink-400);
+        color: var(--saas-ink-900);
+        box-shadow: 0 4px 10px -2px rgba(15, 23, 42, 0.08);
+      }
+
+      /* Tarjetas KPI SaaS con iconos semánticos y contadores animados */
+      .kpi-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+      }
+
+      .kpi-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 12px;
+        background-color: var(--saas-surface);
+        border: 1px solid var(--saas-border);
+        padding: 1.15rem 1.25rem;
+        box-shadow: var(--saas-shadow-sm);
+        transition:
+          transform 220ms var(--saas-ease),
+          box-shadow 220ms var(--saas-ease),
+          border-color 200ms ease;
+      }
+
+      .kpi-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--saas-border-strong);
+        box-shadow: var(--saas-shadow-md);
+      }
+
+      .kpi-card__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .kpi-card__label {
+        font-family: var(--font-sans);
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0;
+        text-transform: none;
+        color: var(--saas-ink-500);
+      }
+
+      .kpi-card__icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .kpi-card__icon--blue {
+        background-color: var(--saas-primary-soft);
+        color: var(--saas-primary);
+      }
+
+      .kpi-card__icon--emerald {
+        background-color: var(--saas-emerald-soft);
+        color: var(--saas-emerald);
+      }
+
+      .kpi-card__icon--amber {
+        background-color: var(--saas-amber-soft);
+        color: var(--saas-amber);
+      }
+
+      .kpi-card__icon--violet {
+        background-color: #f5f3ff;
+        color: #7c3aed;
+      }
+
+      .kpi-card__value {
+        margin-top: 0.7rem;
+        font-family: var(--font-display);
+        font-size: clamp(1.38rem, 2vw, 1.72rem);
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        font-variant-numeric: tabular-nums;
+        color: var(--saas-ink-900);
+      }
+
+      .kpi-card__note {
+        margin-top: 0.35rem;
+        font-size: 0.78rem;
+        color: var(--saas-ink-500);
+      }
+
+      /* Paneles elevados */
+      .panel-box {
+        border-radius: 12px;
+        background-color: var(--saas-surface);
+        border: 1px solid var(--saas-border);
+        padding: 1.25rem 1.35rem;
+        box-shadow: var(--saas-shadow-sm);
+      }
+
+      .panel-box__head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.8rem;
+        border-bottom: 1px solid var(--saas-border);
+      }
+
+      .panel-box__title {
+        font-family: var(--font-display);
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        color: var(--saas-ink-900);
+      }
+
+      /* Grilla de analítica: barras horizontales + anillo de salud */
+      .analytics-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.72fr);
         gap: 1.25rem;
       }
 
@@ -301,6 +569,244 @@
         min-width: 320px;
       }
 
+      @keyframes saasBarGrow {
+        from {
+          transform: scaleX(0);
+          opacity: 0.65;
+        }
+        to {
+          transform: scaleX(1);
+          opacity: 1;
+        }
+      }
+
+      .chart-svg .chart-bar-animate {
+        transform-box: fill-box;
+        transform-origin: left center;
+        animation: saasBarGrow 640ms var(--saas-ease) both;
+      }
+
+      /* Gráfico Donut SVG animado de salud del inventario */
+      .health-donut-layout {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1.35rem;
+        flex-wrap: wrap;
+        padding-block: 0.45rem;
+      }
+
+      .health-donut-svg {
+        width: 158px;
+        height: 158px;
+        flex-shrink: 0;
+        overflow: visible;
+      }
+
+      @keyframes saasRingDraw {
+        from {
+          stroke-dashoffset: var(--ring-circumference, 339.29);
+        }
+        to {
+          stroke-dashoffset: var(--ring-target, 0);
+        }
+      }
+
+      .donut-segment {
+        transform-origin: center;
+        transition: stroke-dashoffset 680ms var(--saas-ease);
+        animation: saasRingDraw 760ms var(--saas-ease) both;
+      }
+
+      .health-legend {
+        display: flex;
+        flex-direction: column;
+        gap: 0.62rem;
+        flex: 1;
+        min-width: 150px;
+      }
+
+      .health-legend__item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.65rem;
+        padding: 0.45rem 0.65rem;
+        border-radius: 8px;
+        background-color: var(--saas-surface-subtle);
+        border: 1px solid var(--saas-border);
+        font-size: 0.8rem;
+      }
+
+      .health-legend__left {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--saas-ink-700);
+        font-weight: 500;
+      }
+
+      .health-legend__swatch {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        flex-shrink: 0;
+      }
+
+      .health-legend__val {
+        font-family: var(--font-mono);
+        font-weight: 600;
+        color: var(--saas-ink-900);
+      }
+
+      /* Tablas limpias */
+      .table-wrap {
+        border-radius: 10px;
+        border: 1px solid var(--saas-border);
+        overflow-x: auto;
+      }
+
+      .data-table th {
+        background-color: var(--saas-surface-subtle);
+        color: var(--saas-ink-500);
+        border-bottom: 1px solid var(--saas-border);
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        letter-spacing: 0.06em;
+        padding: 0.72rem 0.85rem;
+      }
+
+      .data-table td {
+        padding: 0.78rem 0.85rem;
+        border-bottom: 1px solid var(--saas-border);
+        color: var(--saas-ink-900);
+      }
+
+      .data-table tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .data-table tbody tr {
+        transition: background-color 150ms ease;
+      }
+
+      .data-table tbody tr:hover {
+        background-color: #f8fafc;
+      }
+
+      @keyframes saasRowFlash {
+        0% {
+          background-color: rgba(16, 185, 129, 0.22);
+        }
+        65% {
+          background-color: rgba(16, 185, 129, 0.1);
+        }
+        100% {
+          background-color: transparent;
+        }
+      }
+
+      .row-flash {
+        animation: saasRowFlash 950ms ease-out;
+      }
+
+      /* Badges semánticos modernos */
+      .pill-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.22rem 0.6rem;
+        border-radius: 999px;
+        font-family: var(--font-sans);
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0;
+        text-transform: none;
+        white-space: nowrap;
+      }
+
+      .pill-status::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background-color: currentColor;
+      }
+
+      .pill-status--ok {
+        background-color: var(--saas-emerald-soft);
+        border: 1px solid var(--saas-emerald-border);
+        color: var(--saas-emerald);
+      }
+
+      .pill-status--warn {
+        background-color: var(--saas-amber-soft);
+        border: 1px solid var(--saas-amber-border);
+        color: var(--saas-amber);
+      }
+
+      .pill-status--danger {
+        background-color: var(--saas-rose-soft);
+        border: 1px solid var(--saas-rose-border);
+        color: var(--saas-rose);
+      }
+
+      /* Controles e inputs */
+      .workspace-main .field__label,
+      .demo-modal .field__label {
+        font-family: var(--font-sans);
+        font-size: 0.76rem;
+        font-weight: 600;
+        letter-spacing: 0;
+        text-transform: none;
+        color: var(--saas-ink-700);
+      }
+
+      .workspace-main .field__input,
+      .workspace-main .field__select,
+      .demo-modal .field__input,
+      .demo-modal .field__select {
+        border-radius: 9px;
+        border: 1px solid var(--saas-border-strong);
+        background-color: #ffffff;
+        color: var(--saas-ink-900);
+        padding: 0.58rem 0.78rem;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+      }
+
+      .workspace-main .field__input:focus,
+      .workspace-main .field__select:focus,
+      .demo-modal .field__input:focus,
+      .demo-modal .field__select:focus {
+        outline: none;
+        border-color: var(--saas-primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+      }
+
+      .action-link {
+        background-color: #ffffff;
+        border: 1px solid var(--saas-border-strong);
+        border-radius: 8px;
+        padding: 0.32rem 0.65rem;
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: var(--saas-ink-700);
+        cursor: pointer;
+        transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 140ms ease;
+      }
+
+      .action-link:hover {
+        background-color: var(--saas-primary-soft);
+        border-color: var(--saas-primary);
+        color: var(--saas-primary);
+      }
+
+      .action-link--danger:hover {
+        background-color: var(--saas-rose-soft);
+        border-color: var(--saas-rose);
+        color: var(--saas-rose);
+      }
+
       .stock-stepper {
         display: inline-flex;
         align-items: center;
@@ -308,54 +814,58 @@
       }
 
       .stock-stepper__btn {
-        width: 26px;
-        height: 26px;
+        width: 27px;
+        height: 27px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         background-color: #ffffff;
-        border: 1px solid var(--hairline-on-light-strong);
-        border-radius: 6px;
+        border: 1px solid var(--saas-border-strong);
+        border-radius: 7px;
         font-family: var(--font-mono);
         font-size: 0.85rem;
         line-height: 1;
         cursor: pointer;
-        color: var(--color-ink-900);
-        transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+        color: var(--saas-ink-900);
+        transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 120ms ease;
       }
 
       .stock-stepper__btn:hover {
-        background-color: var(--color-petrol-900);
-        border-color: var(--color-petrol-900);
-        color: var(--color-paper-100);
+        background-color: var(--saas-primary);
+        border-color: var(--saas-primary);
+        color: #ffffff;
+      }
+
+      .stock-stepper__btn:active {
+        transform: scale(0.92);
       }
 
       .stock-stepper__val {
         min-width: 28px;
         text-align: center;
         font-family: var(--font-mono);
-        font-weight: 500;
+        font-weight: 600;
+        color: var(--saas-ink-900);
+      }
+
+      .stock-meta,
+      .cell-sub {
+        display: block;
+        font-size: 0.74rem;
+        color: var(--saas-ink-500);
+        margin-top: 0.14rem;
       }
 
       .stock-meta {
-        display: block;
         font-family: var(--font-mono);
         font-size: 0.6875rem;
-        color: var(--color-ink-500);
-        margin-top: 0.15rem;
-      }
-
-      .cell-sub {
-        display: block;
-        font-size: 0.75rem;
-        color: var(--color-ink-500);
-        margin-top: 0.1rem;
       }
 
       .cell-mono {
         font-family: var(--font-mono);
         font-size: 0.8125rem;
         white-space: nowrap;
+        font-variant-numeric: tabular-nums;
       }
 
       .cell-actions {
@@ -371,18 +881,25 @@
         gap: 0.45rem;
         padding: 0.56rem 0.85rem;
         background-color: #ffffff;
-        border: 1px solid var(--hairline-on-light-strong);
-        border-radius: 6px;
+        border: 1px solid var(--saas-border-strong);
+        border-radius: 9px;
         font-size: 0.8125rem;
-        color: var(--color-ink-900);
+        font-weight: 500;
+        color: var(--saas-ink-700);
         cursor: pointer;
-        transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+        transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+      }
+
+      .toggle-chip:hover {
+        border-color: var(--saas-primary);
+        color: var(--saas-primary);
       }
 
       .toggle-chip.is-active {
-        background-color: var(--color-petrol-900);
-        border-color: var(--color-petrol-900);
-        color: var(--color-paper-100);
+        background-color: var(--saas-amber-soft);
+        border-color: var(--saas-amber);
+        color: var(--saas-amber);
+        font-weight: 600;
       }
 
       .export-bar {
@@ -395,38 +912,42 @@
       .export-bar__label {
         font-family: var(--font-mono);
         font-size: 0.6875rem;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: var(--color-ink-500);
+        color: var(--saas-ink-500);
         margin-right: 0.2rem;
       }
 
       .filter-tabs {
         display: inline-flex;
-        border: 1px solid var(--hairline-on-light-strong);
-        border-radius: 6px;
-        overflow: hidden;
-        background-color: #ffffff;
+        padding: 3px;
+        gap: 3px;
+        border: 1px solid var(--saas-border);
+        border-radius: 10px;
+        background-color: var(--saas-surface-subtle);
       }
 
       .filter-tabs__btn {
-        padding: 0.52rem 0.9rem;
+        padding: 0.44rem 0.88rem;
         background: transparent;
         border: 0;
-        border-right: 1px solid var(--hairline-on-light);
+        border-radius: 7px;
         font-size: 0.8125rem;
-        color: var(--color-ink-700);
+        font-weight: 500;
+        color: var(--saas-ink-500);
         cursor: pointer;
-        transition: background-color var(--transition-fast), color var(--transition-fast);
+        transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
       }
 
-      .filter-tabs__btn:last-child {
-        border-right: 0;
+      .filter-tabs__btn:hover {
+        color: var(--saas-ink-900);
       }
 
       .filter-tabs__btn.is-active {
-        background-color: var(--color-petrol-900);
-        color: var(--color-paper-100);
+        background-color: #ffffff;
+        color: var(--saas-primary);
+        font-weight: 600;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
       }
 
       .sale-preview {
@@ -436,63 +957,194 @@
         justify-content: space-between;
         gap: 0.75rem;
         margin-top: 1rem;
-        padding-top: 0.9rem;
-        border-top: 1px solid var(--hairline-on-light);
+        padding: 0.95rem 1.1rem;
+        border-radius: 10px;
+        background-color: var(--saas-surface-subtle);
+        border: 1px solid var(--saas-border);
       }
 
       .sale-preview__total {
         font-family: var(--font-display);
-        font-size: 1.15rem;
-        font-weight: 600;
-        color: var(--color-ink-900);
+        font-size: 1.28rem;
+        font-weight: 700;
+        color: var(--saas-primary);
+        font-variant-numeric: tabular-nums;
       }
 
       .form-error {
         margin-top: 0.65rem;
-        padding: 0.6rem 0.8rem;
-        background-color: #f6e4e1;
-        border: 1px solid #ddb0a9;
-        color: #7c2c23;
+        padding: 0.65rem 0.85rem;
+        background-color: var(--saas-rose-soft);
+        border: 1px solid var(--saas-rose-border);
+        color: var(--saas-rose);
         font-size: 0.8125rem;
-        border-radius: 6px;
+        font-weight: 500;
+        border-radius: 9px;
       }
 
       .import-summary {
         margin-top: 1rem;
         padding: 0.85rem 1rem;
-        background-color: #e4f0e9;
-        border: 1px solid #b7d5c3;
-        color: #1c4c34;
+        background-color: var(--saas-emerald-soft);
+        border: 1px solid var(--saas-emerald-border);
+        color: var(--saas-emerald);
         font-size: 0.8125rem;
-        border-radius: 6px;
+        border-radius: 9px;
+      }
+
+      .dropzone {
+        border: 1.5px dashed var(--saas-border-strong);
+        background-color: var(--saas-surface-subtle);
+        border-radius: 12px;
+        padding: 1.4rem;
+      }
+
+      .dropzone:hover,
+      .dropzone.is-dragover {
+        border-color: var(--saas-primary);
+        background-color: var(--saas-primary-soft);
       }
 
       .empty-state {
         padding: 2rem 1rem;
         text-align: center;
-        color: var(--color-ink-500);
-        font-size: var(--text-sm);
+        color: var(--saas-ink-500);
+        font-size: 0.875rem;
       }
 
       .balance-pos {
-        color: #1c4c34;
+        color: var(--saas-emerald);
         font-family: var(--font-mono);
-        font-weight: 500;
+        font-weight: 600;
       }
 
       .balance-neg {
-        color: #7c2c23;
+        color: var(--saas-rose);
         font-family: var(--font-mono);
-        font-weight: 500;
+        font-weight: 600;
       }
 
       .balance-zero {
-        color: var(--color-ink-500);
+        color: var(--saas-ink-500);
         font-family: var(--font-mono);
       }
 
+      /* Animación spring-in para modales, vistas y toast */
+      @keyframes webViewEnter {
+        from {
+          opacity: 0.35;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .view-animate {
+        animation: webViewEnter 280ms var(--saas-ease) both;
+      }
+
+      @keyframes webModalBackdropIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes webModalSpringIn {
+        0% {
+          opacity: 0;
+          transform: translateY(14px) scale(0.95);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .demo-modal-backdrop {
+        background-color: rgba(15, 23, 42, 0.52);
+        backdrop-filter: blur(5px);
+        animation: webModalBackdropIn 180ms ease both;
+      }
+
+      .demo-modal {
+        background-color: #ffffff;
+        border: 1px solid var(--saas-border);
+        border-radius: 14px;
+        box-shadow:
+          0 4px 12px rgba(15, 23, 42, 0.12),
+          0 28px 60px -12px rgba(15, 23, 42, 0.28);
+        animation: webModalSpringIn 280ms var(--saas-ease) both;
+      }
+
+      .demo-modal__head {
+        border-bottom-color: var(--saas-border);
+      }
+
+      .demo-modal__foot {
+        border-top-color: var(--saas-border);
+      }
+
+      @keyframes webToastIn {
+        from {
+          opacity: 0;
+          transform: translate(-50%, 10px) scale(0.96);
+        }
+        to {
+          opacity: 1;
+          transform: translate(-50%, 0) scale(1);
+        }
+      }
+
+      .demo-toast {
+        background-color: #0f172a;
+        color: #f8fafc;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 10px;
+        box-shadow: 0 14px 32px rgba(15, 23, 42, 0.28);
+        animation: webToastIn 240ms var(--saas-ease) both;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .demo-modal-backdrop,
+        .demo-modal,
+        .demo-toast,
+        .view-animate,
+        .chart-bar-animate,
+        .donut-segment,
+        .row-flash {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+
+      @media (max-width: 1120px) {
+        .analytics-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
       @media (max-width: 1080px) {
-        .overview-grid {
+        .workspace-shell {
+          grid-template-columns: 1fr;
+        }
+
+        .workspace-sidebar {
+          border-right: 0;
+          border-bottom: 1px solid var(--saas-border);
+        }
+
+        .kpi-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 640px) {
+        .kpi-grid {
           grid-template-columns: 1fr;
         }
       }
@@ -545,40 +1197,77 @@
       </div>
     </header>
 
-    <!-- Espacio de trabajo administrativo -->
+    <!-- Espacio de trabajo administrativo Light SaaS -->
     <div class="workspace-shell">
       <aside class="workspace-sidebar" aria-label="Módulos del sistema">
         <div>
           <div class="workspace-brand">
-            <p class="workspace-brand__kicker">Panel administrativo</p>
-            <h1 id="web-business-name" class="workspace-brand__title">Ferretería Técnica del Sur</h1>
+            <div class="workspace-brand__top">
+              <span id="web-business-initials" class="workspace-brand__avatar" aria-hidden="true">FT</span>
+              <div>
+                <p class="workspace-brand__kicker">Workspace en la nube</p>
+                <h1 id="web-business-name" class="workspace-brand__title">Ferretería Técnica del Sur</h1>
+              </div>
+            </div>
             <p id="web-rubro-label" class="workspace-brand__rubro">Ferretería y Construcción</p>
           </div>
 
+          <p class="workspace-nav-section-label">Módulos operativos</p>
           <nav class="workspace-nav" aria-label="Navegación de módulos">
             <button type="button" class="workspace-nav__btn is-active" data-module="resumen" aria-current="page">
-              <span>Resumen y Reportes</span>
+              <span class="workspace-nav__label">
+                <svg class="workspace-nav__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <rect x="2.5" y="2.5" width="6.2" height="6.2" rx="1.6" stroke="currentColor" stroke-width="1.6" />
+                  <rect x="11.3" y="2.5" width="6.2" height="6.2" rx="1.6" stroke="currentColor" stroke-width="1.6" />
+                  <rect x="2.5" y="11.3" width="6.2" height="6.2" rx="1.6" stroke="currentColor" stroke-width="1.6" />
+                  <rect x="11.3" y="11.3" width="6.2" height="6.2" rx="1.6" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+                <span>Resumen y Reportes</span>
+              </span>
               <span id="nav-count-resumen" class="workspace-nav__count">0</span>
             </button>
             <button type="button" class="workspace-nav__btn" data-module="stock">
-              <span>Stock e Inventario</span>
+              <span class="workspace-nav__label">
+                <svg class="workspace-nav__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M10 2.5 17 6.2v7.6L10 17.5 3 13.8V6.2L10 2.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                  <path d="M3 6.2 10 10l7-3.8M10 10v7.5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                </svg>
+                <span>Stock e Inventario</span>
+              </span>
               <span id="nav-count-stock" class="workspace-nav__count">0</span>
             </button>
             <button type="button" class="workspace-nav__btn" data-module="ventas">
-              <span>Ventas y Movimientos</span>
+              <span class="workspace-nav__label">
+                <svg class="workspace-nav__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M4 3.5h12v13l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4v-13Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                  <path d="M7 7.5h6M7 10.8h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+                <span>Ventas y Movimientos</span>
+              </span>
               <span id="nav-count-ventas" class="workspace-nav__count">0</span>
             </button>
             <button type="button" class="workspace-nav__btn" data-module="contactos">
-              <span>Clientes y Proveedores</span>
+              <span class="workspace-nav__label">
+                <svg class="workspace-nav__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <circle cx="7.5" cy="7" r="2.8" stroke="currentColor" stroke-width="1.6" />
+                  <path d="M2.8 16c.6-2.5 2.4-3.8 4.7-3.8s4.1 1.3 4.7 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  <circle cx="14" cy="7.6" r="2.1" stroke="currentColor" stroke-width="1.5" />
+                  <path d="M13.8 12.2c1.7.2 3 1.3 3.4 3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+                <span>Clientes y Proveedores</span>
+              </span>
               <span id="nav-count-contactos" class="workspace-nav__count">0</span>
             </button>
           </nav>
         </div>
 
         <div class="workspace-sidebar__foot">
-          <span class="workspace-sidebar__tag">Entorno interactivo local</span>
+          <span class="workspace-sidebar__tag">
+            <span class="workspace-sidebar__dot" aria-hidden="true"></span>
+            Sincronización local activa
+          </span>
           <p>
-            Los cambios que hagas en inventario, ventas o contactos quedan guardados automáticamente en tu navegador.
+            Los cambios en inventario, ventas o agenda comercial quedan guardados automáticamente en tu navegador.
           </p>
           <p id="web-unit-note">Unidad base del rubro: unidad</p>
         </div>

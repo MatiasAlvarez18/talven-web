@@ -384,6 +384,8 @@ let workflowRunToken = 0;
 let toastTimer = null;
 let lastAnimatedMessageId = null;
 let newlyRevealedStepId = null;
+let prevHeaderStats = { queries: -1, records: -1, workflows: -1 };
+const activeCounterFrames = new WeakMap();
 
 /* ==========================================================================
  * Utilidades generales
@@ -435,6 +437,52 @@ function triggerViewAnimate(element) {
   element.classList.remove('view-animate');
   void element.offsetWidth;
   element.classList.add('view-animate');
+}
+
+/**
+ * Anima un valor numérico (decimal o entero) en un elemento del DOM respetando `prefers-reduced-motion`.
+ *
+ * Precondiciones:
+ * - `element` es un nodo válido del DOM, `targetValue` es un número finito y `formatter` devuelve texto.
+ *
+ * Postcondiciones:
+ * - Interpola el valor desde 0 hasta `targetValue` durante `duration` ms y fija el resultado exacto.
+ */
+function animateFormattedCounter(element, targetValue, formatter, duration = 520) {
+  if (!element) return;
+  const target = Number(targetValue) || 0;
+
+  const prevFrame = activeCounterFrames.get(element);
+  if (prevFrame) {
+    cancelAnimationFrame(prevFrame);
+    activeCounterFrames.delete(element);
+  }
+
+  const prefersReduced =
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (prefersReduced || duration <= 0 || target <= 0) {
+    element.textContent = formatter(target);
+    return;
+  }
+
+  const startTime = performance.now();
+  const step = (now) => {
+    const progress = Math.min(1, (now - startTime) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    element.textContent = formatter(progress < 1 ? target * eased : target);
+    if (progress < 1) {
+      const frameId = requestAnimationFrame(step);
+      activeCounterFrames.set(element, frameId);
+    } else {
+      activeCounterFrames.delete(element);
+    }
+  };
+
+  const frameId = requestAnimationFrame(step);
+  activeCounterFrames.set(element, frameId);
 }
 
 /**
@@ -719,7 +767,7 @@ function analyzeCustomerMessage(rawText) {
   }
 
   const timeNow = formatCurrentTime();
-  const simulatedWaitMs = 380;
+  const simulatedWaitMs = 540;
 
   let requestTitle = 'Consulta general';
   let requestDesc = 'El cliente escribió una consulta abierta buscando orientación.';
@@ -1318,11 +1366,30 @@ function executeScenarioStep(scenarioId, stepId, input, context) {
  * Renderizado de interfaz — Pestaña 1 (WhatsApp + Explicación + Guardadas)
  * ========================================================================== */
 
+function updateStatBadge(el, nextValue, prevValue) {
+  if (!el) return;
+  el.textContent = String(nextValue);
+  if (prevValue >= 0 && nextValue !== prevValue) {
+    el.classList.remove('is-pop');
+    void el.offsetWidth;
+    el.classList.add('is-pop');
+  }
+}
+
 function renderHeaderStats() {
   const userQueries = state.chatMessages.filter((m) => m.sender === 'user').length;
-  document.getElementById('stat-queries').textContent = String(userQueries);
-  document.getElementById('stat-records').textContent = String(state.records.length);
-  document.getElementById('stat-workflows').textContent = String(state.counters.workflowRuns || 0);
+  const recordsCount = state.records.length;
+  const workflowRuns = state.counters.workflowRuns || 0;
+
+  updateStatBadge(document.getElementById('stat-queries'), userQueries, prevHeaderStats.queries);
+  updateStatBadge(document.getElementById('stat-records'), recordsCount, prevHeaderStats.records);
+  updateStatBadge(document.getElementById('stat-workflows'), workflowRuns, prevHeaderStats.workflows);
+
+  prevHeaderStats = {
+    queries: userQueries,
+    records: recordsCount,
+    workflows: workflowRuns
+  };
 }
 
 function renderCatalogReference() {
@@ -1377,7 +1444,7 @@ function renderChatMessages() {
           : 'Asistente de WhatsApp';
 
       const tickIcon = isUser
-        ? '<svg width="14" height="10" aria-hidden="true"><use href="#icon-check-double"></use></svg>'
+        ? '<svg class="wa-check-svg" width="16" height="11" viewBox="0 0 20 14" aria-hidden="true"><path d="M1.5 7.5 5 11l6.5-8M7.5 7.5 11 11l7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>'
         : '';
 
       return `
@@ -1468,8 +1535,10 @@ function renderBehindTheScenes(animate = false) {
   } else {
     pillsEl.innerHTML = detected
       .map(
-        (item) => `
-          <span class="detected-pill">
+        (item, idx) => `
+          <span class="detected-pill${animate ? ' detected-pill--pop' : ''}"${
+            animate ? ` style="animation-delay: ${idx * 75}ms"` : ''
+          }>
             <span class="detected-pill__key">${escapeHtml(item.label)}:</span>
             <span>${escapeHtml(item.value)}</span>
           </span>
@@ -1478,11 +1547,16 @@ function renderBehindTheScenes(animate = false) {
       .join('');
   }
 
+  const checkSvg =
+    '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 8.4 6.5 11.7 13 4.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" /></svg>';
+
   stepsEl.innerHTML = (summary.steps || [])
     .map(
       (stepText, idx) => `
-        <li class="behind-steps__item">
-          <span class="behind-steps__num">${idx + 1}</span>
+        <li class="behind-steps__item${animate ? ' behind-steps__item--pop' : ''}"${
+          animate ? ` style="animation-delay: ${idx * 130}ms"` : ''
+        }>
+          <span class="behind-steps__num behind-steps__num--done" aria-hidden="true">${checkSvg}</span>
           <span>${escapeHtml(stepText)}</span>
         </li>
       `
@@ -1675,7 +1749,7 @@ function populateScenarioInputs(sampleIdx = state.workflow.sampleIndex) {
   updateSavingsBox();
 }
 
-function updateSavingsBox() {
+function updateSavingsBox(animateHours = false) {
   const sc = getActiveScenario();
   const lastRun =
     state.workflow.lastRun && state.workflow.lastRun.scenarioId === sc.id
@@ -1689,10 +1763,20 @@ function updateSavingsBox() {
   const monthlyHours = Math.round(sc.weeklyHoursSaved * 4.3);
   const workDays = (monthlyHours / 8).toFixed(1).replace('.', ',');
 
-  document.getElementById('wf-hours-week').textContent =
-    `${sc.weeklyHoursSaved.toFixed(1).replace('.', ',')} horas`;
+  const weekEl = document.getElementById('wf-hours-week');
+  const monthEl = document.getElementById('wf-hours-month');
+  const formatWeek = (v) => `${v.toFixed(1).replace('.', ',')} horas`;
+  const formatMonth = (v) => `${Math.round(v)} hs / mes`;
+
+  if (animateHours) {
+    animateFormattedCounter(weekEl, sc.weeklyHoursSaved, formatWeek, 540);
+    animateFormattedCounter(monthEl, monthlyHours, formatMonth, 540);
+  } else {
+    weekEl.textContent = formatWeek(sc.weeklyHoursSaved);
+    monthEl.textContent = formatMonth(monthlyHours);
+  }
+
   document.getElementById('wf-hours-basis').textContent = sc.hoursBasis;
-  document.getElementById('wf-hours-month').textContent = `${monthlyHours} hs / mes`;
   document.getElementById('wf-days-month').textContent =
     `Equivale a unas ${workDays} jornadas laborales libres por mes.`;
   document.getElementById('wf-run-steps').textContent =
@@ -1846,18 +1930,24 @@ function renderScenarioPipeline(stepStates = null) {
       const st = resolvedStates[index] || { status: 'pending', outcome: null };
       const isChecked = !step.optional || state.workflow.toggles[step.id] !== false;
 
+      let wrapClass = 'wf-step-wrap';
       let stepClass = 'wf-step';
       let pillClass = 'pill-status pill-status--warn';
       let pillText = 'Pendiente';
+      let nodeInner = `0${index + 1}`;
 
       if (st.status === 'running') {
+        wrapClass += ' is-line-active';
         stepClass += ' is-running';
         pillClass = 'pill-status pill-status--warn';
         pillText = 'En proceso';
       } else if (st.status === 'done') {
+        wrapClass += ' is-line-done';
         stepClass += ' is-done';
         pillClass = 'pill-status pill-status--ok';
         pillText = 'Listo';
+        nodeInner =
+          '<svg class="wf-step__check-svg" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 8.4 6.5 11.7 13 4.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>';
       } else if (st.status === 'disabled' || !isChecked) {
         stepClass += ' is-disabled';
         pillClass = 'pill-status pill-status--warn';
@@ -1879,11 +1969,11 @@ function renderScenarioPipeline(stepStates = null) {
         : '';
 
       return `
-        <div class="wf-step-wrap">
+        <div class="${wrapClass}">
           <article class="${stepClass}">
             <div class="wf-step__head">
               <div class="wf-step__title-group">
-                <span class="wf-step__num">0${index + 1}</span>
+                <span class="wf-step__num">${nodeInner}</span>
                 <div>
                   <h3 class="wf-step__title">${escapeHtml(step.title)}</h3>
                   <p class="wf-step__desc">${escapeHtml(step.desc)}</p>
@@ -1991,7 +2081,7 @@ async function runSelectedScenario() {
 
   persistState();
   renderScenarioPipeline(stepStates);
-  updateSavingsBox();
+  updateSavingsBox(true);
   renderHeaderStats();
   showToast('Automatización completada. Revisá el resultado de cada paso.');
 }
@@ -2017,6 +2107,10 @@ function switchTab(tabId, animate = true) {
       triggerViewAnimate(panel);
     }
   });
+
+  if (state.activeTab === 'workflows' && animate) {
+    updateSavingsBox(true);
+  }
 }
 
 /**
@@ -2120,6 +2214,7 @@ function initIaSuite() {
     persistState();
     renderScenarioSelector();
     populateScenarioInputs(0);
+    updateSavingsBox(true);
     renderScenarioPipeline();
   });
 
