@@ -1,15 +1,20 @@
 /**
- * Lógica interactiva del simulador de Asistente de WhatsApp y Tareas Automáticas — TALVEN.
- * Diseñado en lenguaje claro de negocio para demostrar atención automática por WhatsApp
- * y automatización paso a paso de tareas repetitivas sin código ni tecnicismos.
+ * Simulador interactivo de Asistente de WhatsApp y Automatización de Tareas — TALVEN.
+ * La conversación y las consultas guardadas viven en memoria para iniciar limpias en cada carga.
  */
 
 import { hydrateStaticWhatsAppLinks } from '../utils/whatsapp.js';
-import { loadDemoState, saveDemoState, resetDemoState } from './storage.js';
 import { exportToCsv } from './dataTransfer.js';
 import { formatARS } from './presets.js';
+import {
+  escapeHtml,
+  showToast,
+  animateNumber,
+  formatTimeNow,
+  triggerViewTransition
+} from './ui.js';
 
-const STORAGE_KEY = 'ia_suite_v2';
+const TYPING_DELAY_MS = 350;
 
 const INITIAL_GREETING =
   'Hola, bienvenido al WhatsApp de Ferretería Técnica del Sur. Soy el asistente automático del negocio. Podés consultarme stock y precios, pedirme un presupuesto por cantidad, preguntar horarios y envíos, avisarme si tuviste un problema con un pedido o coordinar una reunión con un vendedor.';
@@ -106,24 +111,16 @@ const CATALOG = Object.freeze([
 ]);
 
 const SPANISH_NUMBERS = Object.freeze({
-  un: 1,
-  uno: 1,
-  una: 1,
-  dos: 2,
-  tres: 3,
-  cuatro: 4,
-  cinco: 5,
-  seis: 6,
-  siete: 7,
-  ocho: 8,
-  nueve: 9,
-  diez: 10,
-  doce: 12,
-  quince: 15,
-  veinte: 20,
-  treinta: 30,
-  cincuenta: 50
+  un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5,
+  seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, doce: 12,
+  quince: 15, veinte: 20, treinta: 30, cincuenta: 50
 });
+
+const NON_ITEM_NOUNS = new Set([
+  'problema', 'inconveniente', 'reclamo', 'pedido', 'presupuesto', 'cotizacion',
+  'reunion', 'llamada', 'visita', 'operador', 'asesor', 'vendedor', 'humano',
+  'persona', 'consulta', 'envio', 'descuento', 'cuenta', 'factura', 'correo', 'mail'
+]);
 
 const WORKFLOW_SCENARIOS = Object.freeze([
   {
@@ -159,43 +156,11 @@ const WORKFLOW_SCENARIOS = Object.freeze([
       }
     ],
     steps: [
-      {
-        id: 'receive',
-        title: 'Recibe y ordena la consulta',
-        desc: 'Toma el mensaje apenas llega y separa el nombre, teléfono y correo del cliente.',
-        optional: false,
-        delayMs: 380
-      },
-      {
-        id: 'evaluate',
-        title: 'Evalúa qué pide y qué tan urgente es',
-        desc: 'Detecta si es un pedido grande, si pide entrega urgente y estima el valor aproximado.',
-        optional: false,
-        delayMs: 520
-      },
-      {
-        id: 'followup',
-        title: 'Agenda el seguimiento para tu equipo',
-        desc: 'Deja el contacto guardado con responsable asignado para que nadie se olvide de responder.',
-        optional: false,
-        delayMs: 420
-      },
-      {
-        id: 'email',
-        title: 'Enviar también resumen por correo',
-        desc: 'Manda una copia prolija de la consulta a la casilla de ventas o gerencia.',
-        optional: true,
-        toggleLabel: 'Activar correo',
-        delayMs: 320
-      },
-      {
-        id: 'whatsapp',
-        title: 'Avisar por WhatsApp al encargado',
-        desc: 'Envía un mensaje directo al celular del vendedor con el teléfono del cliente listo para llamar.',
-        optional: true,
-        toggleLabel: 'Activar WhatsApp',
-        delayMs: 360
-      }
+      { id: 'receive', title: 'Recibe y ordena la consulta', desc: 'Toma el mensaje apenas llega y separa el nombre, teléfono y correo del cliente.', optional: false, delayMs: 360 },
+      { id: 'evaluate', title: 'Evalúa qué pide y qué tan urgente es', desc: 'Detecta si es un pedido grande, si pide entrega urgente y estima el valor aproximado.', optional: false, delayMs: 480 },
+      { id: 'followup', title: 'Agenda el seguimiento para tu equipo', desc: 'Deja el contacto guardado con responsable asignado para que nadie se olvide de responder.', optional: false, delayMs: 400 },
+      { id: 'email', title: 'Enviar también resumen por correo', desc: 'Manda una copia prolija de la consulta a la casilla de ventas o gerencia.', optional: true, toggleLabel: 'Activar correo', delayMs: 300 },
+      { id: 'whatsapp', title: 'Avisar por WhatsApp al encargado', desc: 'Envía un mensaje directo al celular del vendedor con el teléfono del cliente listo para llamar.', optional: true, toggleLabel: 'Activar WhatsApp', delayMs: 340 }
     ]
   },
   {
@@ -231,43 +196,11 @@ const WORKFLOW_SCENARIOS = Object.freeze([
       }
     ],
     steps: [
-      {
-        id: 'receive',
-        title: 'Recibe el comprobante del proveedor',
-        desc: 'Toma el documento enviado por correo o foto y verifica que esté legible.',
-        optional: false,
-        delayMs: 360
-      },
-      {
-        id: 'read',
-        title: 'Lee número, CUIT, vencimiento y total',
-        desc: 'Extrae los datos importantes sin que nadie tenga que copiarlos a mano.',
-        optional: false,
-        delayMs: 540
-      },
-      {
-        id: 'register',
-        title: 'Carga el movimiento en administración',
-        desc: 'Controla que esa factura no esté repetida y la suma a tus pagos pendientes.',
-        optional: false,
-        delayMs: 430
-      },
-      {
-        id: 'email',
-        title: 'Enviar también resumen por correo',
-        desc: 'Reenvía el comprobante ordenado al contador y lo guarda en la carpeta del mes.',
-        optional: true,
-        toggleLabel: 'Activar correo',
-        delayMs: 320
-      },
-      {
-        id: 'whatsapp',
-        title: 'Avisar por WhatsApp al encargado',
-        desc: 'Agenda un recordatorio automático 48 hs antes del vencimiento para evitar intereses.',
-        optional: true,
-        toggleLabel: 'Activar recordatorio',
-        delayMs: 360
-      }
+      { id: 'receive', title: 'Recibe el comprobante del proveedor', desc: 'Toma el documento enviado por correo o foto y verifica que esté legible.', optional: false, delayMs: 340 },
+      { id: 'read', title: 'Lee número, CUIT, vencimiento y total', desc: 'Extrae los datos importantes sin que nadie tenga que copiarlos a mano.', optional: false, delayMs: 500 },
+      { id: 'register', title: 'Carga el movimiento en administración', desc: 'Controla que esa factura no esté repetida y la suma a tus pagos pendientes.', optional: false, delayMs: 410 },
+      { id: 'email', title: 'Enviar también resumen por correo', desc: 'Reenvía el comprobante ordenado al contador y lo guarda en la carpeta del mes.', optional: true, toggleLabel: 'Activar correo', delayMs: 300 },
+      { id: 'whatsapp', title: 'Avisar por WhatsApp al encargado', desc: 'Agenda un recordatorio automático 48 hs antes del vencimiento para evitar intereses.', optional: true, toggleLabel: 'Activar recordatorio', delayMs: 340 }
     ]
   },
   {
@@ -307,89 +240,57 @@ const WORKFLOW_SCENARIOS = Object.freeze([
       }
     ],
     steps: [
-      {
-        id: 'scan',
-        title: 'Revisa los productos con poco stock',
-        desc: 'Separa únicamente los artículos que bajaron del mínimo para no comprar de más.',
-        optional: false,
-        delayMs: 380
-      },
-      {
-        id: 'calc',
-        title: 'Calcula cuánto conviene pedir',
-        desc: 'Aplica la cobertura que elegiste y suma el costo estimado de reposición.',
-        optional: false,
-        delayMs: 500
-      },
-      {
-        id: 'draft',
-        title: 'Prepara borrador de pedido por proveedor',
-        desc: 'Agrupa los productos faltantes según cada proveedor para enviarlos en un clic.',
-        optional: false,
-        delayMs: 440
-      },
-      {
-        id: 'email',
-        title: 'Enviar también resumen por correo',
-        desc: 'Deja listo y enviado el detalle del pedido a la casilla de compras o del proveedor.',
-        optional: true,
-        toggleLabel: 'Activar correo',
-        delayMs: 320
-      },
-      {
-        id: 'whatsapp',
-        title: 'Avisar por WhatsApp al encargado',
-        desc: 'Manda el resumen al responsable de compras con el monto total para que lo autorice.',
-        optional: true,
-        toggleLabel: 'Activar WhatsApp',
-        delayMs: 360
-      }
+      { id: 'scan', title: 'Revisa los productos con poco stock', desc: 'Separa únicamente los artículos que bajaron del mínimo para no comprar de más.', optional: false, delayMs: 360 },
+      { id: 'calc', title: 'Calcula cuánto conviene pedir', desc: 'Aplica la cobertura que elegiste y suma el costo estimado de reposición.', optional: false, delayMs: 460 },
+      { id: 'draft', title: 'Prepara borrador de pedido por proveedor', desc: 'Agrupa los productos faltantes según cada proveedor para enviarlos en un clic.', optional: false, delayMs: 420 },
+      { id: 'email', title: 'Enviar también resumen por correo', desc: 'Deja listo y enviado el detalle del pedido a la casilla de compras o del proveedor.', optional: true, toggleLabel: 'Activar correo', delayMs: 300 },
+      { id: 'whatsapp', title: 'Avisar por WhatsApp al encargado', desc: 'Manda el resumen al responsable de compras con el monto total para que lo autorice.', optional: true, toggleLabel: 'Activar WhatsApp', delayMs: 340 }
     ]
   }
 ]);
 
-function createDefaultState() {
+const CHECK_SMALL_SVG =
+  '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 8.4 6.5 11.7 13 4.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" /></svg>';
+const CHECK_NODE_SVG =
+  '<svg class="wf-step__check-svg" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 8.4 6.5 11.7 13 4.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>';
+const DOUBLE_TICK_SVG =
+  '<svg class="wa-check-svg" width="16" height="11" viewBox="0 0 20 14" aria-hidden="true"><path d="M1.5 7.5 5 11l6.5-8M7.5 7.5 11 11l7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>';
+
+function createWelcomeMessage() {
+  return {
+    id: 'msg-init',
+    sender: 'assistant',
+    text: INITIAL_GREETING,
+    time: formatTimeNow(),
+    escalated: false
+  };
+}
+
+function createInitialState() {
   return {
     activeTab: 'whatsapp',
-    chatMessages: [
-      {
-        id: 'msg-init',
-        sender: 'assistant',
-        text: INITIAL_GREETING,
-        time: formatCurrentTime(),
-        escalated: false
-      }
-    ],
+    chatMessages: [createWelcomeMessage()],
     records: [],
     lastSummary: null,
-    counters: {
-      workflowRuns: 0
-    },
+    counters: { workflowRuns: 0 },
     workflow: {
       selectedId: 'consultas_web',
       sampleIndex: 0,
-      toggles: {
-        email: true,
-        whatsapp: true
-      },
+      toggles: { email: true, whatsapp: true },
       lastRun: null
     }
   };
 }
 
-let state = loadDemoState(STORAGE_KEY, createDefaultState);
+const state = createInitialState();
 let isSendingChat = false;
+let chatTypingTimer = null;
+let chatSessionToken = 0;
 let isRunningWorkflow = false;
 let workflowRunToken = 0;
-let toastTimer = null;
 let lastAnimatedMessageId = null;
 let newlyRevealedStepId = null;
 let prevHeaderStats = { queries: -1, records: -1, workflows: -1 };
-const activeCounterFrames = new WeakMap();
-
-/* ==========================================================================
- * Utilidades generales
- * ========================================================================== */
 
 function normalizeText(value) {
   return String(value || '')
@@ -399,122 +300,27 @@ function normalizeText(value) {
     .trim();
 }
 
-function escapeHtml(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function formatCurrentTime() {
-  const now = new Date();
-  return now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
-}
-
-function showToast(message) {
-  const el = document.getElementById('demo-toast');
-  if (!el) return;
-  el.textContent = message;
-  el.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    el.hidden = true;
-  }, 3200);
-}
-
-function persistState() {
-  saveDemoState(STORAGE_KEY, state);
+function notify(message) {
+  showToast(document.getElementById('demo-toast'), message, 3200);
 }
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function triggerViewAnimate(element) {
-  if (!element) return;
-  element.classList.remove('view-animate');
-  void element.offsetWidth;
-  element.classList.add('view-animate');
-}
-
-/**
- * Anima un valor numérico (decimal o entero) en un elemento del DOM respetando `prefers-reduced-motion`.
- *
- * Precondiciones:
- * - `element` es un nodo válido del DOM, `targetValue` es un número finito y `formatter` devuelve texto.
- *
- * Postcondiciones:
- * - Interpola el valor desde 0 hasta `targetValue` durante `duration` ms y fija el resultado exacto.
- */
-function animateFormattedCounter(element, targetValue, formatter, duration = 520) {
-  if (!element) return;
-  const target = Number(targetValue) || 0;
-
-  const prevFrame = activeCounterFrames.get(element);
-  if (prevFrame) {
-    cancelAnimationFrame(prevFrame);
-    activeCounterFrames.delete(element);
-  }
-
-  const prefersReduced =
-    typeof window !== 'undefined' &&
-    window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (prefersReduced || duration <= 0 || target <= 0) {
-    element.textContent = formatter(target);
-    return;
-  }
-
-  const startTime = performance.now();
-  const step = (now) => {
-    const progress = Math.min(1, (now - startTime) / duration);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    element.textContent = formatter(progress < 1 ? target * eased : target);
-    if (progress < 1) {
-      const frameId = requestAnimationFrame(step);
-      activeCounterFrames.set(element, frameId);
-    } else {
-      activeCounterFrames.delete(element);
-    }
-  };
-
-  const frameId = requestAnimationFrame(step);
-  activeCounterFrames.set(element, frameId);
-}
-
-/**
- * Resta una cantidad de días a una fecha argentina en formato DD/MM/AAAA.
- *
- * Precondiciones:
- * - `arDateStr` es una cadena con formato `DD/MM/AAAA` y `days` es un entero positivo.
- *
- * Postcondiciones:
- * - Devuelve la fecha resultante en formato `DD/MM/AAAA` o `null` si el texto no es una fecha válida.
- */
 function subtractDaysFromArDate(arDateStr, days) {
   const match = String(arDateStr || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
   if (!match) return null;
-  const day = Number.parseInt(match[1], 10);
-  const month = Number.parseInt(match[2], 10) - 1;
-  const year = Number.parseInt(match[3], 10);
-  const date = new Date(year, month, day);
+  const date = new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]));
   if (Number.isNaN(date.getTime())) return null;
   date.setDate(date.getDate() - days);
   const dd = String(date.getDate()).padStart(2, '0');
   const mm = String(date.getMonth() + 1).padStart(2, '0');
-  const yyyy = date.getFullYear();
-  return `${dd}/${mm}/${yyyy}`;
+  return `${dd}/${mm}/${date.getFullYear()}`;
 }
 
-/* ==========================================================================
- * Interpretación de mensajes del Asistente de WhatsApp (Pestaña 1)
- * ========================================================================== */
-
 /**
- * Busca el producto de la lista de precios con mayor coincidencia sobre el texto normalizado.
+ * Busca el producto del catálogo con mayor coincidencia sobre el texto normalizado.
  *
  * Precondiciones:
  * - `normalized` es una cadena en minúsculas sin tildes.
@@ -527,13 +333,10 @@ function matchCatalogProduct(normalized) {
   let bestScore = 0;
 
   CATALOG.forEach((product) => {
-    let score = 0;
-    product.keywords.forEach((kw) => {
+    const score = product.keywords.reduce((acc, kw) => {
       const cleanKw = normalizeText(kw);
-      if (normalized.includes(cleanKw)) {
-        score += cleanKw.length >= 6 ? 3 : 2;
-      }
-    });
+      return normalized.includes(cleanKw) ? acc + (cleanKw.length >= 6 ? 3 : 2) : acc;
+    }, 0);
     if (score > bestScore) {
       bestScore = score;
       bestProduct = product;
@@ -550,7 +353,7 @@ function matchCatalogProduct(normalized) {
  * - `rawText` es el mensaje original escrito por el cliente.
  *
  * Postcondiciones:
- * - Devuelve un entero positivo (1 a 9999) o `null` si no se mencionó ninguna cantidad.
+ * - Devuelve un entero positivo (1 a 9999) o `null` si no se mencionó cantidad.
  */
 function extractRequestedQuantity(rawText) {
   const cleaned = normalizeText(rawText)
@@ -565,43 +368,15 @@ function extractRequestedQuantity(rawText) {
   );
   if (digitMatch) {
     const qty = Number.parseInt(digitMatch[1], 10);
-    if (Number.isFinite(qty) && qty > 0 && qty <= 9999) {
-      return qty;
-    }
+    if (Number.isFinite(qty) && qty > 0 && qty <= 9999) return qty;
   }
 
   const tokens = cleaned.split(/[^a-z]+/).filter(Boolean);
-  const nonItemNouns = new Set([
-    'problema',
-    'inconveniente',
-    'reclamo',
-    'pedido',
-    'presupuesto',
-    'cotizacion',
-    'reunion',
-    'llamada',
-    'visita',
-    'operador',
-    'asesor',
-    'vendedor',
-    'humano',
-    'persona',
-    'consulta',
-    'envio',
-    'descuento',
-    'cuenta',
-    'factura',
-    'correo',
-    'mail'
-  ]);
-
   for (let i = 0; i < tokens.length; i += 1) {
     const word = tokens[i];
     if (SPANISH_NUMBERS[word]) {
       const nextWord = tokens[i + 1] || '';
-      if ((word === 'un' || word === 'una') && nonItemNouns.has(nextWord)) {
-        continue;
-      }
+      if ((word === 'un' || word === 'una') && NON_ITEM_NOUNS.has(nextWord)) continue;
       return SPANISH_NUMBERS[word];
     }
   }
@@ -610,15 +385,14 @@ function extractRequestedQuantity(rawText) {
 }
 
 /**
- * Interpreta un mensaje de cliente en español argentino y genera la respuesta de WhatsApp
- * junto con una explicación en lenguaje cotidiano para el dueño del negocio.
+ * Interpreta un mensaje de cliente y genera la respuesta de WhatsApp junto con el resumen de actividad.
  *
  * Precondiciones:
  * - `rawText` es una cadena no vacía enviada desde el simulador de chat.
  *
  * Postcondiciones:
- * - Devuelve un objeto con título claro del pedido, datos detectados, 3 pasos resueltos,
- *   estado de derivación, texto de respuesta y fila para el historial guardado.
+ * - Devuelve título del pedido, datos detectados, 3 pasos resueltos, estado de derivación,
+ *   texto de respuesta y fila para el registro de consultas guardadas.
  */
 function analyzeCustomerMessage(rawText) {
   const text = String(rawText || '').trim();
@@ -626,9 +400,7 @@ function analyzeCustomerMessage(rawText) {
 
   const product = matchCatalogProduct(norm);
   const quantity = extractRequestedQuantity(text);
-  const orderMatch = text.match(
-    /#\s*([A-Za-z0-9-]{3,12})|pedido\s*(?:n[°ºo.]?|num(?:ero)?)?\s*#?\s*([0-9]{3,8})/i
-  );
+  const orderMatch = text.match(/#\s*([A-Za-z0-9-]{3,12})|pedido\s*(?:n[°ºo.]?|num(?:ero)?)?\s*#?\s*([0-9]{3,8})/i);
   const orderNumber = orderMatch ? `#${(orderMatch[1] || orderMatch[2]).toUpperCase()}` : null;
   const emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
   const phoneMatch = text.match(/\b(?:\+?54\s*9?\s*)?11[\s-]?\d{4}[\s-]?\d{4}\b/);
@@ -638,93 +410,30 @@ function analyzeCustomerMessage(rawText) {
   const scores = {
     reclamo_derivacion:
       countHits([
-        'problema',
-        'incompleto',
-        'roto',
-        'falla',
-        'reclamo',
-        'queja',
-        'demora',
-        'no llego',
-        'faltante',
-        'equivocado',
-        'devolucion',
-        'cancelar',
-        'mal estado',
-        'operador',
-        'humano',
-        'persona',
-        'reembolso'
-      ]) *
-        3 +
-      (orderNumber ? 3 : 0),
+        'problema', 'incompleto', 'roto', 'falla', 'reclamo', 'queja', 'demora',
+        'no llego', 'faltante', 'equivocado', 'devolucion', 'cancelar',
+        'mal estado', 'operador', 'humano', 'persona', 'reembolso'
+      ]) * 3 + (orderNumber ? 3 : 0),
     agenda_reunion:
       countHits([
-        'reunion',
-        'coordinar',
-        'agendar',
-        'llamada',
-        'visita',
-        'vendedor',
-        'asesor comercial',
-        'cuenta corriente',
-        'mayorista',
-        'entrevista',
-        'presentacion'
+        'reunion', 'coordinar', 'agendar', 'llamada', 'visita', 'vendedor',
+        'asesor comercial', 'cuenta corriente', 'mayorista', 'entrevista', 'presentacion'
       ]) * 3,
     pedido_presupuesto:
       countHits([
-        'presupuesto',
-        'cotizacion',
-        'cotizar',
-        'presupuestar',
-        'necesito',
-        'quiero',
-        'comprar',
-        'encargar',
-        'factura',
-        'orden'
-      ]) *
-        2 +
-      (product && quantity ? 4 : 0),
+        'presupuesto', 'cotizacion', 'cotizar', 'presupuestar', 'necesito',
+        'quiero', 'comprar', 'encargar', 'factura', 'orden'
+      ]) * 2 + (product && quantity ? 4 : 0),
     consulta_stock:
       countHits([
-        'stock',
-        'disponible',
-        'disponibilidad',
-        'tenes',
-        'tienen',
-        'hay',
-        'cuanto sale',
-        'precio',
-        'valor',
-        'cuesta',
-        'sale',
-        'catalogo',
-        'lista'
-      ]) *
-        2 +
-      (product && !quantity ? 3 : 0),
+        'stock', 'disponible', 'disponibilidad', 'tenes', 'tienen', 'hay',
+        'cuanto sale', 'precio', 'valor', 'cuesta', 'sale', 'catalogo', 'lista'
+      ]) * 2 + (product && !quantity ? 3 : 0),
     info_comercial:
       countHits([
-        'horario',
-        'horarios',
-        'envio',
-        'envios',
-        'flete',
-        'entrega',
-        'direccion',
-        'ubicacion',
-        'donde estan',
-        'pago',
-        'pagos',
-        'transferencia',
-        'tarjeta',
-        'cuotas',
-        'sabado',
-        'retiro',
-        'sucursal',
-        'abierto'
+        'horario', 'horarios', 'envio', 'envios', 'flete', 'entrega', 'direccion',
+        'ubicacion', 'donde estan', 'pago', 'pagos', 'transferencia', 'tarjeta',
+        'cuotas', 'sabado', 'retiro', 'sucursal', 'abierto'
       ]) * 2.5
   };
 
@@ -736,39 +445,21 @@ function analyzeCustomerMessage(rawText) {
       intent = key;
     }
   });
-
-  // Regla de prioridad: ante reclamos o pedidos de hablar con una persona, se deriva siempre.
-  if (scores.reclamo_derivacion >= 4) {
-    intent = 'reclamo_derivacion';
-  }
+  if (scores.reclamo_derivacion >= 4) intent = 'reclamo_derivacion';
 
   const detectedItems = [];
-  if (product) {
-    detectedItems.push({ label: 'Producto', value: product.nombre });
-  }
+  if (product) detectedItems.push({ label: 'Producto', value: product.nombre });
   if (quantity && (product || intent === 'pedido_presupuesto')) {
     const unitLabel = product
-      ? quantity === 1
-        ? product.unidad
-        : product.unidadPlural
-      : quantity === 1
-        ? 'unidad'
-        : 'unidades';
+      ? (quantity === 1 ? product.unidad : product.unidadPlural)
+      : (quantity === 1 ? 'unidad' : 'unidades');
     detectedItems.push({ label: 'Cantidad', value: `${quantity} ${unitLabel}` });
   }
-  if (orderNumber) {
-    detectedItems.push({ label: 'Pedido', value: orderNumber });
-  }
-  if (phoneMatch) {
-    detectedItems.push({ label: 'Teléfono', value: phoneMatch[0] });
-  }
-  if (emailMatch) {
-    detectedItems.push({ label: 'Correo', value: emailMatch[0] });
-  }
+  if (orderNumber) detectedItems.push({ label: 'Pedido', value: orderNumber });
+  if (phoneMatch) detectedItems.push({ label: 'Teléfono', value: phoneMatch[0] });
+  if (emailMatch) detectedItems.push({ label: 'Correo', value: emailMatch[0] });
 
-  const timeNow = formatCurrentTime();
-  const simulatedWaitMs = 540;
-
+  const timeNow = formatTimeNow();
   let requestTitle = 'Consulta general';
   let requestDesc = 'El cliente escribió una consulta abierta buscando orientación.';
   let steps = [];
@@ -789,7 +480,7 @@ function analyzeCustomerMessage(rawText) {
     const orderRef = orderNumber ? ` con el pedido ${orderNumber}` : '';
     replyText =
       `Lamentamos mucho el inconveniente${orderRef}. Ya dejé tu reclamo marcado como prioritario y avisé a una persona de nuestro equipo de atención.\n\n` +
-      `En menos de 15 minutos se van a comunicar con vos por este mismo WhatsApp para resolverlo hoy mismo.`;
+      'En menos de 15 minutos se van a comunicar con vos por este mismo WhatsApp para resolverlo hoy mismo.';
 
     steps = [
       'Detectó que se trata de un reclamo que conviene atender personalmente.',
@@ -798,10 +489,8 @@ function analyzeCustomerMessage(rawText) {
         : 'Registró el motivo del reclamo para que no se pierda ningún dato.',
       'Avisó a un responsable de tu equipo para que tome el caso de inmediato.'
     ];
-
     handoffLabel = 'Derivado a una persona de tu equipo';
     handoffNote = 'Cuando hay un reclamo, el asistente no intenta taparlo: avisa rápido a tu equipo para cuidar al cliente.';
-
     savedRecord = {
       time: timeNow,
       motivo: 'Reclamo de pedido',
@@ -820,9 +509,7 @@ function analyzeCustomerMessage(rawText) {
       const unitWord = quantity === 1 ? product.unidad : product.unidadPlural;
 
       detectedItems.push({ label: 'Total presupuestado', value: formatARS(total) });
-      if (hasDiscount) {
-        detectedItems.push({ label: 'Descuento aplicado', value: '5% por volumen' });
-      }
+      if (hasDiscount) detectedItems.push({ label: 'Descuento aplicado', value: '5% por volumen' });
 
       const stockStatus =
         quantity <= product.stock
@@ -830,7 +517,6 @@ function analyzeCustomerMessage(rawText) {
           : `Tenemos ${product.stock} ${product.unidadPlural} para entrega hoy y las ${quantity - product.stock} restantes ingresan en 48 hs hábiles.`;
 
       requestDesc = `Pidió cotizar ${quantity} ${unitWord} de ${product.nombre}.`;
-
       replyText =
         `Te paso el presupuesto estimado:\n` +
         `- Producto: ${product.nombre}\n` +
@@ -846,9 +532,7 @@ function analyzeCustomerMessage(rawText) {
           : `Calculó el total por ${quantity} ${unitWord} según tu precio de lista (${formatARS(total)}).`,
         'Dejó el presupuesto guardado en tu registro para que puedas hacer seguimiento.'
       ];
-
       handoffNote = 'El cliente ya tiene el precio en mano. Solo intervenís si confirma la compra o pide condiciones especiales.';
-
       savedRecord = {
         time: timeNow,
         motivo: 'Presupuesto',
@@ -859,19 +543,16 @@ function analyzeCustomerMessage(rawText) {
     } else if (product) {
       detectedItems.push({ label: 'Precio vigente', value: formatARS(product.precio) });
       requestDesc = `Quiere un presupuesto de ${product.nombre}, pero todavía no indicó cuántas unidades necesita.`;
-
       replyText =
         `El precio de lista de ${product.nombre} es ${formatARS(product.precio)} y hoy tenemos ${product.stock} ${product.unidadPlural} disponibles.\n\n` +
-        `Decime cuántas unidades necesitás y si es para retirar o con envío, así te calculo el total en el momento.`;
+        'Decime cuántas unidades necesitás y si es para retirar o con envío, así te calculo el total en el momento.';
 
       steps = [
         `Buscó ${product.nombre} en tu lista de precios y confirmó el stock real.`,
         'Le informó el valor unitario y le preguntó la cantidad para cerrar el cálculo.',
         'Dejó la consulta anotada como pendiente de cantidad.'
       ];
-
       handoffNote = 'Apenas el cliente responda cuántas unidades quiere, el asistente calcula el total solo.';
-
       savedRecord = {
         time: timeNow,
         motivo: 'Presupuesto',
@@ -882,18 +563,14 @@ function analyzeCustomerMessage(rawText) {
     } else {
       requestDesc = 'Pidió un presupuesto sin indicar todavía qué producto ni cuántas unidades busca.';
       detectedItems.push({ label: 'Tema', value: 'Solicitud de presupuesto' });
-
       replyText =
-        `Con gusto te paso el presupuesto en el momento. Decime qué producto y qué cantidad necesitás — por ejemplo: "15 rollos de cable 2.5mm" o "4 taladros percutores" — y te calculo el total enseguida.`;
-
+        'Con gusto te paso el presupuesto en el momento. Decime qué producto y qué cantidad necesitás — por ejemplo: "15 rollos de cable 2.5mm" o "4 taladros percutores" — y te calculo el total enseguida.';
       steps = [
         'Identificó que el cliente quiere cotizar una compra.',
         'Le pidió de forma clara el producto y la cantidad para poder calcular el precio.',
         'Guardó el pedido de presupuesto en tu listado de consultas.'
       ];
-
       handoffNote = 'El asistente guía al cliente para juntar los datos antes de molestar a un vendedor.';
-
       savedRecord = {
         time: timeNow,
         motivo: 'Presupuesto',
@@ -919,16 +596,14 @@ function analyzeCustomerMessage(rawText) {
         `${availabilityLine}\n\n` +
         `- Producto: ${product.nombre}\n` +
         `- Precio unitario: ${formatARS(product.precio)}\n\n` +
-        `Si querés que te reserve unidades o te pase precio por cantidad, decime cuántas necesitás.`;
+        'Si querés que te reserve unidades o te pase precio por cantidad, decime cuántas necesitás.';
 
       steps = [
         `Consultó tu lista de precios y stock actual para ${product.nombre}.`,
         `Confirmó ${product.stock} ${product.unidadPlural} disponibles a ${formatARS(product.precio)} cada una.`,
         'Respondió en segundos y dejó la consulta registrada en tu listado.'
       ];
-
       handoffNote = 'Consulta resuelta al instante. Si el cliente pide reservar, podés seguirlo desde tu WhatsApp.';
-
       savedRecord = {
         time: timeNow,
         motivo: 'Stock y precio',
@@ -939,16 +614,13 @@ function analyzeCustomerMessage(rawText) {
     } else {
       detectedItems.push({ label: 'Tema', value: 'Consulta de lista de precios' });
       requestDesc = 'Preguntó por disponibilidad o precios sin nombrar un producto puntual.';
-
       replyText =
-        `Trabajamos herramientas eléctricas, cableado, llaves térmicas, fijaciones, pintura y plomería. Decime qué producto estás buscando — podés ver nuestra lista arriba — y te confirmo stock y precio al instante.`;
-
+        'Trabajamos herramientas eléctricas, cableado, llaves térmicas, fijaciones, pintura y plomería. Decime qué producto estás buscando — podés ver nuestra lista arriba — y te confirmo stock y precio al instante.';
       steps = [
         'Identificó una consulta general sobre productos y precios.',
         'Le mostró los rubros disponibles para que indique el artículo que busca.',
         'Guardó la consulta en tu historial del día.'
       ];
-
       savedRecord = {
         time: timeNow,
         motivo: 'Stock y precio',
@@ -961,21 +633,17 @@ function analyzeCustomerMessage(rawText) {
     requestTitle = 'Coordinar reunión';
     requestDesc = 'El cliente quiere conversar con un vendedor o abrir cuenta comercial.';
     detectedItems.push({ label: 'Motivo', value: 'Reunión comercial o compras frecuentes' });
-
     replyText =
-      `Perfecto, podemos coordinar una charla breve de 20 minutos por videollamada o en el local:\n` +
-      `- Opción 1: Mañana a las 10:00 hs\n` +
-      `- Opción 2: Mañana a las 15:30 hs\n\n` +
-      `Decime qué horario te queda cómodo y tu nombre o empresa para dejarte confirmada la reunión.`;
-
+      'Perfecto, podemos coordinar una charla breve de 20 minutos por videollamada o en el local:\n' +
+      '- Opción 1: Mañana a las 10:00 hs\n' +
+      '- Opción 2: Mañana a las 15:30 hs\n\n' +
+      'Decime qué horario te queda cómodo y tu nombre o empresa para dejarte confirmada la reunión.';
     steps = [
       'Detectó interés en hablar con un vendedor o acordar compras frecuentes.',
       'Ofreció dos horarios disponibles para evitar idas y vueltas por mensaje.',
       'Dejó el contacto agendado para que tu equipo confirme la reunión.'
     ];
-
     handoffNote = 'El asistente ya propuso horarios; tu vendedor solo confirma el que elija el cliente.';
-
     savedRecord = {
       time: timeNow,
       motivo: 'Reunión comercial',
@@ -987,20 +655,17 @@ function analyzeCustomerMessage(rawText) {
     requestTitle = 'Horarios y envíos';
     requestDesc = 'Preguntó por horarios de atención, entregas o formas de pago del negocio.';
     detectedItems.push({ label: 'Tema', value: 'Horarios, envíos y medios de pago' });
-
     replyText =
-      `Te paso nuestros horarios y condiciones:\n` +
-      `- Atención en local y WhatsApp: Lunes a Viernes de 8:30 a 18:00 hs y Sábados de 9:00 a 13:00 hs.\n` +
-      `- Envíos: Entregamos en el día en CABA y GBA si confirmás antes de las 13:00 hs. Al interior despachamos por expreso en 24 a 48 hs.\n` +
-      `- Pagos: Transferencia, débito, crédito y cuenta corriente para empresas.\n\n` +
-      `Si querés saber el costo de envío, decime tu localidad y qué productos necesitás.`;
-
+      'Te paso nuestros horarios y condiciones:\n' +
+      '- Atención en local y WhatsApp: Lunes a Viernes de 8:30 a 18:00 hs y Sábados de 9:00 a 13:00 hs.\n' +
+      '- Envíos: Entregamos en el día en CABA y GBA si confirmás antes de las 13:00 hs. Al interior despachamos por expreso en 24 a 48 hs.\n' +
+      '- Pagos: Transferencia, débito, crédito y cuenta corriente para empresas.\n\n' +
+      'Si querés saber el costo de envío, decime tu localidad y qué productos necesitás.';
     steps = [
       'Reconoció una pregunta frecuente sobre horarios, envíos y pagos.',
       'Respondió con la información oficial de tu negocio al instante.',
       'Dejó asentada la consulta sin ocupar tiempo de tu mostrador.'
     ];
-
     savedRecord = {
       time: timeNow,
       motivo: 'Horarios y envíos',
@@ -1011,17 +676,15 @@ function analyzeCustomerMessage(rawText) {
   } else {
     detectedItems.push({ label: 'Tema', value: 'Consulta abierta' });
     replyText =
-      `Recibí tu mensaje. Para responderte más rápido podés escribirme:\n` +
-      `- El nombre de un producto para ver stock y precio (por ejemplo: "tenés taladro percutor?").\n` +
-      `- Producto y cantidad para pasarte un presupuesto en el acto (por ejemplo: "15 rollos de cable 2.5mm").\n` +
-      `- "Hablar con una persona" si preferís que te atienda alguien del equipo.`;
-
+      'Recibí tu mensaje. Para responderte más rápido podés escribirme:\n' +
+      '- El nombre de un producto para ver stock y precio (por ejemplo: "tenés taladro percutor?").\n' +
+      '- Producto y cantidad para pasarte un presupuesto en el acto (por ejemplo: "15 rollos de cable 2.5mm").\n' +
+      '- "Hablar con una persona" si preferís que te atienda alguien del equipo.';
     steps = [
       'Recibió el mensaje y dio una respuesta inmediata para que el cliente no quede esperando.',
       'Le ofreció opciones claras para pedir precios, presupuestos o atención personal.',
       'Guardó el mensaje en tu registro de consultas.'
     ];
-
     savedRecord = {
       time: timeNow,
       motivo: 'Consulta general',
@@ -1040,23 +703,18 @@ function analyzeCustomerMessage(rawText) {
     handoffLabel,
     handoffNote,
     replyText,
-    savedRecord,
-    simulatedWaitMs
+    savedRecord
   };
 }
 
-/* ==========================================================================
- * Simulación en lenguaje claro de tareas repetitivas (Pestaña 2)
- * ========================================================================== */
-
 /**
- * Ejecuta un paso concreto de la automatización seleccionada y devuelve un resumen en español cotidiano.
+ * Ejecuta un paso concreto de la automatización elegida y devuelve un resultado en español claro.
  *
  * Precondiciones:
- * - `scenarioId` pertenece a `WORKFLOW_SCENARIOS`, `stepId` pertenece a sus pasos y `input` contiene `{ primary, secondary, detail }`.
+ * - `scenarioId` pertenece a `WORKFLOW_SCENARIOS`, `stepId` a sus pasos e `input` incluye `{ primary, secondary, detail }`.
  *
  * Postcondiciones:
- * - Actualiza `context` con los datos calculados y devuelve `{ headline, items, quote? }` listo para mostrar sin código.
+ * - Actualiza `context` con los datos calculados y devuelve `{ headline, items, quote? }`.
  */
 function executeScenarioStep(scenarioId, stepId, input, context) {
   const rawDetail = String(input.detail || '').trim();
@@ -1065,10 +723,8 @@ function executeScenarioStep(scenarioId, stepId, input, context) {
 
   if (scenarioId === 'consultas_web') {
     if (stepId === 'receive') {
-      const email = (rawDetail.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/) || [null])[0];
-      const phone = (rawDetail.match(/\b(?:\+?54\s*9?\s*)?11[\s-]?\d{4}[\s-]?\d{4}\b/) || [null])[0];
-      context.email = email || 'No informó correo';
-      context.phone = phone || 'No informó teléfono';
+      context.email = (rawDetail.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/) || [null])[0] || 'No informó correo';
+      context.phone = (rawDetail.match(/\b(?:\+?54\s*9?\s*)?11[\s-]?\d{4}[\s-]?\d{4}\b/) || [null])[0] || 'No informó teléfono';
       return {
         headline: 'Consulta recibida y datos de contacto ordenados:',
         items: [
@@ -1081,9 +737,7 @@ function executeScenarioStep(scenarioId, stepId, input, context) {
 
     if (stepId === 'evaluate') {
       const urgent = /urgente|hoy|viernes|inmediat|obra|mayorista/.test(normDetail);
-      const corporate = /s\.?r\.?l|s\.?a\.?|constructora|estudio|empresa|cuenta corriente|mayorista/.test(
-        normDetail
-      );
+      const corporate = /s\.?r\.?l|s\.?a\.?|constructora|estudio|empresa|cuenta corriente|mayorista/.test(normDetail);
       const product = matchCatalogProduct(normDetail);
       const qty = extractRequestedQuantity(rawDetail);
 
@@ -1095,9 +749,7 @@ function executeScenarioStep(scenarioId, stepId, input, context) {
           ? 'Media — cliente empresa'
           : 'Normal — consulta habitual';
       context.productSummary = product
-        ? qty
-          ? `${qty} ${qty === 1 ? product.unidad : product.unidadPlural} de ${product.nombre}`
-          : product.nombre
+        ? (qty ? `${qty} ${qty === 1 ? product.unidad : product.unidadPlural} de ${product.nombre}` : product.nombre)
         : 'Varios productos o consulta comercial';
       context.estimatedAmount = product && qty ? formatARS(product.precio * qty) : 'A definir con el cliente';
 
@@ -1130,7 +782,7 @@ function executeScenarioStep(scenarioId, stepId, input, context) {
         headline: 'Resumen enviado por correo al equipo de ventas:',
         items: [
           `Asunto: Nueva consulta de ${primaryName} (${context.priorityText}).`,
-          `Incluye el texto original del cliente y los datos de contacto listos para responder.`
+          'Incluye el texto original del cliente y los datos de contacto listos para responder.'
         ]
       };
     }
@@ -1197,7 +849,7 @@ function executeScenarioStep(scenarioId, stepId, input, context) {
       return {
         headline: 'Copia ordenada enviada por correo a administración:',
         items: [
-          `Enviado a la casilla de administración y estudio contable.`,
+          'Enviado a la casilla de administración y estudio contable.',
           `Archivado en la carpeta mensual bajo "${primaryName} - ${input.secondary} ${context.compNum}".`
         ]
       };
@@ -1215,35 +867,32 @@ function executeScenarioStep(scenarioId, stepId, input, context) {
     };
   }
 
-  // Escenario 3: stock_minimo
   if (stepId === 'scan') {
-    const lines = rawDetail
+    const parsedItems = rawDetail
       .split(/\r?\n/)
       .map((l) => l.trim())
-      .filter(Boolean);
+      .filter(Boolean)
+      .map((line, index) => {
+        const nombre = line.split(/[—|]/)[0].trim() || `Producto ${index + 1}`;
+        const stockMatch = line.match(/(?:quedan|stock)\s*:\s*(\d+)/i);
+        const minMatch = line.match(/m[ií]n(?:imo)?\s*:\s*(\d+)/i);
+        const costMatch = line.match(/costo\s*:\s*\$?\s*([\d.,]+)/i);
+        const provMatch = line.match(/prov(?:eedor)?\s*:\s*([^|]+)$/i);
+        const rawCost = costMatch ? costMatch[1].replace(/\./g, '').replace(',', '.') : '15000';
 
-    const parsedItems = lines.map((line, index) => {
-      const namePart = line.split(/[—|]/)[0].trim();
-      const nombre = namePart || `Producto ${index + 1}`;
-      const stockMatch = line.match(/(?:quedan|stock)\s*:\s*(\d+)/i);
-      const minMatch = line.match(/m[ií]n(?:imo)?\s*:\s*(\d+)/i);
-      const costMatch = line.match(/costo\s*:\s*\$?\s*([\d.,]+)/i);
-      const provMatch = line.match(/prov(?:eedor)?\s*:\s*([^|]+)$/i);
-
-      const stockVal = stockMatch ? Number.parseInt(stockMatch[1], 10) : 0;
-      const minVal = minMatch ? Number.parseInt(minMatch[1], 10) : 5;
-      const rawCost = costMatch ? costMatch[1].replace(/\./g, '').replace(',', '.') : '15000';
-      const costVal = Math.round(Number.parseFloat(rawCost) || 15000);
-      const provVal = provMatch ? provMatch[1].trim() : 'Proveedor habitual';
-
-      return { nombre, stock: stockVal, minimo: minVal, costo: costVal, proveedor: provVal };
-    });
+        return {
+          nombre,
+          stock: stockMatch ? Number.parseInt(stockMatch[1], 10) : 0,
+          minimo: minMatch ? Number.parseInt(minMatch[1], 10) : 5,
+          costo: Math.round(Number.parseFloat(rawCost) || 15000),
+          proveedor: provMatch ? provMatch[1].trim() : 'Proveedor habitual'
+        };
+      });
 
     const critical = parsedItems.filter((item) => item.stock < item.minimo);
-    context.parsedCount = parsedItems.length;
     context.criticalItems = critical;
 
-    if (critical.length === 0) {
+    if (!critical.length) {
       return {
         headline: `Revisión completada en ${primaryName}:`,
         items: [
@@ -1255,28 +904,19 @@ function executeScenarioStep(scenarioId, stepId, input, context) {
 
     return {
       headline: `Se encontraron ${critical.length} productos por debajo del stock mínimo en ${primaryName}:`,
-      items: critical.map(
-        (item) => `${item.nombre}: quedan ${item.stock} (el mínimo definido es ${item.minimo}).`
-      )
+      items: critical.map((item) => `${item.nombre}: quedan ${item.stock} (el mínimo definido es ${item.minimo}).`)
     };
   }
 
   if (stepId === 'calc') {
-    const multiplier = input.secondary.includes('triple')
-      ? 3
-      : input.secondary.includes('doble')
-        ? 2
-        : 1;
-
+    const multiplier = input.secondary.includes('triple') ? 3 : input.secondary.includes('doble') ? 2 : 1;
     const plan = (context.criticalItems || []).map((item) => {
-      const target = item.minimo * multiplier;
-      const qtyToOrder = Math.max(1, target - item.stock);
+      const cantidad = Math.max(1, item.minimo * multiplier - item.stock);
       return {
         nombre: item.nombre,
         proveedor: item.proveedor,
-        cantidad: qtyToOrder,
-        costo: item.costo,
-        subtotal: qtyToOrder * item.costo
+        cantidad,
+        subtotal: cantidad * item.costo
       };
     });
 
@@ -1284,9 +924,8 @@ function executeScenarioStep(scenarioId, stepId, input, context) {
     const totalUnits = plan.reduce((acc, row) => acc + row.cantidad, 0);
     context.plan = plan;
     context.totalCost = totalCost;
-    context.totalUnits = totalUnits;
 
-    if (plan.length === 0) {
+    if (!plan.length) {
       return {
         headline: 'Sin reposición pendiente:',
         items: ['Todos los productos revisados tienen stock suficiente según el criterio elegido.']
@@ -1305,21 +944,19 @@ function executeScenarioStep(scenarioId, stepId, input, context) {
   if (stepId === 'draft') {
     const bySupplier = {};
     (context.plan || []).forEach((item) => {
-      if (!bySupplier[item.proveedor]) {
-        bySupplier[item.proveedor] = { lines: [], total: 0 };
-      }
+      if (!bySupplier[item.proveedor]) bySupplier[item.proveedor] = { lines: [], total: 0 };
       bySupplier[item.proveedor].lines.push(`${item.cantidad} x ${item.nombre}`);
       bySupplier[item.proveedor].total += item.subtotal;
     });
 
-    const drafts = Object.entries(bySupplier).map(([prov, info]) => ({
-      proveedor: prov,
+    const drafts = Object.entries(bySupplier).map(([proveedor, info]) => ({
+      proveedor,
       detalle: info.lines.join(', '),
       total: info.total
     }));
     context.drafts = drafts;
 
-    if (drafts.length === 0) {
+    if (!drafts.length) {
       return {
         headline: 'No se crearon borradores de pedido:',
         items: ['Como no hay faltantes críticos, no se preparó ningún pedido al proveedor.']
@@ -1328,15 +965,13 @@ function executeScenarioStep(scenarioId, stepId, input, context) {
 
     return {
       headline: `Se armaron ${drafts.length} borradores de pedido separados por proveedor:`,
-      items: drafts.map(
-        (d) => `${d.proveedor}: ${d.detalle} — estimado ${formatARS(d.total)}.`
-      )
+      items: drafts.map((d) => `${d.proveedor}: ${d.detalle} — estimado ${formatARS(d.total)}.`)
     };
   }
 
   if (stepId === 'email') {
     const count = (context.drafts || []).length;
-    if (count === 0) {
+    if (!count) {
       return {
         headline: 'Sin correos para enviar:',
         items: ['No había borradores pendientes para despachar.']
@@ -1345,7 +980,7 @@ function executeScenarioStep(scenarioId, stepId, input, context) {
     return {
       headline: 'Resumen de borradores enviado por correo:',
       items: [
-        `Se prepararon ${count} correos listos para los proveedores: ${(context.drafts || []).map((d) => d.proveedor).join(', ')}.`,
+        `Se prepararon ${count} correos listos para los proveedores: ${context.drafts.map((d) => d.proveedor).join(', ')}.`,
         'Quedaron con copia a tu casilla de compras para que puedas revisarlos antes de confirmar.'
       ]
     };
@@ -1355,16 +990,11 @@ function executeScenarioStep(scenarioId, stepId, input, context) {
   return {
     headline: 'Se preparó este aviso por WhatsApp para el encargado de compras:',
     items: ['Destinatario: Encargado de compras.'],
-    quote:
-      draftCount > 0
-        ? `Hola, en ${primaryName} hay ${context.criticalItems.length} productos bajo mínimo. Dejé listos ${draftCount} borradores de pedido a proveedores por un total estimado de ${formatARS(context.totalCost || 0)} para tu aprobación.`
-        : `Hola, se revisó el stock de ${primaryName} y hoy no hay faltantes por debajo del mínimo.`
+    quote: draftCount > 0
+      ? `Hola, en ${primaryName} hay ${context.criticalItems.length} productos bajo mínimo. Dejé listos ${draftCount} borradores de pedido a proveedores por un total estimado de ${formatARS(context.totalCost || 0)} para tu aprobación.`
+      : `Hola, se revisó el stock de ${primaryName} y hoy no hay faltantes por debajo del mínimo.`
   };
 }
-
-/* ==========================================================================
- * Renderizado de interfaz — Pestaña 1 (WhatsApp + Explicación + Guardadas)
- * ========================================================================== */
 
 function updateStatBadge(el, nextValue, prevValue) {
   if (!el) return;
@@ -1377,19 +1007,15 @@ function updateStatBadge(el, nextValue, prevValue) {
 }
 
 function renderHeaderStats() {
-  const userQueries = state.chatMessages.filter((m) => m.sender === 'user').length;
-  const recordsCount = state.records.length;
-  const workflowRuns = state.counters.workflowRuns || 0;
+  const queries = state.chatMessages.filter((m) => m.sender === 'user').length;
+  const records = state.records.length;
+  const workflows = state.counters.workflowRuns || 0;
 
-  updateStatBadge(document.getElementById('stat-queries'), userQueries, prevHeaderStats.queries);
-  updateStatBadge(document.getElementById('stat-records'), recordsCount, prevHeaderStats.records);
-  updateStatBadge(document.getElementById('stat-workflows'), workflowRuns, prevHeaderStats.workflows);
+  updateStatBadge(document.getElementById('stat-queries'), queries, prevHeaderStats.queries);
+  updateStatBadge(document.getElementById('stat-records'), records, prevHeaderStats.records);
+  updateStatBadge(document.getElementById('stat-workflows'), workflows, prevHeaderStats.workflows);
 
-  prevHeaderStats = {
-    queries: userQueries,
-    records: recordsCount,
-    workflows: workflowRuns
-  };
+  prevHeaderStats = { queries, records, workflows };
 }
 
 function renderCatalogReference() {
@@ -1443,19 +1069,13 @@ function renderChatMessages() {
           ? 'Asistente — Aviso enviado a tu equipo'
           : 'Asistente de WhatsApp';
 
-      const tickIcon = isUser
-        ? '<svg class="wa-check-svg" width="16" height="11" viewBox="0 0 20 14" aria-hidden="true"><path d="M1.5 7.5 5 11l6.5-8M7.5 7.5 11 11l7.5-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>'
-        : '';
-
       return `
         <article class="${bubbleClass}">
-          <div class="wa-bubble__sender">
-            <span>${escapeHtml(senderLabel)}</span>
-          </div>
+          <div class="wa-bubble__sender"><span>${escapeHtml(senderLabel)}</span></div>
           <div>${escapeHtml(msg.text)}</div>
           <div class="wa-bubble__meta">
             <span>${escapeHtml(msg.time)}</span>
-            ${tickIcon}
+            ${isUser ? DOUBLE_TICK_SVG : ''}
           </div>
         </article>
       `;
@@ -1466,7 +1086,7 @@ function renderChatMessages() {
     const typingWrap = document.createElement('div');
     typingWrap.className = 'wa-typing-bubble';
     typingWrap.setAttribute('role', 'status');
-    typingWrap.setAttribute('aria-label', 'Escribiendo respuesta');
+    typingWrap.setAttribute('aria-label', 'Escribiendo');
     typingWrap.innerHTML = `
       <div class="typing-indicator">
         <span class="wa-typing-bubble__dots" aria-hidden="true">
@@ -1474,7 +1094,7 @@ function renderChatMessages() {
           <span class="typing-indicator__dot"></span>
           <span class="typing-indicator__dot"></span>
         </span>
-        <span class="wa-typing-bubble__text">Escribiendo respuesta...</span>
+        <span class="wa-typing-bubble__text">Escribiendo...</span>
       </div>
     `;
     container.appendChild(typingWrap);
@@ -1525,38 +1145,32 @@ function renderBehindTheScenes(animate = false) {
   const toneClass = summary.escalated ? 'pill-status--danger' : 'pill-status--ok';
   statusPill.className = `pill-status ${toneClass}`;
   statusPill.textContent = summary.escalated ? 'Derivado a equipo' : 'Resuelto solo';
-
   titleEl.textContent = summary.requestTitle;
   descEl.textContent = summary.requestDesc;
 
   const detected = summary.detectedItems || [];
-  if (detected.length === 0) {
-    pillsEl.innerHTML = '<span class="detected-pill">Consulta libre sin datos puntuales</span>';
-  } else {
-    pillsEl.innerHTML = detected
-      .map(
-        (item, idx) => `
-          <span class="detected-pill${animate ? ' detected-pill--pop' : ''}"${
-            animate ? ` style="animation-delay: ${idx * 75}ms"` : ''
-          }>
-            <span class="detected-pill__key">${escapeHtml(item.label)}:</span>
-            <span>${escapeHtml(item.value)}</span>
-          </span>
-        `
-      )
-      .join('');
-  }
-
-  const checkSvg =
-    '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 8.4 6.5 11.7 13 4.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" /></svg>';
+  pillsEl.innerHTML = detected.length
+    ? detected
+        .map(
+          (item, idx) => `
+            <span class="detected-pill${animate ? ' detected-pill--pop' : ''}"${
+              animate ? ` style="animation-delay: ${idx * 70}ms"` : ''
+            }>
+              <span class="detected-pill__key">${escapeHtml(item.label)}:</span>
+              <span>${escapeHtml(item.value)}</span>
+            </span>
+          `
+        )
+        .join('')
+    : '<span class="detected-pill">Consulta libre sin datos puntuales</span>';
 
   stepsEl.innerHTML = (summary.steps || [])
     .map(
       (stepText, idx) => `
         <li class="behind-steps__item${animate ? ' behind-steps__item--pop' : ''}"${
-          animate ? ` style="animation-delay: ${idx * 130}ms"` : ''
+          animate ? ` style="animation-delay: ${idx * 120}ms"` : ''
         }>
-          <span class="behind-steps__num behind-steps__num--done" aria-hidden="true">${checkSvg}</span>
+          <span class="behind-steps__num behind-steps__num--done" aria-hidden="true">${CHECK_SMALL_SVG}</span>
           <span>${escapeHtml(stepText)}</span>
         </li>
       `
@@ -1567,9 +1181,7 @@ function renderBehindTheScenes(animate = false) {
   handoffPillEl.className = `pill-status ${toneClass}`;
   handoffPillEl.textContent = summary.handoffLabel;
 
-  if (animate) {
-    triggerViewAnimate(panelBox);
-  }
+  if (animate) triggerViewTransition(panelBox);
 }
 
 function renderSavedConsultations(flashFirst = false) {
@@ -1594,9 +1206,8 @@ function renderSavedConsultations(flashFirst = false) {
           : rec.statusTone === 'warn'
             ? 'pill-status--warn'
             : 'pill-status--ok';
-      const flashAttr = flashFirst && idx === 0 ? ' class="row-flash"' : '';
       return `
-        <tr${flashAttr}>
+        <tr${flashFirst && idx === 0 ? ' class="row-flash"' : ''}>
           <td>${escapeHtml(rec.time)}</td>
           <td>${escapeHtml(rec.motivo)}</td>
           <td>${escapeHtml(rec.resumen)}</td>
@@ -1608,94 +1219,127 @@ function renderSavedConsultations(flashFirst = false) {
 }
 
 /**
- * Procesa un mensaje enviado en el simulador de WhatsApp, muestra la respuesta
- * y actualiza la explicación y el listado de consultas guardadas.
+ * Envía un mensaje en el chat simulado, muestra "Escribiendo..." durante 350ms y publica la respuesta.
  *
  * Precondiciones:
- * - `rawMessage` es una cadena no vacía y no hay otro envío en curso.
+ * - `rawMessage` es una cadena no vacía y no hay otra respuesta pendiente.
  *
  * Postcondiciones:
- * - Agrega el mensaje del cliente y la respuesta del asistente al historial, guarda el registro
- *   en `state.records` y persiste los cambios en el navegador.
+ * - Agrega el mensaje del cliente, programa la respuesta cancelable y actualiza actividad, registro y contadores.
  */
-async function handleSendMessage(rawMessage) {
+function handleSendMessage(rawMessage) {
   const clean = String(rawMessage || '').trim();
   if (!clean || isSendingChat) return;
 
   isSendingChat = true;
+  const sessionToken = chatSessionToken;
   const userMsgId = `msg-${Date.now()}-u`;
   lastAnimatedMessageId = userMsgId;
+
   state.chatMessages.push({
     id: userMsgId,
     sender: 'user',
     text: clean,
-    time: formatCurrentTime(),
+    time: formatTimeNow(),
     escalated: false
   });
   renderChatMessages();
   renderHeaderStats();
 
   const analysis = analyzeCustomerMessage(clean);
-  await sleep(analysis.simulatedWaitMs);
+  chatTypingTimer = setTimeout(() => {
+    chatTypingTimer = null;
+    if (sessionToken !== chatSessionToken) return;
 
-  const assistantMsgId = `msg-${Date.now()}-a`;
-  lastAnimatedMessageId = assistantMsgId;
-  state.chatMessages.push({
-    id: assistantMsgId,
-    sender: 'assistant',
-    text: analysis.replyText,
-    time: formatCurrentTime(),
-    escalated: analysis.escalated
-  });
+    const assistantMsgId = `msg-${Date.now()}-a`;
+    lastAnimatedMessageId = assistantMsgId;
+    state.chatMessages.push({
+      id: assistantMsgId,
+      sender: 'assistant',
+      text: analysis.replyText,
+      time: formatTimeNow(),
+      escalated: analysis.escalated
+    });
 
-  state.lastSummary = analysis;
-  if (analysis.savedRecord) {
-    state.records.unshift(analysis.savedRecord);
-  }
+    state.lastSummary = analysis;
+    if (analysis.savedRecord) state.records.unshift(analysis.savedRecord);
 
-  isSendingChat = false;
-  persistState();
-  renderChatMessages();
-  renderBehindTheScenes(true);
-  renderSavedConsultations(Boolean(analysis.savedRecord));
-  renderHeaderStats();
+    isSendingChat = false;
+    renderChatMessages();
+    renderBehindTheScenes(true);
+    renderSavedConsultations(Boolean(analysis.savedRecord));
+    renderHeaderStats();
+  }, TYPING_DELAY_MS);
 }
 
 /**
- * Descarga las consultas guardadas en una planilla CSV compatible con Excel.
+ * Reinicia la sesión de WhatsApp en memoria cancelando cualquier escritura pendiente.
  *
  * Precondiciones:
- * - Existe al menos una consulta guardada en `state.records`.
+ * - El DOM del simulador de chat está inicializado.
  *
  * Postcondiciones:
- * - Inicia la descarga del archivo `.csv` o muestra un aviso si el listado está vacío.
+ * - Cancela temporizadores activos, deja únicamente el saludo inicial, vacía consultas guardadas,
+ *   restaura el panel de explicación, vuelve los contadores a 0 y enfoca el campo de texto.
+ */
+function resetChatSession() {
+  if (chatTypingTimer) {
+    clearTimeout(chatTypingTimer);
+    chatTypingTimer = null;
+  }
+  chatSessionToken += 1;
+  isSendingChat = false;
+  lastAnimatedMessageId = null;
+
+  state.chatMessages = [createWelcomeMessage()];
+  state.records = [];
+  state.lastSummary = null;
+  state.counters.workflowRuns = 0;
+
+  renderChatMessages();
+  renderBehindTheScenes(false);
+  renderSavedConsultations(false);
+  renderHeaderStats();
+
+  const chatInput = document.getElementById('wa-input');
+  if (chatInput) {
+    chatInput.value = '';
+    chatInput.focus();
+  }
+  notify('Chat y consultas guardadas reiniciados.');
+}
+
+/**
+ * Descarga las consultas guardadas de la sesión en un archivo CSV compatible con Excel.
+ *
+ * Precondiciones:
+ * - Existe al menos una consulta en `state.records`.
+ *
+ * Postcondiciones:
+ * - Inicia la descarga `.csv` o muestra un aviso si todavía no hay registros.
  */
 function exportSavedConsultationsCsv() {
   if (!state.records.length) {
-    showToast('Probá al menos una consulta en el chat antes de descargar la planilla.');
+    notify('Probá al menos una consulta en el chat antes de descargar la planilla.');
     return;
   }
 
   const stamp = new Date().toISOString().slice(0, 10);
-  const columns = [
-    { key: 'time', label: 'Hora' },
-    { key: 'motivo', label: 'Motivo' },
-    { key: 'resumen', label: 'Resumen' },
-    { key: 'estado', label: 'Estado' }
-  ];
-
-  exportToCsv(state.records, columns, `consultas-whatsapp-talven-${stamp}`);
-  showToast('Planilla CSV descargada con tus consultas guardadas.');
+  exportToCsv(
+    state.records,
+    [
+      { key: 'time', label: 'Hora' },
+      { key: 'motivo', label: 'Motivo' },
+      { key: 'resumen', label: 'Resumen' },
+      { key: 'estado', label: 'Estado' }
+    ],
+    `consultas-whatsapp-talven-${stamp}`
+  );
+  notify('Planilla CSV descargada con tus consultas guardadas.');
 }
 
-/* ==========================================================================
- * Renderizado y ejecución — Pestaña 2 (Automatización de tareas repetitivas)
- * ========================================================================== */
-
 function getActiveScenario() {
-  return (
-    WORKFLOW_SCENARIOS.find((sc) => sc.id === state.workflow.selectedId) || WORKFLOW_SCENARIOS[0]
-  );
+  return WORKFLOW_SCENARIOS.find((sc) => sc.id === state.workflow.selectedId) || WORKFLOW_SCENARIOS[0];
 }
 
 function renderScenarioSelector() {
@@ -1708,7 +1352,7 @@ function renderScenarioSelector() {
     return `
       <button
         type="button"
-        class="wf-template-card ${isActive ? 'is-active' : ''}"
+        class="wf-template-card${isActive ? ' is-active' : ''}"
         data-wf-select="${sc.id}"
         aria-pressed="${isActive ? 'true' : 'false'}"
       >
@@ -1735,16 +1379,13 @@ function populateScenarioInputs(sampleIdx = state.workflow.sampleIndex) {
   document.getElementById('wf-label-secondary').textContent = sc.secondaryLabel;
   document.getElementById('wf-label-detail').textContent = sc.detailLabel;
 
-  const primaryInput = document.getElementById('wf-field-primary');
+  document.getElementById('wf-field-primary').value = sample.primary;
   const secondarySelect = document.getElementById('wf-field-secondary');
-  const detailInput = document.getElementById('wf-field-detail');
-
-  primaryInput.value = sample.primary;
   secondarySelect.innerHTML = sc.secondaryOptions
     .map((opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`)
     .join('');
   secondarySelect.value = sample.secondary;
-  detailInput.value = sample.detail;
+  document.getElementById('wf-field-detail').value = sample.detail;
 
   updateSavingsBox();
 }
@@ -1752,14 +1393,11 @@ function populateScenarioInputs(sampleIdx = state.workflow.sampleIndex) {
 function updateSavingsBox(animateHours = false) {
   const sc = getActiveScenario();
   const lastRun =
-    state.workflow.lastRun && state.workflow.lastRun.scenarioId === sc.id
-      ? state.workflow.lastRun
-      : null;
+    state.workflow.lastRun && state.workflow.lastRun.scenarioId === sc.id ? state.workflow.lastRun : null;
 
   const activeSteps = sc.steps.filter(
     (step) => !step.optional || state.workflow.toggles[step.id] !== false
   ).length;
-
   const monthlyHours = Math.round(sc.weeklyHoursSaved * 4.3);
   const workDays = (monthlyHours / 8).toFixed(1).replace('.', ',');
 
@@ -1769,8 +1407,8 @@ function updateSavingsBox(animateHours = false) {
   const formatMonth = (v) => `${Math.round(v)} hs / mes`;
 
   if (animateHours) {
-    animateFormattedCounter(weekEl, sc.weeklyHoursSaved, formatWeek, 540);
-    animateFormattedCounter(monthEl, monthlyHours, formatMonth, 540);
+    animateNumber(weekEl, 0, sc.weeklyHoursSaved, formatWeek, 500);
+    animateNumber(monthEl, 0, monthlyHours, formatMonth, 500);
   } else {
     weekEl.textContent = formatWeek(sc.weeklyHoursSaved);
     monthEl.textContent = formatMonth(monthlyHours);
@@ -1779,26 +1417,21 @@ function updateSavingsBox(animateHours = false) {
   document.getElementById('wf-hours-basis').textContent = sc.hoursBasis;
   document.getElementById('wf-days-month').textContent =
     `Equivale a unas ${workDays} jornadas laborales libres por mes.`;
-  document.getElementById('wf-run-steps').textContent =
-    `Pasos activos: ${activeSteps} de ${sc.steps.length}`;
+  document.getElementById('wf-run-steps').textContent = `Pasos activos: ${activeSteps} de ${sc.steps.length}`;
 
   if (isRunningWorkflow) {
     document.getElementById('wf-run-status').textContent = 'En proceso';
     document.getElementById('wf-run-time').textContent = 'Probando...';
     document.getElementById('wf-run-note').textContent = 'Ejecutando cada paso en orden.';
-    return;
-  }
-
-  if (!lastRun) {
+  } else if (!lastRun) {
     document.getElementById('wf-run-status').textContent = 'Sin probar';
     document.getElementById('wf-run-time').textContent = '--';
     document.getElementById('wf-run-note').textContent = 'Tocá "Probar automatización" para verlo.';
-    return;
+  } else {
+    document.getElementById('wf-run-status').textContent = 'Listo';
+    document.getElementById('wf-run-time').textContent = lastRun.executedTime;
+    document.getElementById('wf-run-note').textContent = 'Resultado visible paso a paso a la derecha.';
   }
-
-  document.getElementById('wf-run-status').textContent = 'Listo';
-  document.getElementById('wf-run-time').textContent = lastRun.executedTime;
-  document.getElementById('wf-run-note').textContent = 'Resultado visible paso a paso a la derecha.';
 }
 
 function renderOutcomeMarkup(stepState, shouldReveal = false) {
@@ -1806,20 +1439,12 @@ function renderOutcomeMarkup(stepState, shouldReveal = false) {
   const revealClass = shouldReveal ? ' wf-outcome--reveal' : '';
 
   if (stepState.status === 'disabled') {
-    return `
-      <div class="wf-outcome wf-outcome--muted${revealClass}">
-        ${escapeHtml(stepState.outcome.headline)}
-      </div>
-    `;
+    return `<div class="wf-outcome wf-outcome--muted${revealClass}">${escapeHtml(stepState.outcome.headline)}</div>`;
   }
 
-  const itemsMarkup =
-    stepState.outcome.items && stepState.outcome.items.length
-      ? `<ul class="wf-outcome__list">${stepState.outcome.items
-          .map((line) => `<li>${escapeHtml(line)}</li>`)
-          .join('')}</ul>`
-      : '';
-
+  const itemsMarkup = stepState.outcome.items?.length
+    ? `<ul class="wf-outcome__list">${stepState.outcome.items.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul>`
+    : '';
   const quoteMarkup = stepState.outcome.quote
     ? `<div class="wf-outcome__quote">${escapeHtml(stepState.outcome.quote)}</div>`
     : '';
@@ -1833,15 +1458,6 @@ function renderOutcomeMarkup(stepState, shouldReveal = false) {
   `;
 }
 
-/**
- * Actualiza la barra de progreso porcentual (0% a 100%) de los 5 pasos de automatización.
- *
- * Precondiciones:
- * - `resolvedStates` es un arreglo con el estado actual de cada paso del escenario activo.
- *
- * Postcondiciones:
- * - Refleja el porcentaje de avance, la etiqueta de estado y el atributo `aria-valuenow`.
- */
 function updateWorkflowProgress(resolvedStates) {
   const fillEl = document.getElementById('wf-progress-fill');
   const pctEl = document.getElementById('wf-progress-pct');
@@ -1873,14 +1489,12 @@ function updateWorkflowProgress(resolvedStates) {
   fillEl.classList.toggle('is-complete', isComplete);
   pctEl.textContent = `${pct}%`;
   barEl.setAttribute('aria-valuenow', String(pct));
-
-  if (isRunningWorkflow || hasRunning) {
-    labelEl.textContent = 'Ejecutando pasos automáticamente...';
-  } else if (isComplete) {
-    labelEl.textContent = 'Automatización completada';
-  } else {
-    labelEl.textContent = 'Progreso de ejecución';
-  }
+  labelEl.textContent =
+    isRunningWorkflow || hasRunning
+      ? 'Ejecutando pasos automáticamente...'
+      : isComplete
+        ? 'Automatización completada'
+        : 'Progreso de ejecución';
 }
 
 function renderScenarioPipeline(stepStates = null) {
@@ -1900,16 +1514,10 @@ function renderScenarioPipeline(stepStates = null) {
   const resolvedStates =
     stepStates ||
     sc.steps.map((step) => {
-      if (lastRun) {
-        const saved = lastRun.steps.find((s) => s.id === step.id);
-        if (saved) return saved;
-      }
+      const saved = lastRun?.steps.find((s) => s.id === step.id);
+      if (saved) return saved;
       const isEnabled = !step.optional || state.workflow.toggles[step.id] !== false;
-      return {
-        id: step.id,
-        status: isEnabled ? 'pending' : 'disabled',
-        outcome: null
-      };
+      return { id: step.id, status: isEnabled ? 'pending' : 'disabled', outcome: null };
     });
 
   updateWorkflowProgress(resolvedStates);
@@ -1939,30 +1547,22 @@ function renderScenarioPipeline(stepStates = null) {
       if (st.status === 'running') {
         wrapClass += ' is-line-active';
         stepClass += ' is-running';
-        pillClass = 'pill-status pill-status--warn';
         pillText = 'En proceso';
       } else if (st.status === 'done') {
         wrapClass += ' is-line-done';
         stepClass += ' is-done';
         pillClass = 'pill-status pill-status--ok';
         pillText = 'Listo';
-        nodeInner =
-          '<svg class="wf-step__check-svg" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 8.4 6.5 11.7 13 4.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>';
+        nodeInner = CHECK_NODE_SVG;
       } else if (st.status === 'disabled' || !isChecked) {
         stepClass += ' is-disabled';
-        pillClass = 'pill-status pill-status--warn';
         pillText = 'Desactivado';
       }
 
       const toggleMarkup = step.optional
         ? `
           <label class="wf-toggle">
-            <input
-              type="checkbox"
-              data-wf-toggle="${step.id}"
-              ${isChecked ? 'checked' : ''}
-              ${isRunningWorkflow ? 'disabled' : ''}
-            />
+            <input type="checkbox" data-wf-toggle="${step.id}" ${isChecked ? 'checked' : ''} ${isRunningWorkflow ? 'disabled' : ''} />
             <span>${escapeHtml(step.toggleLabel || 'Opcional')}</span>
           </label>
         `
@@ -1993,14 +1593,13 @@ function renderScenarioPipeline(stepStates = null) {
 }
 
 /**
- * Ejecuta secuencialmente los pasos del escenario elegido mostrando resultados en lenguaje cotidiano.
+ * Ejecuta secuencialmente los pasos del escenario elegido con progreso y resultados en español claro.
  *
  * Precondiciones:
- * - Existe un escenario activo, el campo de detalle no está vacío y no hay otra prueba corriendo.
+ * - Existe un escenario activo, el detalle no está vacío y no hay otra ejecución en curso.
  *
  * Postcondiciones:
- * - Recorre cada paso actualizando su estado (`Pendiente` -> `En proceso` -> `Listo` o `Desactivado`),
- *   guarda el último resultado en `state.workflow.lastRun` y actualiza los indicadores.
+ * - Recorre cada paso actualizando su estado y guarda el resultado en `state.workflow.lastRun`.
  */
 async function runSelectedScenario() {
   if (isRunningWorkflow) return;
@@ -2013,7 +1612,7 @@ async function runSelectedScenario() {
   };
 
   if (!input.detail) {
-    showToast('Escribí o cargá un ejemplo antes de probar la automatización.');
+    notify('Escribí o cargá un ejemplo antes de probar la automatización.');
     return;
   }
 
@@ -2027,18 +1626,13 @@ async function runSelectedScenario() {
 
   const stepStates = sc.steps.map((step) => {
     const isEnabled = !step.optional || state.workflow.toggles[step.id] !== false;
-    return {
-      id: step.id,
-      status: isEnabled ? 'pending' : 'disabled',
-      outcome: null
-    };
+    return { id: step.id, status: isEnabled ? 'pending' : 'disabled', outcome: null };
   });
 
   renderScenarioPipeline(stepStates);
   updateSavingsBox();
 
   const context = {};
-
   for (let i = 0; i < sc.steps.length; i += 1) {
     if (currentToken !== workflowRunToken) return;
 
@@ -2052,7 +1646,7 @@ async function runSelectedScenario() {
       };
       newlyRevealedStepId = step.id;
       renderScenarioPipeline(stepStates);
-      await sleep(160);
+      await sleep(140);
       continue;
     }
 
@@ -2070,29 +1664,23 @@ async function runSelectedScenario() {
 
   state.workflow.lastRun = {
     scenarioId: sc.id,
-    executedTime: formatCurrentTime(),
+    executedTime: formatTimeNow(),
     steps: stepStates
   };
-  state.counters.workflowRuns = (state.counters.workflowRuns || 0) + 1;
+  state.counters.workflowRuns += 1;
 
   isRunningWorkflow = false;
   runBtn.disabled = false;
   runBtn.textContent = 'Probar automatización';
 
-  persistState();
   renderScenarioPipeline(stepStates);
   updateSavingsBox(true);
   renderHeaderStats();
-  showToast('Automatización completada. Revisá el resultado de cada paso.');
+  notify('Automatización completada. Revisá el resultado de cada paso.');
 }
-
-/* ==========================================================================
- * Navegación de pestañas e inicialización
- * ========================================================================== */
 
 function switchTab(tabId, animate = true) {
   state.activeTab = tabId === 'workflows' ? 'workflows' : 'whatsapp';
-  persistState();
 
   document.querySelectorAll('[data-tab-target]').forEach((btn) => {
     const isMatch = btn.getAttribute('data-tab-target') === state.activeTab;
@@ -2103,24 +1691,20 @@ function switchTab(tabId, animate = true) {
   document.querySelectorAll('[data-tab-panel]').forEach((panel) => {
     const isMatch = panel.getAttribute('data-tab-panel') === state.activeTab;
     panel.hidden = !isMatch;
-    if (isMatch && animate) {
-      triggerViewAnimate(panel);
-    }
+    if (isMatch && animate) triggerViewTransition(panel);
   });
 
-  if (state.activeTab === 'workflows' && animate) {
-    updateSavingsBox(true);
-  }
+  if (state.activeTab === 'workflows' && animate) updateSavingsBox(true);
 }
 
 /**
- * Inicializa ambas pestañas del simulador, restaura el estado guardado y conecta los botones.
+ * Inicializa ambas pestañas con estado limpio en memoria y conecta controles e interacciones.
  *
  * Precondiciones:
- * - El documento `demos/ia-automatizacion.html` está cargado con todos sus elementos.
+ * - El documento `demos/ia-automatizacion.html` está cargado con sus nodos esperados.
  *
  * Postcondiciones:
- * - Hidrata los enlaces de WhatsApp, renderiza chat, historial y escenarios de tareas repetitivas.
+ * - Hidrata enlaces de WhatsApp, pinta la pestaña inicial sin parpadeos y vincula eventos de usuario.
  */
 function initIaSuite() {
   hydrateStaticWhatsAppLinks();
@@ -2128,45 +1712,44 @@ function initIaSuite() {
   renderCatalogReference();
   renderQuickPrompts();
   renderChatMessages();
-  renderBehindTheScenes();
-  renderSavedConsultations();
+  renderBehindTheScenes(false);
+  renderSavedConsultations(false);
 
   renderScenarioSelector();
-  populateScenarioInputs(state.workflow.sampleIndex || 0);
+  populateScenarioInputs(0);
   renderScenarioPipeline();
   renderHeaderStats();
-  switchTab(state.activeTab || 'whatsapp', false);
+  switchTab('whatsapp', false);
 
-  // Cambio entre pestañas
   document.querySelectorAll('[data-tab-target]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      switchTab(btn.getAttribute('data-tab-target'));
-    });
+    btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab-target'), true));
   });
 
-  // Mostrar / ocultar lista de precios que conoce el asistente
   const catalogBtn = document.getElementById('btn-toggle-catalog');
   const catalogDrawer = document.getElementById('wa-catalog-drawer');
-  catalogBtn.addEventListener('click', () => {
-    const willOpen = catalogDrawer.hidden;
-    catalogDrawer.hidden = !willOpen;
-    catalogBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-    catalogBtn.textContent = willOpen
+  const setCatalogOpen = (open) => {
+    catalogDrawer.hidden = !open;
+    catalogBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    catalogBtn.textContent = open
       ? 'Ocultar lista de precios'
       : 'Ver lista de precios que conoce el asistente';
+  };
+
+  catalogBtn.addEventListener('click', () => setCatalogOpen(catalogDrawer.hidden));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !catalogDrawer.hidden) {
+      setCatalogOpen(false);
+      catalogBtn.focus();
+    }
   });
 
-  // 5 mensajes de prueba en un clic
   document.getElementById('wa-quick-prompts').addEventListener('click', (event) => {
     const btn = event.target.closest('[data-quick-prompt]');
     if (!btn) return;
     const idx = Number.parseInt(btn.getAttribute('data-quick-prompt'), 10);
-    if (QUICK_PROMPTS[idx]) {
-      handleSendMessage(QUICK_PROMPTS[idx]);
-    }
+    if (QUICK_PROMPTS[idx]) handleSendMessage(QUICK_PROMPTS[idx]);
   });
 
-  // Campo libre del chat
   const composerForm = document.getElementById('wa-composer-form');
   const chatInput = document.getElementById('wa-input');
   composerForm.addEventListener('submit', (event) => {
@@ -2177,26 +1760,9 @@ function initIaSuite() {
     handleSendMessage(text);
   });
 
-  // Descargar planilla CSV y reiniciar chat
   document.getElementById('btn-export-log-csv').addEventListener('click', exportSavedConsultationsCsv);
-  document.getElementById('btn-reset-chat').addEventListener('click', () => {
-    if (isSendingChat) return;
-    const preservedTab = state.activeTab;
-    const preservedWorkflow = state.workflow;
-    const preservedRuns = state.counters.workflowRuns || 0;
-    state = resetDemoState(STORAGE_KEY, createDefaultState);
-    state.activeTab = preservedTab;
-    state.workflow = preservedWorkflow;
-    state.counters.workflowRuns = preservedRuns;
-    persistState();
-    renderChatMessages();
-    renderBehindTheScenes();
-    renderSavedConsultations();
-    renderHeaderStats();
-    showToast('Chat y consultas guardadas reiniciados.');
-  });
+  document.getElementById('btn-reset-chat').addEventListener('click', resetChatSession);
 
-  // Selector de escenarios cotidianos
   document.getElementById('wf-scenario-selector').addEventListener('click', (event) => {
     const card = event.target.closest('[data-wf-select]');
     if (!card) return;
@@ -2211,37 +1777,31 @@ function initIaSuite() {
 
     state.workflow.selectedId = nextId;
     state.workflow.sampleIndex = 0;
-    persistState();
     renderScenarioSelector();
     populateScenarioInputs(0);
     updateSavingsBox(true);
     renderScenarioPipeline();
   });
 
-  // Cargar otro ejemplo
   document.getElementById('btn-wf-alt-sample').addEventListener('click', () => {
     const sc = getActiveScenario();
-    const nextIdx = ((state.workflow.sampleIndex || 0) + 1) % sc.samples.length;
+    const nextIdx = (state.workflow.sampleIndex + 1) % sc.samples.length;
     populateScenarioInputs(nextIdx);
-    persistState();
-    showToast(`Ejemplo ${nextIdx + 1} de ${sc.samples.length} cargado.`);
+    notify(`Ejemplo ${nextIdx + 1} de ${sc.samples.length} cargado.`);
   });
 
-  // Prender o apagar pasos opcionales
   document.getElementById('wf-pipeline-list').addEventListener('change', (event) => {
     const checkbox = event.target.closest('[data-wf-toggle]');
     if (!checkbox || isRunningWorkflow) return;
     const stepId = checkbox.getAttribute('data-wf-toggle');
     state.workflow.toggles[stepId] = checkbox.checked;
-    if (state.workflow.lastRun && state.workflow.lastRun.scenarioId === state.workflow.selectedId) {
+    if (state.workflow.lastRun?.scenarioId === state.workflow.selectedId) {
       state.workflow.lastRun = null;
     }
-    persistState();
     renderScenarioPipeline();
     updateSavingsBox();
   });
 
-  // Probar automatización y limpiar resultado
   document.getElementById('btn-wf-run').addEventListener('click', runSelectedScenario);
   document.getElementById('btn-wf-reset').addEventListener('click', () => {
     workflowRunToken += 1;
@@ -2250,13 +1810,12 @@ function initIaSuite() {
     runBtn.disabled = false;
     runBtn.textContent = 'Probar automatización';
 
-    if (state.workflow.lastRun && state.workflow.lastRun.scenarioId === state.workflow.selectedId) {
+    if (state.workflow.lastRun?.scenarioId === state.workflow.selectedId) {
       state.workflow.lastRun = null;
-      persistState();
     }
     renderScenarioPipeline();
     updateSavingsBox();
-    showToast('Resultado limpiado. Podés volver a probar cuando quieras.');
+    notify('Resultado limpiado. Podés volver a probar cuando quieras.');
   });
 }
 

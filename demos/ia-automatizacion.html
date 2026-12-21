@@ -4,1457 +4,30 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Asistente de WhatsApp y Automatización — Prueba interactiva TALVEN</title>
-    <meta
-      name="description"
-      content="Probá en vivo cómo un asistente de WhatsApp responde consultas con tu lista de precios y cómo automatizar tareas repetitivas de tu negocio con TALVEN."
-    />
+    <meta name="description" content="Probá en vivo cómo un asistente de WhatsApp responde consultas con tu lista de precios y cómo automatizar tareas repetitivas de tu negocio con TALVEN." />
     <meta name="theme-color" content="#075E54" />
-
     <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
-      rel="stylesheet"
-    />
-
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../css/tokens.css" />
     <link rel="stylesheet" href="../css/base.css" />
     <link rel="stylesheet" href="../css/layout.css" />
     <link rel="stylesheet" href="../css/components.css" />
     <link rel="stylesheet" href="../css/demos.css" />
     <link rel="stylesheet" href="../css/motion.css" />
-
-    <style>
-      /* ==========================================================================
-       * Identidad visual propia: Authentic WhatsApp Web + Bright Clean Playground
-       * Completamente independiente de la estética petrol/beige de la landing.
-       * ========================================================================== */
-      :root {
-        --ia-bg: #f4f7f6;
-        --ia-surface: #ffffff;
-        --ia-surface-subtle: #f8fafc;
-        --ia-border: #e2e8f0;
-        --ia-border-strong: #cbd5e1;
-        --ia-ink-900: #0f172a;
-        --ia-ink-700: #334155;
-        --ia-ink-500: #64748b;
-        --ia-wa-header: #075e54;
-        --ia-wa-teal: #128c7e;
-        --ia-wa-send: #00a884;
-        --ia-wa-send-hover: #008f72;
-        --ia-wa-online: #25d366;
-        --ia-wa-wallpaper: #efeae2;
-        --ia-wa-out: #d9fdd3;
-        --ia-wa-tick: #53bdeb;
-        --ia-wa-ink: #111b21;
-        --ia-wa-muted: #54656f;
-        --ia-indigo: #4f46e5;
-        --ia-indigo-soft: #eef2ff;
-        --ia-emerald: #059669;
-        --ia-emerald-soft: #ecfdf5;
-        --ia-emerald-border: #a7f3d0;
-        --ia-amber: #d97706;
-        --ia-amber-soft: #fffbeb;
-        --ia-amber-border: #fde68a;
-        --ia-rose: #dc2626;
-        --ia-rose-soft: #fef2f2;
-        --ia-rose-border: #fecaca;
-        --ia-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -12px rgba(15, 23, 42, 0.09);
-        --ia-ease: cubic-bezier(0.16, 1, 0.3, 1);
-      }
-
-      body {
-        background-color: var(--ia-bg);
-        color: var(--ia-ink-900);
-      }
-
-      .demo-topbar .btn {
-        border-radius: 8px;
-      }
-
-      /* Encabezado limpio en modo claro con switcher de pestañas tipo píldora */
-      .ia-banner {
-        background-color: var(--ia-surface);
-        background-image:
-          radial-gradient(ellipse 55% 80% at 92% 0%, rgba(16, 185, 129, 0.08) 0%, transparent 65%),
-          radial-gradient(ellipse 40% 60% at 8% 100%, rgba(79, 70, 229, 0.05) 0%, transparent 60%);
-        color: var(--ia-ink-900);
-        border-bottom: 1px solid var(--ia-border);
-        padding-block: 1.65rem 1.35rem;
-      }
-
-      .ia-banner__top {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 1.25rem 2rem;
-        padding-bottom: 1.25rem;
-      }
-
-      .ia-eyebrow-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.45rem;
-        padding: 0.28rem 0.72rem;
-        border-radius: 999px;
-        background-color: var(--ia-emerald-soft);
-        border: 1px solid var(--ia-emerald-border);
-        color: var(--ia-wa-header);
-        font-family: var(--font-mono);
-        font-size: 0.6875rem;
-        font-weight: 500;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-      }
-
-      .ia-eyebrow-pill__dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background-color: var(--ia-wa-online);
-      }
-
-      .ia-banner__title {
-        margin-top: 0.65rem;
-        font-family: var(--font-display);
-        font-size: clamp(1.5rem, 2.5vw, 2rem);
-        font-weight: 700;
-        letter-spacing: -0.025em;
-        color: var(--ia-ink-900);
-      }
-
-      .ia-banner__lead {
-        margin-top: 0.45rem;
-        max-width: 64ch;
-        font-size: 0.92rem;
-        line-height: 1.55;
-        color: var(--ia-ink-500);
-      }
-
-      .ia-banner__metrics {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.65rem;
-      }
-
-      .ia-mini-stat {
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-        padding: 0.55rem 0.9rem;
-        background-color: var(--ia-surface-subtle);
-        border: 1px solid var(--ia-border);
-        border-radius: 999px;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-      }
-
-      .ia-mini-stat__label {
-        font-size: 0.76rem;
-        font-weight: 500;
-        color: var(--ia-ink-500);
-      }
-
-      .ia-mini-stat__value {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 26px;
-        padding: 0.12rem 0.5rem;
-        border-radius: 999px;
-        background-color: var(--ia-emerald-soft);
-        color: var(--ia-wa-header);
-        font-family: var(--font-mono);
-        font-size: 0.82rem;
-        font-weight: 600;
-        font-variant-numeric: tabular-nums;
-      }
-
-      @keyframes iaStatPop {
-        0% {
-          transform: scale(1);
-        }
-        45% {
-          transform: scale(1.22);
-        }
-        100% {
-          transform: scale(1);
-        }
-      }
-
-      .ia-mini-stat__value.is-pop {
-        animation: iaStatPop 360ms var(--ia-ease);
-      }
-
-      /* Switcher segmentado en formato píldora */
-      .ia-tabs-bar {
-        display: flex;
-        align-items: center;
-      }
-
-      .ia-tabs {
-        display: inline-flex;
-        flex-wrap: wrap;
-        gap: 0.3rem;
-        padding: 5px;
-        background-color: #e9f0ee;
-        border: 1px solid #d7e3df;
-        border-radius: 999px;
-      }
-
-      .ia-tab {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.55rem;
-        padding: 0.58rem 1.15rem;
-        background: transparent;
-        border: 0;
-        border-radius: 999px;
-        color: var(--ia-ink-700);
-        font-size: 0.875rem;
-        font-weight: 500;
-        cursor: pointer;
-        transition: background-color 180ms ease, color 180ms ease, box-shadow 200ms ease, transform 160ms ease;
-      }
-
-      .ia-tab:hover {
-        color: var(--ia-ink-900);
-      }
-
-      .ia-tab.is-active {
-        background-color: var(--ia-surface);
-        color: var(--ia-ink-900);
-        font-weight: 600;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
-      }
-
-      .ia-tab__num {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0.1rem 0.44rem;
-        border-radius: 999px;
-        background-color: rgba(7, 94, 84, 0.1);
-        color: var(--ia-wa-header);
-        font-family: var(--font-mono);
-        font-size: 0.7rem;
-        font-weight: 600;
-      }
-
-      .ia-tab.is-active .ia-tab__num {
-        background-color: var(--ia-wa-header);
-        color: #ffffff;
-      }
-
-      /* Área principal del Playground */
-      .ia-stage {
-        padding-block: 1.75rem 3.5rem;
-      }
-
-      .ia-stage .panel-box {
-        background-color: var(--ia-surface);
-        border: 1px solid var(--ia-border);
-        border-radius: 14px;
-        padding: 1.3rem 1.4rem;
-        box-shadow: var(--ia-shadow);
-      }
-
-      .ia-stage .panel-box__head {
-        border-bottom-color: var(--ia-border);
-      }
-
-      .ia-stage .panel-box__title {
-        font-family: var(--font-display);
-        font-size: 1.05rem;
-        font-weight: 700;
-        letter-spacing: -0.015em;
-        color: var(--ia-ink-900);
-      }
-
-      .ia-stage .workspace-header__sub {
-        color: var(--ia-ink-500);
-        font-size: 0.82rem;
-      }
-
-      .ia-stage .btn {
-        border-radius: 10px;
-        font-weight: 600;
-      }
-
-      .ia-stage .btn--dark {
-        background-color: var(--ia-wa-send);
-        border: 1px solid var(--ia-wa-send);
-        color: #ffffff;
-        box-shadow: 0 4px 14px -4px rgba(0, 168, 132, 0.45);
-      }
-
-      .ia-stage .btn--dark:hover:not(:disabled) {
-        background-color: var(--ia-wa-send-hover);
-        border-color: var(--ia-wa-send-hover);
-        color: #ffffff;
-        box-shadow: 0 8px 20px -4px rgba(0, 168, 132, 0.5);
-      }
-
-      .ia-stage .field__label {
-        font-family: var(--font-sans);
-        font-size: 0.76rem;
-        font-weight: 600;
-        letter-spacing: 0;
-        text-transform: none;
-        color: var(--ia-ink-700);
-      }
-
-      .ia-stage .field__input,
-      .ia-stage .field__select,
-      .ia-stage .field__textarea {
-        border-radius: 10px;
-        border: 1px solid var(--ia-border-strong);
-        color: var(--ia-ink-900);
-        transition: border-color 150ms ease, box-shadow 150ms ease;
-      }
-
-      .ia-stage .field__input:focus,
-      .ia-stage .field__select:focus,
-      .ia-stage .field__textarea:focus {
-        outline: none;
-        border-color: var(--ia-wa-teal);
-        box-shadow: 0 0 0 3px rgba(18, 140, 126, 0.14);
-      }
-
-      .ia-stage .action-link {
-        background-color: #ffffff;
-        border: 1px solid var(--ia-border-strong);
-        border-radius: 8px;
-        padding: 0.34rem 0.72rem;
-        font-size: 0.76rem;
-        font-weight: 600;
-        color: var(--ia-ink-700);
-      }
-
-      .ia-stage .action-link:hover {
-        background-color: var(--ia-emerald-soft);
-        border-color: var(--ia-wa-teal);
-        color: var(--ia-wa-header);
-      }
-
-      .ia-stage .action-link--danger:hover {
-        background-color: var(--ia-rose-soft);
-        border-color: var(--ia-rose);
-        color: var(--ia-rose);
-      }
-
-      /* Badges semánticos limpios */
-      .ia-stage .pill-status {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
-        padding: 0.24rem 0.66rem;
-        border-radius: 999px;
-        font-family: var(--font-sans);
-        font-size: 0.73rem;
-        font-weight: 600;
-        letter-spacing: 0;
-        text-transform: none;
-      }
-
-      .ia-stage .pill-status--ok {
-        background-color: var(--ia-emerald-soft);
-        border-color: var(--ia-emerald-border);
-        color: var(--ia-emerald);
-      }
-
-      .ia-stage .pill-status--warn {
-        background-color: var(--ia-amber-soft);
-        border-color: var(--ia-amber-border);
-        color: var(--ia-amber);
-      }
-
-      .ia-stage .pill-status--danger {
-        background-color: var(--ia-rose-soft);
-        border-color: var(--ia-rose-border);
-        color: var(--ia-rose);
-      }
-
-      .ia-stage .table-wrap {
-        border-radius: 10px;
-        border: 1px solid var(--ia-border);
-      }
-
-      .ia-stage .data-table th {
-        background-color: var(--ia-surface-subtle);
-        color: var(--ia-ink-500);
-        border-bottom-color: var(--ia-border);
-      }
-
-      .ia-stage .data-table td {
-        border-bottom-color: var(--ia-border);
-        color: var(--ia-ink-900);
-      }
-
-      .ia-stage .data-table tbody tr:last-child td {
-        border-bottom: 0;
-      }
-
-      @keyframes iaRowFlash {
-        0% {
-          background-color: rgba(16, 185, 129, 0.2);
-        }
-        100% {
-          background-color: transparent;
-        }
-      }
-
-      .ia-stage .row-flash {
-        animation: iaRowFlash 900ms ease-out;
-      }
-
-      /* ==========================================================================
-       * Pestaña 1 Izquierda: Auténtico WhatsApp Web
-       * ========================================================================== */
-      .ia-chat-layout {
-        display: grid;
-        grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
-        gap: 1.5rem;
-        align-items: start;
-      }
-
-      .wa-shell {
-        background-color: var(--ia-surface);
-        border: 1px solid var(--ia-border);
-        border-radius: 16px;
-        box-shadow: var(--ia-shadow);
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-      }
-
-      .wa-head {
-        background: linear-gradient(135deg, var(--ia-wa-header) 0%, #096b60 100%);
-        color: #ffffff;
-        padding: 0.9rem 1.15rem;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
-      }
-
-      .wa-head__identity {
-        display: flex;
-        align-items: center;
-        gap: 0.8rem;
-        min-width: 0;
-      }
-
-      .wa-avatar {
-        width: 42px;
-        height: 42px;
-        border-radius: 50%;
-        flex-shrink: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        background-color: var(--ia-wa-teal);
-        border: 2px solid rgba(255, 255, 255, 0.35);
-        color: #ffffff;
-        font-family: var(--font-display);
-        font-size: 0.85rem;
-        font-weight: 700;
-      }
-
-      .wa-head__title {
-        font-size: 0.98rem;
-        font-weight: 600;
-        color: #ffffff;
-      }
-
-      .wa-head__status {
-        margin-top: 0.18rem;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.45rem;
-        font-size: 0.75rem;
-        color: rgba(255, 255, 255, 0.88);
-      }
-
-      @keyframes waOnlinePulse {
-        0%,
-        100% {
-          box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.65);
-        }
-        65% {
-          box-shadow: 0 0 0 6px rgba(37, 211, 102, 0);
-        }
-      }
-
-      .wa-status-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background-color: var(--ia-wa-online);
-        flex-shrink: 0;
-        animation: waOnlinePulse 2.2s ease-out infinite;
-      }
-
-      .wa-head .btn--ghost-light {
-        background-color: rgba(255, 255, 255, 0.12);
-        border: 1px solid rgba(255, 255, 255, 0.28);
-        color: #ffffff;
-        border-radius: 999px;
-        font-size: 0.74rem;
-        padding: 0.42rem 0.85rem;
-      }
-
-      .wa-head .btn--ghost-light:hover {
-        background-color: rgba(255, 255, 255, 0.22);
-        border-color: rgba(255, 255, 255, 0.55);
-      }
-
-      .wa-catalog-drawer {
-        background-color: #f8faf9;
-        border-bottom: 1px solid var(--ia-border);
-        padding: 0.95rem 1.1rem;
-      }
-
-      .wa-catalog-drawer__note {
-        font-size: 0.8rem;
-        color: var(--ia-ink-700);
-        margin-bottom: 0.65rem;
-      }
-
-      .wa-catalog-drawer .data-table th,
-      .wa-catalog-drawer .data-table td {
-        padding: 0.48rem 0.6rem;
-        font-size: 0.8rem;
-      }
-
-      /* Fondo clásico cálido de WhatsApp Web con patrón geométrico sutil */
-      .wa-messages {
-        height: 430px;
-        overflow-y: auto;
-        padding: 1.2rem;
-        background-color: var(--ia-wa-wallpaper);
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23075E54' stroke-opacity='0.06' stroke-width='1'%3E%3Ccircle cx='16' cy='16' r='3'/%3E%3Cpath d='M44 12l4 4-4 4-4-4z'/%3E%3Ccircle cx='48' cy='48' r='2.5'/%3E%3Cpath d='M12 48h8M16 44v8'/%3E%3C/g%3E%3C/svg%3E");
-        display: flex;
-        flex-direction: column;
-        gap: 0.78rem;
-      }
-
-      @keyframes waBubblePop {
-        0% {
-          opacity: 0;
-          transform: translateY(10px) scale(0.95);
-        }
-        100% {
-          opacity: 1;
-          transform: translateY(0) scale(1);
-        }
-      }
-
-      .wa-bubble {
-        position: relative;
-        max-width: 85%;
-        padding: 0.68rem 0.92rem 0.58rem;
-        border-radius: 12px;
-        font-size: 0.89rem;
-        line-height: 1.48;
-        white-space: pre-line;
-        box-shadow: 0 1px 2px rgba(11, 20, 26, 0.14);
-      }
-
-      .wa-bubble--animate {
-        animation: waBubblePop 280ms var(--ia-ease) both;
-      }
-
-      .wa-bubble--assistant {
-        align-self: flex-start;
-        background-color: #ffffff;
-        color: var(--ia-wa-ink);
-        border-top-left-radius: 3px;
-      }
-
-      .wa-bubble--user {
-        align-self: flex-end;
-        background-color: var(--ia-wa-out);
-        color: var(--ia-wa-ink);
-        border-top-right-radius: 3px;
-      }
-
-      .wa-bubble--escalated {
-        border-left: 3.5px solid var(--ia-rose);
-      }
-
-      .wa-bubble__sender {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
-        margin-bottom: 0.24rem;
-        font-size: 0.72rem;
-        font-weight: 700;
-        color: var(--ia-wa-header);
-      }
-
-      .wa-bubble--escalated .wa-bubble__sender {
-        color: var(--ia-rose);
-      }
-
-      .wa-bubble--user .wa-bubble__sender {
-        color: #166534;
-      }
-
-      .wa-bubble__meta {
-        margin-top: 0.32rem;
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 0.3rem;
-        font-family: var(--font-mono);
-        font-size: 0.66rem;
-        color: var(--ia-wa-muted);
-      }
-
-      @keyframes waTickDraw {
-        from {
-          stroke-dashoffset: 34;
-          opacity: 0.4;
-        }
-        to {
-          stroke-dashoffset: 0;
-          opacity: 1;
-        }
-      }
-
-      .wa-check-svg {
-        color: var(--ia-wa-tick);
-        flex-shrink: 0;
-      }
-
-      .wa-bubble--animate .wa-check-svg path {
-        stroke-dasharray: 34;
-        animation: waTickDraw 420ms var(--ia-ease) 120ms both;
-      }
-
-      /* Indicador "Escribiendo..." estilo WhatsApp Web */
-      .wa-typing-bubble {
-        align-self: flex-start;
-        animation: waBubblePop 220ms var(--ia-ease) both;
-      }
-
-      .wa-typing-bubble .typing-indicator {
-        background-color: #ffffff;
-        border: 0;
-        border-radius: 12px;
-        border-top-left-radius: 3px;
-        box-shadow: 0 1px 2px rgba(11, 20, 26, 0.14);
-        padding: 0.62rem 0.92rem;
-        gap: 0.5rem;
-      }
-
-      .wa-typing-bubble__dots {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.28rem;
-      }
-
-      .wa-typing-bubble .typing-indicator__dot {
-        width: 6px;
-        height: 6px;
-        background-color: var(--ia-wa-online);
-      }
-
-      .wa-typing-bubble__text {
-        font-size: 0.78rem;
-        font-weight: 500;
-        color: var(--ia-wa-muted);
-      }
-
-      .wa-prompts {
-        padding: 0.85rem 1.05rem;
-        background-color: #f0f2f5;
-        border-top: 1px solid #e2e6ea;
-      }
-
-      .wa-prompts__label {
-        font-family: var(--font-mono);
-        font-size: 0.66rem;
-        font-weight: 500;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--ia-wa-muted);
-        margin-bottom: 0.52rem;
-      }
-
-      .wa-prompts__list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.42rem;
-      }
-
-      .wa-prompt-btn {
-        background-color: #ffffff;
-        border: 1px solid #d7dee4;
-        border-radius: 999px;
-        padding: 0.38rem 0.82rem;
-        font-size: 0.78rem;
-        font-weight: 500;
-        color: var(--ia-wa-ink);
-        text-align: left;
-        cursor: pointer;
-        transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 140ms ease;
-      }
-
-      .wa-prompt-btn:hover {
-        background-color: #e7f8f0;
-        border-color: var(--ia-wa-teal);
-        color: var(--ia-wa-header);
-        transform: translateY(-1px);
-      }
-
-      .wa-composer {
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-        padding: 0.8rem 1.05rem;
-        background-color: #f0f2f5;
-        border-top: 1px solid #e2e6ea;
-      }
-
-      .wa-composer .field__input {
-        flex: 1;
-        border-radius: 999px;
-        padding: 0.65rem 1rem;
-        border-color: #d7dee4;
-        background-color: #ffffff;
-      }
-
-      .wa-composer .btn {
-        border-radius: 999px;
-        padding: 0.66rem 1.25rem;
-      }
-
-      /* ==========================================================================
-       * Pestaña 1 Derecha: Feed de Actividad en Vivo (Limpio y animado)
-       * ========================================================================== */
-      .ia-right-stack {
-        display: flex;
-        flex-direction: column;
-        gap: 1.25rem;
-      }
-
-      .behind-section {
-        padding: 0.95rem 1.05rem;
-        background-color: var(--ia-surface-subtle);
-        border: 1px solid var(--ia-border);
-        border-radius: 12px;
-      }
-
-      .behind-section + .behind-section {
-        margin-top: 0.85rem;
-      }
-
-      .behind-section__label {
-        font-family: var(--font-mono);
-        font-size: 0.66rem;
-        font-weight: 500;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--ia-ink-500);
-      }
-
-      .behind-request-title {
-        margin-top: 0.35rem;
-        font-family: var(--font-display);
-        font-size: 1.06rem;
-        font-weight: 700;
-        color: var(--ia-ink-900);
-      }
-
-      .behind-request-desc {
-        margin-top: 0.25rem;
-        font-size: 0.85rem;
-        color: var(--ia-ink-700);
-      }
-
-      .detected-pills {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.45rem;
-        margin-top: 0.6rem;
-      }
-
-      @keyframes iaChipPop {
-        from {
-          opacity: 0;
-          transform: translateY(6px) scale(0.94);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0) scale(1);
-        }
-      }
-
-      .detected-pill {
-        display: inline-flex;
-        align-items: baseline;
-        gap: 0.35rem;
-        padding: 0.34rem 0.72rem;
-        background-color: #ffffff;
-        border: 1px solid var(--ia-border-strong);
-        border-radius: 999px;
-        font-size: 0.8rem;
-        color: var(--ia-ink-900);
-      }
-
-      .detected-pill--pop {
-        animation: iaChipPop 280ms var(--ia-ease) both;
-      }
-
-      .detected-pill__key {
-        font-weight: 600;
-        color: var(--ia-wa-header);
-      }
-
-      .behind-steps {
-        margin: 0.65rem 0 0;
-        padding: 0;
-        list-style: none;
-        display: flex;
-        flex-direction: column;
-        gap: 0.55rem;
-      }
-
-      @keyframes iaStepSlidePop {
-        0% {
-          opacity: 0;
-          transform: translateX(-8px) scale(0.98);
-        }
-        100% {
-          opacity: 1;
-          transform: translateX(0) scale(1);
-        }
-      }
-
-      .behind-steps__item {
-        display: flex;
-        align-items: flex-start;
-        gap: 0.68rem;
-        padding: 0.62rem 0.78rem;
-        background-color: #ffffff;
-        border: 1px solid var(--ia-border);
-        border-radius: 10px;
-        font-size: 0.84rem;
-        line-height: 1.45;
-        color: var(--ia-ink-900);
-      }
-
-      .behind-steps__item--pop {
-        animation: iaStepSlidePop 340ms var(--ia-ease) both;
-      }
-
-      .behind-steps__num {
-        width: 24px;
-        height: 24px;
-        border-radius: 50%;
-        flex-shrink: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        background-color: var(--ia-emerald-soft);
-        border: 1px solid var(--ia-emerald-border);
-        color: var(--ia-emerald);
-        font-family: var(--font-mono);
-        font-size: 0.72rem;
-        font-weight: 600;
-      }
-
-      .behind-steps__num--done {
-        background-color: var(--ia-emerald);
-        border-color: var(--ia-emerald);
-        color: #ffffff;
-      }
-
-      .behind-handoff {
-        margin-top: 0.85rem;
-        padding: 0.95rem 1.05rem;
-        background-color: #ffffff;
-        border: 1px solid var(--ia-border);
-        border-radius: 12px;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.65rem;
-      }
-
-      .behind-handoff__note {
-        margin-top: 0.28rem;
-        font-size: 0.82rem;
-        color: var(--ia-ink-700);
-      }
-
-      .empty-note {
-        padding: 1.15rem;
-        background-color: var(--ia-surface-subtle);
-        border: 1.5px dashed var(--ia-border-strong);
-        border-radius: 10px;
-        font-size: 0.85rem;
-        color: var(--ia-ink-500);
-        text-align: center;
-      }
-
-      /* ==========================================================================
-       * Pestaña 2: Automatización de Tareas Repetitivas + Pipeline Visual Animado
-       * ========================================================================== */
-      .wf-selector {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 1rem;
-        margin-bottom: 1.5rem;
-      }
-
-      .wf-template-card {
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 0.75rem;
-        padding: 1.2rem 1.25rem;
-        background-color: var(--ia-surface);
-        border: 1px solid var(--ia-border);
-        border-top: 3px solid transparent;
-        border-radius: 14px;
-        text-align: left;
-        cursor: pointer;
-        box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.05);
-        transition:
-          border-color 180ms ease,
-          transform 180ms var(--ia-ease),
-          box-shadow 200ms ease;
-      }
-
-      .wf-template-card:hover {
-        border-color: var(--ia-border-strong);
-        transform: translateY(-2px);
-        box-shadow: var(--ia-shadow);
-      }
-
-      .wf-template-card.is-active {
-        border-color: rgba(16, 185, 129, 0.45);
-        border-top-color: var(--ia-emerald);
-        box-shadow:
-          0 0 0 1px rgba(16, 185, 129, 0.14),
-          0 14px 30px -12px rgba(7, 94, 84, 0.18);
-      }
-
-      .wf-template-card__kicker {
-        font-family: var(--font-mono);
-        font-size: 0.67rem;
-        font-weight: 500;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--ia-indigo);
-      }
-
-      .wf-template-card__title {
-        margin-top: 0.28rem;
-        font-family: var(--font-display);
-        font-size: 0.98rem;
-        font-weight: 700;
-        color: var(--ia-ink-900);
-        line-height: 1.32;
-      }
-
-      .wf-template-card__desc {
-        margin-top: 0.38rem;
-        font-size: 0.82rem;
-        color: var(--ia-ink-500);
-        line-height: 1.48;
-      }
-
-      .wf-template-card__saving {
-        display: inline-flex;
-        align-items: center;
-        align-self: flex-start;
-        padding: 0.28rem 0.68rem;
-        border-radius: 999px;
-        background-color: var(--ia-emerald-soft);
-        border: 1px solid var(--ia-emerald-border);
-        font-size: 0.76rem;
-        font-weight: 600;
-        color: var(--ia-wa-header);
-      }
-
-      .wf-workspace {
-        display: grid;
-        grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
-        gap: 1.5rem;
-        align-items: start;
-      }
-
-      .wf-savings-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.75rem;
-      }
-
-      .wf-savings-cell {
-        padding: 0.92rem 1rem;
-        background-color: var(--ia-surface-subtle);
-        border: 1px solid var(--ia-border);
-        border-radius: 12px;
-      }
-
-      .wf-savings-cell--highlight {
-        background: linear-gradient(135deg, #075e54 0%, #0d9488 100%);
-        border-color: transparent;
-        color: #ffffff;
-        box-shadow: 0 12px 26px -10px rgba(7, 94, 84, 0.48);
-      }
-
-      .wf-savings-cell__label {
-        font-family: var(--font-mono);
-        font-size: 0.65rem;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--ia-ink-500);
-      }
-
-      .wf-savings-cell--highlight .wf-savings-cell__label {
-        color: rgba(255, 255, 255, 0.82);
-      }
-
-      .wf-savings-cell__value {
-        margin-top: 0.35rem;
-        font-family: var(--font-display);
-        font-size: 1.28rem;
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-        color: var(--ia-ink-900);
-      }
-
-      .wf-savings-cell--highlight .wf-savings-cell__value {
-        color: #ffffff;
-      }
-
-      .wf-savings-cell__sub {
-        margin-top: 0.25rem;
-        font-size: 0.78rem;
-        color: var(--ia-ink-500);
-      }
-
-      .wf-savings-cell--highlight .wf-savings-cell__sub {
-        color: rgba(255, 255, 255, 0.85);
-      }
-
-      /* Barra de progreso animada con gradiente Emerald -> Indigo */
-      .wf-progress {
-        margin-bottom: 1.2rem;
-        padding: 0.88rem 1rem;
-        background-color: var(--ia-surface-subtle);
-        border: 1px solid var(--ia-border);
-        border-radius: 12px;
-      }
-
-      .wf-progress__head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
-        margin-bottom: 0.5rem;
-      }
-
-      .wf-progress__label {
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: var(--ia-ink-700);
-      }
-
-      .wf-progress__pct {
-        font-family: var(--font-mono);
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: var(--ia-indigo);
-      }
-
-      .wf-progress__track {
-        width: 100%;
-        height: 9px;
-        border-radius: 999px;
-        background-color: #e2e8f0;
-        overflow: hidden;
-      }
-
-      .wf-progress__fill {
-        height: 100%;
-        width: 0%;
-        border-radius: 999px;
-        background: linear-gradient(90deg, #10b981 0%, #0ea5e9 52%, #4f46e5 100%);
-        transition: width 460ms var(--ia-ease), background 320ms ease;
-      }
-
-      .wf-progress__fill.is-complete {
-        background: linear-gradient(90deg, #059669 0%, #10b981 100%);
-      }
-
-      /* Flujo visual vertical con riel conector animado y pulso en nodo activo */
-      .wf-pipeline {
-        display: flex;
-        flex-direction: column;
-      }
-
-      .wf-step-wrap {
-        position: relative;
-        padding-bottom: 1rem;
-      }
-
-      .wf-step-wrap:not(:last-child)::after {
-        content: '';
-        position: absolute;
-        left: 31px;
-        bottom: 0;
-        width: 2.5px;
-        height: 1rem;
-        background-color: #cbd5e1;
-        transition: background 360ms ease;
-      }
-
-      .wf-step-wrap.is-line-active:not(:last-child)::after {
-        background: linear-gradient(180deg, #10b981 0%, #4f46e5 100%);
-      }
-
-      .wf-step-wrap.is-line-done:not(:last-child)::after {
-        background: linear-gradient(180deg, #059669 0%, #10b981 100%);
-      }
-
-      .wf-step {
-        background-color: var(--ia-surface);
-        border: 1px solid var(--ia-border);
-        border-radius: 12px;
-        padding: 1rem 1.12rem;
-        transition:
-          border-color 240ms ease,
-          background-color 240ms ease,
-          box-shadow 260ms ease,
-          transform 220ms var(--ia-ease);
-      }
-
-      .wf-step.is-running {
-        border-color: var(--ia-indigo);
-        background-color: #f8faff;
-        box-shadow:
-          0 0 0 3px rgba(79, 70, 229, 0.14),
-          0 12px 26px -12px rgba(79, 70, 229, 0.22);
-      }
-
-      .wf-step.is-done {
-        border-color: var(--ia-emerald-border);
-        background-color: #ffffff;
-        box-shadow: 0 6px 18px -10px rgba(5, 150, 105, 0.18);
-      }
-
-      .wf-step.is-disabled {
-        opacity: 0.7;
-        background-color: var(--ia-surface-subtle);
-      }
-
-      .wf-step__head {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.65rem;
-      }
-
-      .wf-step__title-group {
-        display: flex;
-        align-items: flex-start;
-        gap: 0.78rem;
-        min-width: 0;
-        flex: 1;
-      }
-
-      @keyframes wfNodePulseRing {
-        0% {
-          box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.52);
-        }
-        70% {
-          box-shadow: 0 0 0 10px rgba(79, 70, 229, 0);
-        }
-        100% {
-          box-shadow: 0 0 0 0 rgba(79, 70, 229, 0);
-        }
-      }
-
-      @keyframes wfCheckPop {
-        0% {
-          transform: scale(0.55);
-          opacity: 0;
-        }
-        65% {
-          transform: scale(1.16);
-          opacity: 1;
-        }
-        100% {
-          transform: scale(1);
-          opacity: 1;
-        }
-      }
-
-      .wf-step__num {
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        flex-shrink: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        background-color: var(--ia-surface-subtle);
-        border: 1.5px solid var(--ia-border-strong);
-        color: var(--ia-ink-700);
-        font-family: var(--font-mono);
-        font-size: 0.74rem;
-        font-weight: 600;
-        transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease;
-      }
-
-      .wf-step.is-running .wf-step__num {
-        background-color: var(--ia-indigo);
-        border-color: var(--ia-indigo);
-        color: #ffffff;
-        animation: wfNodePulseRing 1.3s ease-out infinite;
-      }
-
-      .wf-step.is-done .wf-step__num {
-        background-color: var(--ia-emerald);
-        border-color: var(--ia-emerald);
-        color: #ffffff;
-      }
-
-      .wf-step__check-svg {
-        animation: wfCheckPop 320ms var(--ia-ease) both;
-      }
-
-      .wf-step.is-disabled .wf-step__num {
-        background-color: #e2e8f0;
-        border-color: #cbd5e1;
-        color: var(--ia-ink-500);
-      }
-
-      .wf-step__title {
-        font-size: 0.94rem;
-        font-weight: 600;
-        color: var(--ia-ink-900);
-      }
-
-      .wf-step__desc {
-        margin-top: 0.16rem;
-        font-size: 0.8rem;
-        color: var(--ia-ink-500);
-      }
-
-      .wf-step__controls {
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-        flex-wrap: wrap;
-      }
-
-      .wf-toggle {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.42rem;
-        font-size: 0.76rem;
-        font-weight: 500;
-        color: var(--ia-ink-700);
-        cursor: pointer;
-        padding: 0.26rem 0.62rem;
-        border-radius: 999px;
-        border: 1px solid var(--ia-border-strong);
-        background-color: var(--ia-surface-subtle);
-      }
-
-      .wf-toggle input {
-        accent-color: var(--ia-emerald);
-        cursor: pointer;
-      }
-
-      /* Resultado en lenguaje claro dentro de cada paso */
-      @keyframes wfOutcomeExpand {
-        from {
-          opacity: 0;
-          transform: translateY(-6px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      .wf-outcome {
-        margin-top: 0.85rem;
-        padding: 0.88rem 1rem;
-        background-color: var(--ia-emerald-soft);
-        border: 1px solid var(--ia-emerald-border);
-        border-left: 3.5px solid var(--ia-emerald);
-        border-radius: 10px;
-      }
-
-      .wf-outcome--reveal {
-        animation: wfOutcomeExpand 320ms var(--ia-ease) both;
-      }
-
-      .wf-outcome--muted {
-        background-color: var(--ia-surface-subtle);
-        border-color: var(--ia-border);
-        border-left-color: var(--ia-ink-500);
-        color: var(--ia-ink-700);
-        font-size: 0.82rem;
-      }
-
-      .wf-outcome__headline {
-        font-size: 0.84rem;
-        font-weight: 600;
-        color: var(--ia-ink-900);
-      }
-
-      .wf-outcome__list {
-        margin: 0.45rem 0 0;
-        padding-left: 1.05rem;
-        display: flex;
-        flex-direction: column;
-        gap: 0.28rem;
-        font-size: 0.82rem;
-        color: var(--ia-ink-700);
-      }
-
-      .wf-outcome__quote {
-        margin-top: 0.58rem;
-        padding: 0.65rem 0.8rem;
-        background-color: #ffffff;
-        border: 1px solid var(--ia-emerald-border);
-        border-radius: 8px;
-        font-size: 0.82rem;
-        color: var(--ia-ink-900);
-        line-height: 1.48;
-      }
-
-      @keyframes iaToastIn {
-        from {
-          opacity: 0;
-          transform: translate(-50%, 10px) scale(0.96);
-        }
-        to {
-          opacity: 1;
-          transform: translate(-50%, 0) scale(1);
-        }
-      }
-
-      .demo-toast {
-        background-color: #0f172a;
-        color: #f8fafc;
-        border: 1px solid rgba(16, 185, 129, 0.45);
-        border-radius: 10px;
-        box-shadow: 0 14px 32px rgba(15, 23, 42, 0.25);
-        animation: iaToastIn 220ms var(--ia-ease) both;
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .wa-status-dot,
-        .wa-bubble--animate,
-        .wa-typing-bubble,
-        .wa-check-svg path,
-        .detected-pill--pop,
-        .behind-steps__item--pop,
-        .wf-step.is-running .wf-step__num,
-        .wf-step__check-svg,
-        .wf-outcome--reveal,
-        .ia-mini-stat__value.is-pop,
-        .demo-toast {
-          animation: none !important;
-        }
-
-        .wf-progress__fill,
-        .wf-step-wrap::after {
-          transition: none !important;
-        }
-      }
-
-      @media (max-width: 1040px) {
-        .ia-chat-layout,
-        .wf-workspace,
-        .wf-selector {
-          grid-template-columns: 1fr;
-        }
-      }
-
-      @media (max-width: 640px) {
-        .wf-savings-grid {
-          grid-template-columns: 1fr;
-        }
-
-        .ia-tabs {
-          border-radius: 14px;
-          width: 100%;
-        }
-
-        .ia-tab {
-          width: 100%;
-          justify-content: flex-start;
-        }
-
-        .wa-composer {
-          flex-direction: column;
-          align-items: stretch;
-        }
-      }
-    </style>
+    <link rel="stylesheet" href="../css/demos/ia-suite.css" />
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
       <symbol id="icon-whatsapp" viewBox="0 0 24 24">
-        <path
-          d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5Z"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-        <path
-          d="M9.5 9.2c.2-.4.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.5-.1.7l-.5.6c.5.9 1.3 1.7 2.2 2.2l.6-.5c.2-.2.5-.2.7-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.1.6-.5.8-.6.3-1.4.4-2.4.1-1.9-.6-3.9-2.6-4.5-4.5-.3-1-.2-1.8.1-2.4Z"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </symbol>
-      <symbol id="icon-check-double" viewBox="0 0 20 14">
-        <path
-          d="M1.5 7.5 5 11l6.5-8M7.5 7.5 11 11l7.5-8"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.7"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </symbol>
-      <symbol id="icon-check-single" viewBox="0 0 16 16">
-        <path
-          d="M3.2 8.4 6.5 11.7 13 4.8"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
+        <path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M9.5 9.2c.2-.4.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.5-.1.7l-.5.6c.5.9 1.3 1.7 2.2 2.2l.6-.5c.2-.2.5-.2.7-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.1.6-.5.8-.6.3-1.4.4-2.4.1-1.9-.6-3.9-2.6-4.5-4.5-.3-1-.2-1.8.1-2.4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
       </symbol>
     </svg>
 
     <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 
-    <!-- Barra superior del entorno de prueba -->
     <header class="demo-topbar">
       <div class="container demo-topbar__inner">
         <div class="demo-topbar__left">
@@ -1463,30 +36,18 @@
           <span class="demo-badge">PRUEBA INTERACTIVA · AUTOMATIZACIÓN</span>
         </div>
         <div class="demo-topbar__actions">
-          <a
-            class="btn btn--primary btn--sm"
-            href="https://wa.me/5491124683812"
-            data-whatsapp-link
-            data-whatsapp-message="Hola equipo de TALVEN, probé el simulador de automatización y quiero ver cómo aplicarlo en mi negocio."
-          >
-            <svg class="btn__icon" aria-hidden="true">
-              <use href="#icon-whatsapp"></use>
-            </svg>
+          <a class="btn btn--primary btn--sm" href="https://wa.me/5491124683812" data-whatsapp-link data-whatsapp-message="Hola equipo de TALVEN, probé el simulador de automatización y quiero ver cómo aplicarlo en mi negocio.">
+            <svg class="btn__icon" aria-hidden="true"><use href="#icon-whatsapp"></use></svg>
             <span>Automatizar mi negocio</span>
           </a>
         </div>
       </div>
     </header>
 
-    <!-- Encabezado moderno claro y selector de pestañas en píldora -->
     <section class="ia-banner">
       <div class="container">
         <div class="ia-banner__top">
           <div>
-            <span class="ia-eyebrow-pill">
-              <span class="ia-eyebrow-pill__dot" aria-hidden="true"></span>
-              Automatización para tu negocio
-            </span>
             <h1 class="ia-banner__title">Asistente de WhatsApp y Tareas Automáticas</h1>
             <p class="ia-banner__lead">
               Probá en vivo cómo un asistente responde consultas de tus clientes usando tu lista de precios real,
@@ -1511,27 +72,11 @@
 
         <div class="ia-tabs-bar">
           <nav class="ia-tabs" role="tablist" aria-label="Ejemplos de automatización">
-            <button
-              type="button"
-              class="ia-tab is-active"
-              role="tab"
-              id="tab-btn-whatsapp"
-              aria-selected="true"
-              aria-controls="panel-whatsapp"
-              data-tab-target="whatsapp"
-            >
+            <button type="button" class="ia-tab is-active" role="tab" id="tab-btn-whatsapp" aria-selected="true" aria-controls="panel-whatsapp" data-tab-target="whatsapp">
               <span class="ia-tab__num">01</span>
               <span>Asistente de WhatsApp</span>
             </button>
-            <button
-              type="button"
-              class="ia-tab"
-              role="tab"
-              id="tab-btn-workflows"
-              aria-selected="false"
-              aria-controls="panel-workflows"
-              data-tab-target="workflows"
-            >
+            <button type="button" class="ia-tab" role="tab" id="tab-btn-workflows" aria-selected="false" aria-controls="panel-workflows" data-tab-target="workflows">
               <span class="ia-tab__num">02</span>
               <span>Automatización de tareas</span>
             </button>
@@ -1542,15 +87,8 @@
 
     <main id="contenido-principal" class="ia-stage">
       <div class="container">
-        <!-- PESTAÑA 1: ASISTENTE DE WHATSAPP PARA TU NEGOCIO -->
-        <section
-          id="panel-whatsapp"
-          role="tabpanel"
-          aria-labelledby="tab-btn-whatsapp"
-          data-tab-panel="whatsapp"
-        >
+        <section id="panel-whatsapp" role="tabpanel" aria-labelledby="tab-btn-whatsapp" data-tab-panel="whatsapp">
           <div class="ia-chat-layout">
-            <!-- Columna izquierda: Simulador auténtico de WhatsApp Web -->
             <div class="wa-shell">
               <div class="wa-head">
                 <div class="wa-head__identity">
@@ -1563,86 +101,58 @@
                     </div>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  class="btn btn--ghost-light btn--sm"
-                  id="btn-toggle-catalog"
-                  aria-expanded="false"
-                  aria-controls="wa-catalog-drawer"
-                >
+                <button type="button" class="btn btn--ghost-light btn--sm" id="btn-toggle-catalog" aria-expanded="false" aria-controls="wa-catalog-drawer">
                   Ver lista de precios que conoce el asistente
                 </button>
               </div>
 
-              <!-- Lista de precios plegable para que el visitante vea de dónde salen las respuestas -->
               <div id="wa-catalog-drawer" class="wa-catalog-drawer" hidden>
                 <p class="wa-catalog-drawer__note">
                   El asistente consulta esta lista de precios y stock para responder en el momento. Probá preguntarle
-                  por cualquiera de estos productos:
+                  por cualquiera de estos productos (Esc para cerrar):
                 </p>
                 <div class="table-wrap">
                   <table class="data-table">
                     <thead>
-                      <tr>
-                        <th>Producto</th>
-                        <th>Stock actual</th>
-                        <th>Precio unitario</th>
-                      </tr>
+                      <tr><th>Producto</th><th>Stock actual</th><th>Precio unitario</th></tr>
                     </thead>
                     <tbody id="catalog-table-body"></tbody>
                   </table>
                 </div>
               </div>
 
-              <!-- Conversación simulada -->
               <div class="wa-messages" id="wa-messages" aria-live="polite" aria-label="Conversación de prueba"></div>
 
-              <!-- 5 consultas de prueba en un clic -->
               <div class="wa-prompts">
                 <div class="wa-prompts__label">Probá con un mensaje real en un clic</div>
                 <div class="wa-prompts__list" id="wa-quick-prompts"></div>
               </div>
 
-              <!-- Campo libre para escribir cualquier consulta -->
               <form class="wa-composer" id="wa-composer-form" autocomplete="off">
                 <label class="sr-only" for="wa-input">Escribí tu consulta de prueba</label>
-                <input
-                  id="wa-input"
-                  class="field__input"
-                  type="text"
-                  placeholder="Escribí como si fueras un cliente (ej: Quiero 6 cajas de tornillos o Cuánto sale la amoladora)"
-                  required
-                />
+                <input id="wa-input" class="field__input" type="text" placeholder="Escribí como si fueras un cliente (ej: Quiero 6 cajas de tornillos o Cuánto sale la amoladora)" required />
                 <button type="submit" class="btn btn--dark btn--sm" id="wa-send-btn">Enviar</button>
               </form>
             </div>
 
-            <!-- Columna derecha: Feed de Actividad en Vivo + Consultas guardadas -->
             <div class="ia-right-stack">
               <div class="panel-box" id="behind-panel-box">
                 <div class="panel-box__head">
                   <div>
                     <h2 class="panel-box__title">Qué hizo el asistente por detrás</h2>
-                    <p class="workspace-header__sub">
-                      Así entiende cada mensaje y deja el trabajo encaminado en tu negocio.
-                    </p>
+                    <p class="workspace-header__sub">Así entiende cada mensaje y deja el trabajo encaminado en tu negocio.</p>
                   </div>
                   <span class="pill-status pill-status--warn" id="behind-status-pill">Esperando mensaje</span>
                 </div>
 
-                <!-- Qué pidió el cliente -->
                 <div class="behind-section">
                   <div class="behind-section__label">Qué pidió el cliente</div>
-                  <div class="behind-request-title" id="behind-request-title">
-                    Todavía no enviaste ningún mensaje
-                  </div>
+                  <div class="behind-request-title" id="behind-request-title">Todavía no enviaste ningún mensaje</div>
                   <p class="behind-request-desc" id="behind-request-desc">
-                    Tocá una de las consultas de prueba o escribí tu propio mensaje en el chat para ver qué detecta y
-                    resuelve el asistente.
+                    Tocá una de las consultas de prueba o escribí tu propio mensaje en el chat para ver qué detecta y resuelve el asistente.
                   </p>
                 </div>
 
-                <!-- Datos que detectó del mensaje -->
                 <div class="behind-section">
                   <div class="behind-section__label">Datos que detectó del mensaje</div>
                   <div class="detected-pills" id="behind-detected-pills">
@@ -1650,26 +160,15 @@
                   </div>
                 </div>
 
-                <!-- Pasos que resolvió solo -->
                 <div class="behind-section">
                   <div class="behind-section__label">Pasos que resolvió solo</div>
                   <ol class="behind-steps" id="behind-steps-list">
-                    <li class="behind-steps__item">
-                      <span class="behind-steps__num">1</span>
-                      <span>Lee el mensaje del cliente apenas llega a tu WhatsApp.</span>
-                    </li>
-                    <li class="behind-steps__item">
-                      <span class="behind-steps__num">2</span>
-                      <span>Busca stock, precios o condiciones en la información de tu negocio.</span>
-                    </li>
-                    <li class="behind-steps__item">
-                      <span class="behind-steps__num">3</span>
-                      <span>Responde en segundos y deja la consulta guardada para tu seguimiento.</span>
-                    </li>
+                    <li class="behind-steps__item"><span class="behind-steps__num">1</span><span>Lee el mensaje del cliente apenas llega a tu WhatsApp.</span></li>
+                    <li class="behind-steps__item"><span class="behind-steps__num">2</span><span>Busca stock, precios o condiciones en la información de tu negocio.</span></li>
+                    <li class="behind-steps__item"><span class="behind-steps__num">3</span><span>Responde en segundos y deja la consulta guardada para tu seguimiento.</span></li>
                   </ol>
                 </div>
 
-                <!-- Quién continúa -->
                 <div class="behind-handoff">
                   <div>
                     <div class="behind-section__label">Quién continúa</div>
@@ -1681,22 +180,15 @@
                 </div>
               </div>
 
-              <!-- Consultas guardadas automáticamente -->
               <div class="panel-box">
                 <div class="panel-box__head">
                   <div>
                     <h2 class="panel-box__title">Consultas guardadas automáticamente</h2>
-                    <p class="workspace-header__sub">
-                      Cada mensaje queda ordenado y guardado para que tu equipo no pierda ningún pedido.
-                    </p>
+                    <p class="workspace-header__sub">Cada mensaje queda ordenado y guardado para que tu equipo no pierda ningún pedido.</p>
                   </div>
                   <div class="toolbar-group">
-                    <button type="button" class="action-link" id="btn-export-log-csv">
-                      Descargar planilla (CSV)
-                    </button>
-                    <button type="button" class="action-link action-link--danger" id="btn-reset-chat">
-                      Reiniciar chat
-                    </button>
+                    <button type="button" class="action-link" id="btn-export-log-csv">Descargar planilla (CSV)</button>
+                    <button type="button" class="action-link action-link--danger" id="btn-reset-chat">Reiniciar chat</button>
                   </div>
                 </div>
 
@@ -1708,12 +200,7 @@
                 <div class="table-wrap" id="saved-log-table-wrap" hidden>
                   <table class="data-table">
                     <thead>
-                      <tr>
-                        <th>Hora</th>
-                        <th>Motivo</th>
-                        <th>Resumen</th>
-                        <th>Estado</th>
-                      </tr>
+                      <tr><th>Hora</th><th>Motivo</th><th>Resumen</th><th>Estado</th></tr>
                     </thead>
                     <tbody id="saved-log-tbody"></tbody>
                   </table>
@@ -1723,19 +210,10 @@
           </div>
         </section>
 
-        <!-- PESTAÑA 2: AUTOMATIZACIÓN DE TAREAS REPETITIVAS -->
-        <section
-          id="panel-workflows"
-          role="tabpanel"
-          aria-labelledby="tab-btn-workflows"
-          data-tab-panel="workflows"
-          hidden
-        >
-          <!-- 3 escenarios cotidianos de negocio -->
+        <section id="panel-workflows" role="tabpanel" aria-labelledby="tab-btn-workflows" data-tab-panel="workflows" hidden>
           <div class="wf-selector" id="wf-scenario-selector" role="group" aria-label="Elegí una tarea cotidiana"></div>
 
           <div class="wf-workspace">
-            <!-- Columna izquierda: Datos editables + Tiempo que ahorrás -->
             <div class="ia-right-stack">
               <div class="panel-box">
                 <div class="panel-box__head">
@@ -1745,9 +223,7 @@
                       Podés editar cualquier dato o cargar otro ejemplo para ver cómo responde cada paso.
                     </p>
                   </div>
-                  <button type="button" class="action-link" id="btn-wf-alt-sample">
-                    Cargar otro ejemplo
-                  </button>
+                  <button type="button" class="action-link" id="btn-wf-alt-sample">Cargar otro ejemplo</button>
                 </div>
 
                 <div class="field-grid">
@@ -1760,24 +236,17 @@
                     <select id="wf-field-secondary" class="field__select"></select>
                   </div>
                   <div class="field field--full">
-                    <label class="field__label" for="wf-field-detail" id="wf-label-detail">
-                      Consulta o detalle recibido
-                    </label>
+                    <label class="field__label" for="wf-field-detail" id="wf-label-detail">Consulta o detalle recibido</label>
                     <textarea id="wf-field-detail" class="field__textarea" rows="5"></textarea>
                   </div>
                 </div>
 
-                <div class="toolbar-row" style="margin-top: 1rem">
-                  <button type="button" class="btn btn--dark" id="btn-wf-run">
-                    Probar automatización
-                  </button>
-                  <button type="button" class="action-link" id="btn-wf-reset">
-                    Limpiar resultado
-                  </button>
+                <div class="toolbar-row wf-actions">
+                  <button type="button" class="btn btn--dark" id="btn-wf-run">Probar automatización</button>
+                  <button type="button" class="action-link" id="btn-wf-reset">Limpiar resultado</button>
                 </div>
               </div>
 
-              <!-- Tiempo operativo estimado que ahorrás por semana -->
               <div class="panel-box">
                 <div class="panel-box__head">
                   <div>
@@ -1813,7 +282,6 @@
               </div>
             </div>
 
-            <!-- Columna derecha: Flujo visual paso a paso -->
             <div class="panel-box">
               <div class="panel-box__head">
                 <div>
@@ -1830,15 +298,8 @@
                   <span class="wf-progress__label" id="wf-progress-label">Progreso de ejecución</span>
                   <span class="wf-progress__pct" id="wf-progress-pct">0%</span>
                 </div>
-                <div
-                  class="wf-progress__track"
-                  role="progressbar"
-                  id="wf-progress-bar"
-                  aria-valuemin="0"
-                  aria-valuemax="100"
-                  aria-valuenow="0"
-                >
-                  <div class="wf-progress__fill" id="wf-progress-fill" style="width: 0%"></div>
+                <div class="wf-progress__track" role="progressbar" id="wf-progress-bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <div class="wf-progress__fill" id="wf-progress-fill"></div>
                 </div>
               </div>
 
@@ -1849,9 +310,7 @@
       </div>
     </main>
 
-    <!-- Aviso emergente sobrio -->
     <div id="demo-toast" class="demo-toast" role="status" aria-live="polite" hidden></div>
-
     <script type="module" src="../js/demos/iaSuite.js"></script>
   </body>
 </html>
