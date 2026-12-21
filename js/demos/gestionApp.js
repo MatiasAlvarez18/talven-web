@@ -42,6 +42,7 @@ const uiState = {
 
 let appState = null;
 let toastTimer = null;
+const activeAnimations = new WeakMap();
 
 const dom = {
   rubroSelect: document.getElementById('app-rubro-select'),
@@ -222,6 +223,56 @@ function triggerElementFlash(element, className) {
   element.classList.add(className);
 }
 
+/**
+ * Anima la transición numérica de un elemento del DOM (moneda o entero) cancelando animaciones previas.
+ *
+ * Precondiciones:
+ * - `element` es un nodo válido del DOM; `fromValue` y `toValue` son números finitos.
+ *
+ * Postcondiciones:
+ * - Actualiza el texto de `element` con interpolación cúbica hasta fijar `toValue` (o al instante
+ *   si `prefers-reduced-motion` está activo).
+ */
+function animateNumericValue(element, fromValue, toValue, { format = 'currency', duration = 260 } = {}) {
+  if (!element) return;
+  const startVal = Number(fromValue) || 0;
+  const endVal = Number(toValue) || 0;
+  const formatVal = (v) => (format === 'currency' ? formatARS(v) : String(Math.round(v)));
+
+  const prevFrame = activeAnimations.get(element);
+  if (prevFrame) {
+    cancelAnimationFrame(prevFrame);
+    activeAnimations.delete(element);
+  }
+
+  const prefersReduced =
+    typeof window !== 'undefined' &&
+    window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (prefersReduced || duration <= 0 || startVal === endVal) {
+    element.textContent = formatVal(endVal);
+    return;
+  }
+
+  const startTime = performance.now();
+  const step = (now) => {
+    const progress = Math.min(1, (now - startTime) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = startVal + (endVal - startVal) * eased;
+    element.textContent = formatVal(progress < 1 ? current : endVal);
+    if (progress < 1) {
+      const frameId = requestAnimationFrame(step);
+      activeAnimations.set(element, frameId);
+    } else {
+      activeAnimations.delete(element);
+    }
+  };
+
+  const frameId = requestAnimationFrame(step);
+  activeAnimations.set(element, frameId);
+}
+
 function syncWhatsAppLink() {
   const rubro = getCurrentRubro();
   const msg = `Hola TALVEN, probé la Aplicación de Gestión Operativa / POS en el rubro ${rubro.label} y quiero evaluar cómo implementarla en mi negocio.`;
@@ -373,12 +424,19 @@ function renderTicketPane() {
   }
 
   const totals = computeTicketTotals();
-  const subtotalChanged = totals.subtotal !== uiState.lastTicketSubtotal;
-  const totalChanged = totals.total !== uiState.lastTicketTotal;
+  const prevSubtotal = uiState.lastTicketSubtotal;
+  const prevTotal = uiState.lastTicketTotal;
+  const subtotalChanged = totals.subtotal !== prevSubtotal;
+  const totalChanged = totals.total !== prevTotal;
   uiState.lastTicketSubtotal = totals.subtotal;
   uiState.lastTicketTotal = totals.total;
 
-  dom.ticketSubtotal.textContent = formatARS(totals.subtotal);
+  if (subtotalChanged) {
+    animateNumericValue(dom.ticketSubtotal, prevSubtotal, totals.subtotal, { format: 'currency', duration: 240 });
+  } else {
+    dom.ticketSubtotal.textContent = formatARS(totals.subtotal);
+  }
+
   if (totals.descuentoPct > 0) {
     dom.ticketDiscountRow.hidden = false;
     dom.ticketDiscountLabel.textContent = `Descuento (${totals.descuentoPct}%)`;
@@ -386,7 +444,12 @@ function renderTicketPane() {
   } else {
     dom.ticketDiscountRow.hidden = true;
   }
-  dom.ticketTotal.textContent = formatARS(totals.total);
+
+  if (totalChanged) {
+    animateNumericValue(dom.ticketTotal, prevTotal, totals.total, { format: 'currency', duration: 280 });
+  } else {
+    dom.ticketTotal.textContent = formatARS(totals.total);
+  }
 
   if (subtotalChanged && totals.subtotal > 0) {
     triggerElementFlash(dom.ticketSubtotal, 'ticket-total-flash');
@@ -1075,15 +1138,15 @@ function renderHistorialMode() {
       <div class="history-kpis">
         <div class="kpi-card">
           <p class="kpi-card__label">Comprobantes emitidos</p>
-          <p class="kpi-card__value">${rubro.sales.length}</p>
+          <p class="kpi-card__value" id="history-kpi-count">${rubro.sales.length}</p>
         </div>
         <div class="kpi-card">
           <p class="kpi-card__label">Total facturado</p>
-          <p class="kpi-card__value">${escapeHtml(formatARS(totalAmount))}</p>
+          <p class="kpi-card__value" id="history-kpi-total">${escapeHtml(formatARS(totalAmount))}</p>
         </div>
         <div class="kpi-card">
           <p class="kpi-card__label">Ticket promedio</p>
-          <p class="kpi-card__value">${escapeHtml(formatARS(avgTicket))}</p>
+          <p class="kpi-card__value" id="history-kpi-avg">${escapeHtml(formatARS(avgTicket))}</p>
         </div>
       </div>
 
@@ -1107,6 +1170,10 @@ function renderHistorialMode() {
       </section>
     </div>
   `;
+
+  animateNumericValue(document.getElementById('history-kpi-count'), 0, rubro.sales.length, { format: 'integer', duration: 420 });
+  animateNumericValue(document.getElementById('history-kpi-total'), 0, totalAmount, { format: 'currency', duration: 480 });
+  animateNumericValue(document.getElementById('history-kpi-avg'), 0, avgTicket, { format: 'currency', duration: 480 });
 
   document.getElementById('history-search').addEventListener('input', (e) => {
     uiState.historySearch = e.target.value;
@@ -1258,13 +1325,13 @@ function renderArchivosMode() {
           </div>
         </div>
 
-        <p style="font-size: 0.875rem; color: var(--color-ink-700); margin-bottom: 0.85rem;">
+        <p style="font-size: 0.875rem; color: #cbd5e1; margin-bottom: 0.85rem;">
           Cargá listas de precios o existencias desde Excel (CSV) o JSON. Los SKU repetidos se actualizan y los nuevos se incorporan al mostrador al instante.
         </p>
 
         <div id="pos-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Arrastrar o elegir archivo CSV o JSON">
-          <p style="font-weight: 500; color: var(--color-ink-900);">Arrastrá tu archivo .csv o .json acá, o hacé clic para seleccionarlo</p>
-          <p style="font-size: 0.8125rem; color: var(--color-ink-500); margin-top: 0.25rem;">
+          <p style="font-weight: 600; color: #f8fafc;">Arrastrá tu archivo .csv o .json acá, o hacé clic para seleccionarlo</p>
+          <p style="font-size: 0.8125rem; color: #94a3b8; margin-top: 0.25rem;">
             Columnas aceptadas: sku, nombre, categoria, precio, costo, stock, minimo, proveedor
           </p>
           <input id="pos-import-file" type="file" accept=".csv,.json,.txt" hidden />
@@ -1459,10 +1526,10 @@ function openConfirmModal(title, message, confirmLabel, onConfirm) {
     <div class="demo-modal-backdrop" id="app-modal-backdrop">
       <div class="demo-modal" role="dialog" aria-modal="true" aria-labelledby="app-modal-title">
         <div class="demo-modal__head">
-          <h3 id="app-modal-title" style="font-size: 1.1rem; color: var(--color-ink-900);">${escapeHtml(title)}</h3>
+          <h3 id="app-modal-title" style="font-size: 1.1rem; color: #f8fafc; font-weight: 600;">${escapeHtml(title)}</h3>
           <button type="button" class="action-link" data-modal-close>Cerrar</button>
         </div>
-        <p style="font-size: 0.9375rem; color: var(--color-ink-700);">${escapeHtml(message)}</p>
+        <p style="font-size: 0.9375rem; color: #cbd5e1;">${escapeHtml(message)}</p>
         <div class="demo-modal__foot">
           <button type="button" class="btn btn--ghost-dark btn--sm" data-modal-close>Cancelar</button>
           <button type="button" id="app-modal-confirm" class="btn btn--dark btn--sm">${escapeHtml(confirmLabel)}</button>
@@ -1513,8 +1580,10 @@ function handleModeContentClick(event) {
   const posCard = event.target.closest('[data-pos-add]');
   if (posCard) {
     if (!posCard.classList.contains('is-out')) {
+      posCard.classList.remove('is-clicked');
+      void posCard.offsetWidth;
       posCard.classList.add('is-clicked');
-      setTimeout(() => posCard.classList.remove('is-clicked'), 240);
+      setTimeout(() => posCard.classList.remove('is-clicked'), 420);
     }
     addProductToTicket(posCard.dataset.posAdd);
     return;
