@@ -1,6 +1,6 @@
-# TALVEN — Sitio Web de Presentación y Entornos Interactivos
+# TALVEN — Sitio Web de Presentación y Demos
 
-Sitio institucional estático, modular y sin dependencias de compilación para **TALVEN — Asesoría y Arquitectura IT**, acompañado de un portal de entornos interactivos de prueba para los tres pilares de servicio.
+Sitio institucional estático, modular y sin dependencias de compilación para **TALVEN — Asesoría y Arquitectura IT**, acompañado de cinco demos interactivas de sus servicios.
 
 ## Cómo está organizado
 
@@ -10,25 +10,25 @@ Cada página carga sus hojas de estilo y un único módulo de entrada.
 ```text
 talven-web/
 ├── index.html                   # Landing
-├── demos/                       # Portal de pruebas y cinco demos interactivas
+├── demos/                       # Portal y cinco demos interactivas
 ├── assets/
 │   ├── icons/                   # Favicon, logotipo y sprite.svg (íconos reutilizables)
-│   └── images/                  # Fotografías en WebP
+│   └── images/                  # Fotografías en WebP; `capturas/` tiene las pantallas de las demos
 ├── css/
 │   ├── tokens.css               # Colores, tipografía y espaciado: empezar por acá
 │   ├── base.css                 # Reset, foco y accesibilidad
 │   ├── layout.css               # Contenedores, encabezado y pie
-│   ├── components.css           # Botones, encabezados de sección, acceso a WhatsApp
+│   ├── components.css           # Botones, encabezados de sección y enlaces
 │   ├── sections.css             # Secciones de la landing
 │   ├── motion.css               # Animaciones
-│   ├── demos.css                # Barra de prueba, tarjetas, tablas y formularios
+│   ├── demos.css                # Barra de la demo, tarjetas, tablas y formularios
 │   └── demos/                   # Una hoja por demo, con sus variables al inicio
 ├── js/
 │   ├── config.js                # Datos de contacto
 │   ├── main.js                  # Entrada de la landing
 │   ├── components/              # Partes interactivas de la landing
 │   ├── data/                    # Textos de la landing
-│   ├── utils/                   # WhatsApp, formato de moneda, íconos y scroll
+│   ├── utils/                   # WhatsApp, formato de moneda, íconos, scroll y botón Volver
 │   └── demos/
 │       ├── hub.js               # Entrada del portal
 │       ├── gestionWeb.js        # Pantallas de Gestión Web
@@ -56,6 +56,7 @@ talven-web/
 - **Sumar rubros a los sistemas de gestión**: agregar una entrada en `js/demos/presets.js`.
 - **Cambiar productos de la tienda o servicios institucionales**: editar `js/demos/data/`.
 - **Cambiar colores**: editar `css/tokens.css`; ver `docs/PALETA.md`.
+- **Actualizar las capturas** cuando cambie una demo: reemplazar la imagen de 1280×800 en `assets/images/capturas/`.
 - **Modificar preguntas del evaluador o FAQ**: editar `js/data/scope.js`.
 
 ## Vista previa y pruebas

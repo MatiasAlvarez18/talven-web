@@ -81,15 +81,6 @@ body {
   letter-spacing: 0.02em;
 }
 
-.workspace-brand__kicker {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--saas-primary);
-}
-
 .workspace-brand__title {
   margin-top: 0.2rem;
   font-family: var(--font-display);
@@ -117,10 +108,8 @@ body {
   margin-top: 1.15rem;
   margin-bottom: 0.45rem;
   padding-inline: 0.65rem;
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
   color: var(--saas-ink-400);
 }
 
@@ -245,11 +234,9 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.42rem;
-  font-family: var(--font-mono);
-  font-size: 0.67rem;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--saas-emerald);
 }
 
@@ -868,10 +855,8 @@ body {
 }
 
 .export-bar__label {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
   color: var(--saas-ink-500);
   margin-right: 0.2rem;
 }

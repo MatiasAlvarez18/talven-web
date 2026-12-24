@@ -724,11 +724,9 @@ body {
 }
 
 .pos-card__add {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   padding: 0.22rem 0.5rem;
   border-radius: 6px;
   border: 1px solid var(--pos-border-strong);
@@ -746,10 +744,8 @@ body {
 }
 
 .ticket-head__kicker {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
   color: var(--pos-emerald-text);
 }
 

@@ -1653,6 +1653,22 @@
   .wizard-step-btn__label {
     font-size: 0.74rem;
   }
+
+  /* En celular el encabezado conserva la marca y la reserva; el resto se recorre al bajar */
+  .inst-nav-links a:not(.inst-btn),
+  .inst-brand__sub {
+    display: none;
+  }
+
+  .inst-nav-links .inst-btn {
+    padding-inline: 0.75rem;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .range-badge {
+    min-width: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
