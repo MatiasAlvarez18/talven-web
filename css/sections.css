@@ -847,6 +847,11 @@
     border-top: 0;
   }
 
+  .contact-channel {
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+
   .hero__actions .btn {
     width: 100%;
   }

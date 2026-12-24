@@ -791,6 +791,16 @@
     gap: 0.6rem;
   }
 
+  .rubro-switcher,
+  .demo-topbar__actions {
+    max-width: 100%;
+  }
+
+  .rubro-switcher__select {
+    min-width: 0;
+    flex: 1;
+  }
+
   .demo-badge,
   .demo-back + .demo-back,
   .desktop-titlebar__shortcuts {
