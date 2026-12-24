@@ -698,3 +698,14 @@
     width: 100%;
   }
 }
+
+/* Página 404 */
+.not-found {
+  display: grid;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.not-found .hero__title {
+  margin-top: 3.5rem;
+}

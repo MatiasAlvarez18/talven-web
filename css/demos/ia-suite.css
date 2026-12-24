@@ -521,7 +521,7 @@ body {
   justify-content: flex-end;
   gap: 0.3rem;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   color: var(--ia-wa-muted);
 }
 

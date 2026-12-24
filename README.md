@@ -10,10 +10,11 @@ Cada página carga sus hojas de estilo y un único módulo de entrada.
 ```text
 talven-web/
 ├── index.html                   # Landing
+├── 404.html                     # Página para direcciones que no existen
 ├── demos/                       # Portal y cinco demos interactivas
 ├── assets/
 │   ├── icons/                   # Favicon, logotipo y sprite.svg (íconos reutilizables)
-│   └── images/                  # Fotografías en WebP; `capturas/` tiene las pantallas de las demos
+│   └── images/                  # Fotografías, `capturas/` de las demos y `compartir.png` (redes)
 ├── css/
 │   ├── tokens.css               # Colores, tipografía y espaciado: empezar por acá
 │   ├── base.css                 # Reset, foco y accesibilidad
@@ -28,20 +29,23 @@ talven-web/
 │   ├── main.js                  # Entrada de la landing
 │   ├── components/              # Partes interactivas de la landing
 │   ├── data/                    # Textos de la landing
-│   ├── utils/                   # WhatsApp, formato de moneda, íconos, scroll y botón Volver
+│   ├── utils/                   # WhatsApp, formatos, íconos, scroll, foco y botón Volver
 │   └── demos/
 │       ├── hub.js               # Entrada del portal
 │       ├── gestionWeb.js        # Pantallas de Gestión Web
 │       ├── gestionApp.js        # Pantallas de Gestión App
 │       ├── gestionCore.js       # Reglas compartidas por ambas, sin DOM
 │       ├── presets.js           # Datos de ejemplo de los 6 rubros de gestión
-│       ├── dataTransfer.js      # Importación CSV/JSON y exportación CSV, Excel, JSON y PDF
+│       ├── dataTransfer.js      # Importa CSV/JSON y descarga CSV, Excel, JSON y PDF
+│       ├── xlsx.js              # Arma el archivo de Excel
+│       ├── pdf.js               # Arma el reporte PDF
 │       ├── webCatalogo.js       # Tienda adaptable
 │       ├── webInstitucional.js  # Sitio institucional, estimador y turnos
 │       ├── iaSuite.js           # Asistente de WhatsApp y flujos
 │       ├── data/                # Contenido de la tienda, los perfiles y el asistente
 │       ├── storage.js           # Persistencia en localStorage
 │       └── ui.js                # Avisos, animaciones y escape de HTML
+├── scripts/serve.js             # Servidor local de `npm start`
 ├── tests/                       # Pruebas de reglas, formatos y contraste
 └── docs/PALETA.md               # Origen y uso de los colores
 ```
@@ -62,9 +66,11 @@ talven-web/
 ## Vista previa y pruebas
 
 ```bash
-npm start   # http://localhost:8080 (requiere Python 3)
-npm test    # requiere Node 22 o posterior; no instala paquetes
+npm start   # muestra la dirección para abrir; si el puerto 8080 está ocupado usa el siguiente
+npm test    # pruebas de reglas, archivos exportados y contraste
 ```
+
+Ambos comandos requieren Node 22 o posterior y no instalan paquetes.
 
 ## Flujo de trabajo
 

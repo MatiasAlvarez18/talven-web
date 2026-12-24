@@ -20,8 +20,9 @@ import {
   downloadImportTemplate
 } from './dataTransfer.js';
 import { escapeHtml, showToast, animateNumber, formatTimeNow, triggerViewTransition } from './ui.js';
+import { trapFocus } from '../utils/focusTrap.js';
 import { initBackLink } from '../utils/backLink.js';
-import { formatARS } from '../utils/format.js';
+import { formatARS, formatDate } from '../utils/format.js';
 import { buildWhatsAppUrl, hydrateStaticWhatsAppLinks } from '../utils/whatsapp.js';
 
 const STORAGE_KEY = 'gestion_web';
@@ -399,7 +400,7 @@ function renderResumenModule(animateCounters = false) {
       (sale) => `
       <tr${uiState.flashSaleIds.has(sale.id) ? ' class="row-flash"' : ''}>
         <td class="cell-mono">${escapeHtml(sale.id)}</td>
-        <td class="cell-mono">${escapeHtml(sale.fecha)}</td>
+        <td class="cell-mono">${escapeHtml(formatDate(sale.fecha))}</td>
         <td>${escapeHtml(sale.cliente)}</td>
         <td>${escapeHtml(sale.detalle)}</td>
         <td>${escapeHtml(sale.medioPago)}</td>
@@ -730,7 +731,7 @@ function renderStockModule() {
         <div class="export-bar" aria-label="Exportar inventario">
           <span class="export-bar__label">Exportar:</span>
           <button type="button" class="action-link" data-action="export-stock" data-format="csv">CSV</button>
-          <button type="button" class="action-link" data-action="export-stock" data-format="xls">Excel .xls</button>
+          <button type="button" class="action-link" data-action="export-stock" data-format="xlsx">Excel</button>
           <button type="button" class="action-link" data-action="export-stock" data-format="json">JSON</button>
           <button type="button" class="action-link" data-action="export-stock" data-format="pdf">PDF</button>
         </div>
@@ -775,7 +776,7 @@ function getFilteredSales() {
       return false;
     }
     if (query) {
-      const haystack = `${s.id} ${s.fecha} ${s.cliente} ${s.detalle} ${s.medioPago}`.toLowerCase();
+      const haystack = `${s.id} ${formatDate(s.fecha)} ${s.cliente} ${s.detalle} ${s.medioPago}`.toLowerCase();
       if (!haystack.includes(query)) return false;
     }
     return true;
@@ -793,7 +794,7 @@ function buildSalesTableMarkup(sales) {
       (s) => `
       <tr${uiState.flashSaleIds.has(s.id) ? ' class="row-flash"' : ''}>
         <td class="cell-mono">${escapeHtml(s.id)}</td>
-        <td class="cell-mono">${escapeHtml(s.fecha)}</td>
+        <td class="cell-mono">${escapeHtml(formatDate(s.fecha))}</td>
         <td>${escapeHtml(s.cliente)}</td>
         <td>${escapeHtml(s.detalle)}</td>
         <td>${escapeHtml(s.medioPago)}</td>
@@ -991,7 +992,7 @@ function renderVentasModule() {
         <div class="export-bar" aria-label="Exportar ventas">
           <span class="export-bar__label">Exportar:</span>
           <button type="button" class="action-link" data-action="export-sales" data-format="csv">CSV</button>
-          <button type="button" class="action-link" data-action="export-sales" data-format="xls">Excel .xls</button>
+          <button type="button" class="action-link" data-action="export-sales" data-format="xlsx">Excel</button>
           <button type="button" class="action-link" data-action="export-sales" data-format="json">JSON</button>
           <button type="button" class="action-link" data-action="export-sales" data-format="pdf">PDF</button>
         </div>
@@ -1239,7 +1240,7 @@ function renderContactosModule() {
         <div class="export-bar" aria-label="Exportar contactos">
           <span class="export-bar__label">Exportar:</span>
           <button type="button" class="action-link" data-action="export-contacts" data-format="csv">CSV</button>
-          <button type="button" class="action-link" data-action="export-contacts" data-format="xls">Excel .xls</button>
+          <button type="button" class="action-link" data-action="export-contacts" data-format="xlsx">Excel</button>
           <button type="button" class="action-link" data-action="export-contacts" data-format="json">JSON</button>
           <button type="button" class="action-link" data-action="export-contacts" data-format="pdf">PDF</button>
         </div>
@@ -1273,9 +1274,13 @@ function renderContactosModule() {
   });
 }
 
+let releaseModalFocus = null;
+
 function closeModal() {
   dom.modalRoot.innerHTML = '';
   dom.modalRoot.hidden = true;
+  releaseModalFocus?.();
+  releaseModalFocus = null;
 }
 
 function openModal(title, bodyHtml, footerHtml) {
@@ -1292,6 +1297,7 @@ function openModal(title, bodyHtml, footerHtml) {
     </div>
   `;
   dom.modalRoot.hidden = false;
+  releaseModalFocus ??= trapFocus(dom.modalRoot);
 
   const backdrop = document.getElementById('web-modal-backdrop');
   backdrop.addEventListener('click', (e) => {
@@ -1627,20 +1633,20 @@ function handleExportStock(format) {
     { key: 'sku', label: 'SKU', widthRatio: 0.9 },
     { key: 'nombre', label: 'Artículo', widthRatio: 2.3 },
     { key: 'categoria', label: 'Categoría', widthRatio: 1.1 },
-    { key: 'precio', label: 'Precio', numeric: true, widthRatio: 1, format: (v) => formatARS(v) },
-    { key: 'costo', label: 'Costo', numeric: true, widthRatio: 1, format: (v) => formatARS(v) },
+    { key: 'precio', label: 'Precio', numeric: true, currency: true, widthRatio: 1, format: formatARS },
+    { key: 'costo', label: 'Costo', numeric: true, currency: true, widthRatio: 1, format: formatARS },
     { key: 'stock', label: 'Stock', numeric: true, widthRatio: 0.65 },
     { key: 'minimo', label: 'Mínimo', numeric: true, widthRatio: 0.65 }
   ];
 
   if (format === 'csv') exportToCsv(rows, columns, filename);
-  else if (format === 'xls') exportToExcel(rows, columns, filename, 'Inventario');
+  else if (format === 'xlsx') exportToExcel(rows, columns, filename, 'Inventario');
   else if (format === 'json') exportToJson(rows, filename);
   else if (format === 'pdf') {
     const totalVal = rows.reduce((acc, p) => acc + p.precio * p.stock, 0);
     exportToPdf({
-      title: `Inventario - ${rubro.businessName}`,
-      subtitle: `Rubro: ${rubro.label} | Fecha: ${formatTodayIso()}`,
+      title: `Inventario — ${rubro.businessName}`,
+      subtitle: `Rubro: ${rubro.label} | Fecha: ${formatDate(formatTodayIso())}`,
       rows,
       columns,
       filename,
@@ -1660,21 +1666,21 @@ function handleExportSales(format) {
   const filename = `ventas-${rubro.id}-${formatTodayIso()}`;
   const columns = [
     { key: 'id', label: 'Comprobante', widthRatio: 0.95 },
-    { key: 'fecha', label: 'Fecha', widthRatio: 0.95 },
+    { key: 'fecha', label: 'Fecha', date: true, widthRatio: 0.95, format: formatDate },
     { key: 'cliente', label: 'Cliente', widthRatio: 1.5 },
     { key: 'detalle', label: 'Detalle', widthRatio: 2.1 },
     { key: 'medioPago', label: 'Medio de pago', widthRatio: 1.1 },
-    { key: 'total', label: 'Total', numeric: true, widthRatio: 1, format: (v) => formatARS(v) }
+    { key: 'total', label: 'Total', numeric: true, currency: true, widthRatio: 1, format: formatARS }
   ];
 
   if (format === 'csv') exportToCsv(rows, columns, filename);
-  else if (format === 'xls') exportToExcel(rows, columns, filename, 'Ventas');
+  else if (format === 'xlsx') exportToExcel(rows, columns, filename, 'Ventas');
   else if (format === 'json') exportToJson(rows, filename);
   else if (format === 'pdf') {
     const total = rows.reduce((acc, s) => acc + (Number(s.total) || 0), 0);
     exportToPdf({
-      title: `Libro de Ventas - ${rubro.businessName}`,
-      subtitle: `Rubro: ${rubro.label} | Fecha: ${formatTodayIso()}`,
+      title: `Libro de Ventas — ${rubro.businessName}`,
+      subtitle: `Rubro: ${rubro.label} | Fecha: ${formatDate(formatTodayIso())}`,
       rows,
       columns,
       filename,
@@ -1713,15 +1719,15 @@ function handleExportSingleSalePdf(saleId) {
         ];
 
   exportToPdf({
-    title: `Comprobante ${sale.id} - ${rubro.businessName}`,
-    subtitle: `Fecha: ${sale.fecha} | Cliente: ${sale.cliente}`,
+    title: `Comprobante ${sale.id} — ${rubro.businessName}`,
+    subtitle: `Fecha: ${formatDate(sale.fecha)} | Cliente: ${sale.cliente}`,
     rows,
     columns: [
       { key: 'sku', label: 'Código', widthRatio: 0.9 },
       { key: 'nombre', label: 'Concepto', widthRatio: 2.5 },
-      { key: 'cantidad', label: 'Cant.', widthRatio: 0.6 },
-      { key: 'precio', label: 'Unitario', widthRatio: 1 },
-      { key: 'subtotal', label: 'Subtotal', widthRatio: 1 }
+      { key: 'cantidad', label: 'Cant.', numeric: true, widthRatio: 0.6 },
+      { key: 'precio', label: 'Unitario', numeric: true, widthRatio: 1 },
+      { key: 'subtotal', label: 'Subtotal', numeric: true, widthRatio: 1 }
     ],
     filename: `comprobante-${sale.id.toLowerCase()}`,
     summaryLines: [
@@ -1743,15 +1749,15 @@ function handleExportContacts(format) {
     { key: 'tipo', label: 'Tipo', widthRatio: 0.85 },
     { key: 'telefono', label: 'Teléfono', widthRatio: 1.1 },
     { key: 'correo', label: 'Correo', widthRatio: 1.6 },
-    { key: 'saldo', label: 'Saldo', numeric: true, widthRatio: 1.0, format: (v) => formatARS(v) }
+    { key: 'saldo', label: 'Saldo', numeric: true, currency: true, widthRatio: 1, format: formatARS }
   ];
 
   if (format === 'csv') exportToCsv(rows, columns, filename);
-  else if (format === 'xls') exportToExcel(rows, columns, filename, 'Contactos');
+  else if (format === 'xlsx') exportToExcel(rows, columns, filename, 'Contactos');
   else if (format === 'json') exportToJson(rows, filename);
   else if (format === 'pdf') {
     exportToPdf({
-      title: `Agenda Comercial - ${rubro.businessName}`,
+      title: `Agenda Comercial — ${rubro.businessName}`,
       subtitle: `Rubro: ${rubro.label} | Filtro: ${uiState.contactsType}`,
       rows,
       columns,

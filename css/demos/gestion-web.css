@@ -110,7 +110,7 @@ body {
   padding-inline: 0.65rem;
   font-family: var(--font-body);
   font-size: 0.78rem;
-  color: var(--saas-ink-400);
+  color: var(--saas-ink-500);
 }
 
 .workspace-nav {
@@ -168,7 +168,7 @@ body {
   width: 17px;
   height: 17px;
   flex-shrink: 0;
-  color: var(--saas-ink-400);
+  color: var(--saas-ink-500);
   transition: color 180ms ease;
 }
 
