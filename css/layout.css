@@ -15,7 +15,7 @@
 }
 
 .section--dark {
-  background-color: var(--color-petrol-900);
+  background-color: var(--color-brand-900);
   color: var(--color-ink-100);
 }
 
@@ -35,7 +35,7 @@
   top: 0;
   z-index: 100;
   height: var(--header-height);
-  background-color: rgba(13, 38, 48, 0.96);
+  background-color: rgba(17, 47, 44, 0.96);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--hairline-on-dark);
   color: var(--color-ink-100);
@@ -113,7 +113,7 @@
   right: 0;
   bottom: 0;
   height: 1px;
-  background-color: var(--color-sand-400);
+  background-color: var(--color-accent-400);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform var(--transition-fast);
@@ -154,7 +154,7 @@
   position: fixed;
   inset: var(--header-height) 0 0 0;
   z-index: 95;
-  background-color: var(--color-petrol-950);
+  background-color: var(--color-brand-950);
   color: var(--color-paper-100);
   padding: 2rem var(--container-gutter);
   overflow-y: auto;
@@ -187,12 +187,12 @@
 .mobile-drawer__index {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  color: var(--color-sand-400);
+  color: var(--color-accent-400);
 }
 
 /* Pie de página */
 .site-footer {
-  background-color: var(--color-petrol-950);
+  background-color: var(--color-brand-950);
   color: var(--color-ink-300);
   border-top: 1px solid var(--hairline-on-dark);
   padding-block: 3.5rem 2.25rem;
@@ -218,7 +218,7 @@
   font-size: var(--text-xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-sand-400);
+  color: var(--color-accent-400);
   margin-bottom: 1rem;
 }
 

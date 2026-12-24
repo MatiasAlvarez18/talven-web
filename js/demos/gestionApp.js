@@ -138,7 +138,7 @@ function applyAppTheme(theme, persist = true) {
     dom.desktopStage.dataset.appTheme = resolved;
   }
   if (dom.themeMeta) {
-    dom.themeMeta.setAttribute('content', resolved === 'light' ? '#E8EDF4' : '#090B10');
+    dom.themeMeta.setAttribute('content', resolved === 'light' ? '#DFEAE5' : '#071413');
   }
 
   const isLight = resolved === 'light';

@@ -3,6 +3,18 @@
  * Sin dependencias externas para funcionar de forma autónoma y predecible en cualquier entorno.
  */
 
+/** Paleta de marca en RGB de 0 a 1, el formato que usa PDF. Equivale a css/tokens.css. */
+const PDF_COLORS = Object.freeze({
+  headerFill: '0.067 0.184 0.173',
+  accent: '0.886 0.710 0.251',
+  paper: '0.980 0.961 0.902',
+  tableHead: '0.953 0.918 0.816',
+  zebra: '1 0.992 0.965',
+  rule: '0.86 0.83 0.74',
+  ink: '0.063 0.129 0.122',
+  muted: '0.329 0.404 0.384'
+});
+
 /**
  * Analiza texto CSV soportando delimitadores coma (`,`) o punto y coma (`;`), comillas escapadas y BOM UTF-8.
  *
@@ -219,8 +231,8 @@ export function exportToExcel(rows, columns, filename = 'reporte-talven', sheetN
   xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
   <Styles>
     <Style ss:ID="Header">
-      <Font ss:Bold="1" ss:Color="#F4F1EA"/>
-      <Interior ss:Color="#0D2630" ss:Pattern="Solid"/>
+      <Font ss:Bold="1" ss:Color="#faf5e6"/>
+      <Interior ss:Color="#112f2c" ss:Pattern="Solid"/>
     </Style>
   </Styles>
   <Worksheet ss:Name="${xmlEscape(sheetName.slice(0, 30))}">
@@ -301,22 +313,22 @@ export function exportToPdf({ title, subtitle = '', rows, columns, filename = 'r
 
   const startPage = (isFirst) => {
     commands = [];
-    // Encabezado superior petrol
-    commands.push('0.051 0.149 0.188 rg');
+    // Encabezado superior
+    commands.push(`${PDF_COLORS.headerFill} rg`);
     commands.push(`0 ${pageHeight - 66} ${pageWidth} 66 re f`);
-    commands.push('0.957 0.945 0.918 rg');
+    commands.push(`${PDF_COLORS.paper} rg`);
     commands.push(`BT /F2 13 Tf ${marginX} ${pageHeight - 32} Td (${encodePdfText(title)}) Tj ET`);
     const metaRight = `TALVEN | ${new Date().toLocaleDateString('es-AR')}`;
-    commands.push('0.788 0.729 0.608 rg');
+    commands.push(`${PDF_COLORS.accent} rg`);
     commands.push(`BT /F1 8.5 Tf ${marginX} ${pageHeight - 50} Td (${encodePdfText(subtitle || metaRight)}) Tj ET`);
 
     cursorY = pageHeight - 92;
 
     if (isFirst && summaryLines.length > 0) {
-      commands.push('0.957 0.945 0.918 rg');
+      commands.push(`${PDF_COLORS.paper} rg`);
       const boxHeight = summaryLines.length * 14 + 14;
       commands.push(`${marginX} ${cursorY - boxHeight + 10} ${usableWidth} ${boxHeight} re f`);
-      commands.push('0.067 0.137 0.169 rg');
+      commands.push(`${PDF_COLORS.ink} rg`);
       summaryLines.forEach((line, idx) => {
         commands.push(`BT /F1 9 Tf ${marginX + 10} ${cursorY - idx * 14 - 4} Td (${encodePdfText(line)}) Tj ET`);
       });
@@ -324,9 +336,9 @@ export function exportToPdf({ title, subtitle = '', rows, columns, filename = 'r
     }
 
     // Fila de encabezado de tabla
-    commands.push('0.918 0.898 0.851 rg');
+    commands.push(`${PDF_COLORS.tableHead} rg`);
     commands.push(`${marginX} ${cursorY - 14} ${usableWidth} 20 re f`);
-    commands.push('0.067 0.137 0.169 rg');
+    commands.push(`${PDF_COLORS.ink} rg`);
     let x = marginX;
     columns.forEach((col, idx) => {
       const label = truncateForWidth(col.label, colWidths[idx], 8.5);
@@ -345,11 +357,11 @@ export function exportToPdf({ title, subtitle = '', rows, columns, filename = 'r
     }
 
     if (rowIndex % 2 === 1) {
-      commands.push('0.976 0.972 0.957 rg');
+      commands.push(`${PDF_COLORS.zebra} rg`);
       commands.push(`${marginX} ${cursorY - 6} ${usableWidth} 18 re f`);
     }
 
-    commands.push('0.067 0.137 0.169 rg');
+    commands.push(`${PDF_COLORS.ink} rg`);
     let x = marginX;
     columns.forEach((col, idx) => {
       const val = typeof col.format === 'function' ? col.format(row[col.key], row) : row[col.key];
@@ -358,13 +370,13 @@ export function exportToPdf({ title, subtitle = '', rows, columns, filename = 'r
       x += colWidths[idx];
     });
 
-    commands.push('0.86 0.84 0.80 RG 0.5 w');
+    commands.push(`${PDF_COLORS.rule} RG 0.5 w`);
     commands.push(`${marginX} ${cursorY - 6} m ${marginX + usableWidth} ${cursorY - 6} l S`);
     cursorY -= 19;
   });
 
   // Pie de página
-  commands.push('0.35 0.41 0.44 rg');
+  commands.push(`${PDF_COLORS.muted} rg`);
   commands.push(`BT /F1 7.5 Tf ${marginX} 24 Td (${encodePdfText('Generado desde entorno de demostracion TALVEN — Arquitectura digital para tu negocio')}) Tj ET`);
   pages.push(commands.join('\n'));
 

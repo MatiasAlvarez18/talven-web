@@ -1,35 +1,35 @@
 /* Estilos dedicados para el simulador de Asistente de WhatsApp y Tareas Automáticas — TALVEN */
 
 :root {
-  --ia-bg: #f4f6f5;
+  --ia-bg: #f5f5f1;
   --ia-surface: #ffffff;
-  --ia-surface-subtle: #f8fafc;
-  --ia-border: #e2e8f0;
-  --ia-border-strong: #cbd5e1;
-  --ia-ink-900: #0f172a;
-  --ia-ink-700: #334155;
-  --ia-ink-500: #64748b;
-  --ia-wa-header: #075e54;
-  --ia-wa-teal: #128c7e;
-  --ia-wa-send: #00a884;
-  --ia-wa-send-hover: #008f72;
+  --ia-surface-subtle: #f9faf7;
+  --ia-border: #dfe6e1;
+  --ia-border-strong: #c4d0ca;
+  --ia-ink-900: #0f2925;
+  --ia-ink-700: #334c47;
+  --ia-ink-500: #566c66;
+  --ia-wa-header: #004f46;
+  --ia-wa-teal: #0b6e62;
+  --ia-wa-send: #00796b;
+  --ia-wa-send-hover: #005f54;
   --ia-wa-online: #25d366;
   --ia-wa-wallpaper: #efeae2;
   --ia-wa-out: #d9fdd3;
   --ia-wa-tick: #53bdeb;
   --ia-wa-ink: #111b21;
   --ia-wa-muted: #54656f;
-  --ia-indigo: #4f46e5;
-  --ia-emerald: #059669;
-  --ia-emerald-soft: #ecfdf5;
-  --ia-emerald-border: #a7f3d0;
-  --ia-amber: #b45309;
-  --ia-amber-soft: #fffbeb;
-  --ia-amber-border: #fde68a;
-  --ia-rose: #dc2626;
-  --ia-rose-soft: #fef2f2;
-  --ia-rose-border: #fecaca;
-  --ia-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 28px -12px rgba(15, 23, 42, 0.08);
+  --ia-plum: #7b5568;
+  --ia-emerald: #1b7458;
+  --ia-emerald-soft: #e6f3ed;
+  --ia-emerald-border: #a9d3c1;
+  --ia-amber: #8a5a00;
+  --ia-amber-soft: #fff5dc;
+  --ia-amber-border: #fcd27a;
+  --ia-rose: #a62c37;
+  --ia-rose-soft: #faebec;
+  --ia-rose-border: #ecc1c5;
+  --ia-shadow: 0 1px 2px rgba(15, 41, 37, 0.04), 0 10px 28px -12px rgba(15, 41, 37, 0.08);
   --ia-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -132,8 +132,8 @@ body {
   flex-wrap: wrap;
   gap: 0.25rem;
   padding: 4px;
-  background-color: #edf2f0;
-  border: 1px solid #d9e4e0;
+  background-color: #e9efeb;
+  border: 1px solid #d3dfd9;
   border-radius: 999px;
 }
 
@@ -160,7 +160,7 @@ body {
   background-color: var(--ia-surface);
   color: var(--ia-ink-900);
   font-weight: 600;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 2px 8px rgba(15, 41, 37, 0.08);
 }
 
 .ia-tab__num {
@@ -169,7 +169,7 @@ body {
   justify-content: center;
   padding: 0.1rem 0.42rem;
   border-radius: 999px;
-  background-color: rgba(7, 94, 84, 0.1);
+  background-color: rgba(0, 79, 70, 0.1);
   color: var(--ia-wa-header);
   font-family: var(--font-mono);
   font-size: 0.7rem;
@@ -220,7 +220,7 @@ body {
   background-color: var(--ia-wa-send);
   border: 1px solid var(--ia-wa-send);
   color: #ffffff;
-  box-shadow: 0 4px 12px -4px rgba(0, 168, 132, 0.42);
+  box-shadow: 0 4px 12px -4px rgba(0, 121, 107, 0.42);
 }
 
 .ia-stage .btn--dark:hover:not(:disabled) {
@@ -252,7 +252,7 @@ body {
 .ia-stage .field__textarea:focus {
   outline: none;
   border-color: var(--ia-wa-teal);
-  box-shadow: 0 0 0 3px rgba(18, 140, 126, 0.14);
+  box-shadow: 0 0 0 3px rgba(11, 110, 98, 0.14);
 }
 
 .ia-stage .action-link {
@@ -329,7 +329,7 @@ body {
 }
 
 @keyframes iaRowFlash {
-  0% { background-color: rgba(16, 185, 129, 0.18); }
+  0% { background-color: rgba(27, 116, 88, 0.18); }
   100% { background-color: transparent; }
 }
 
@@ -515,7 +515,7 @@ body {
 }
 
 .wa-bubble--user .wa-bubble__sender {
-  color: #166534;
+  color: #14614a;
 }
 
 .wa-bubble__meta {
@@ -835,7 +835,7 @@ body {
   border-radius: 14px;
   text-align: left;
   cursor: pointer;
-  box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 2px 8px -4px rgba(15, 41, 37, 0.05);
   transition: border-color 180ms ease, transform 180ms var(--ia-ease), box-shadow 200ms ease;
 }
 
@@ -846,9 +846,9 @@ body {
 }
 
 .wf-template-card.is-active {
-  border-color: rgba(5, 150, 105, 0.42);
+  border-color: rgba(27, 116, 88, 0.42);
   border-top-color: var(--ia-emerald);
-  box-shadow: 0 0 0 1px rgba(5, 150, 105, 0.14), 0 12px 26px -12px rgba(7, 94, 84, 0.16);
+  box-shadow: 0 0 0 1px rgba(27, 116, 88, 0.14), 0 12px 26px -12px rgba(0, 79, 70, 0.16);
 }
 
 .wf-template-card__kicker {
@@ -857,7 +857,7 @@ body {
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ia-indigo);
+  color: var(--ia-plum);
 }
 
 .wf-template-card__title {
@@ -914,8 +914,8 @@ body {
 }
 
 .wf-savings-cell--highlight {
-  background-color: #075e54;
-  border-color: #064e46;
+  background-color: #004f46;
+  border-color: #003d36;
   color: #ffffff;
 }
 
@@ -980,14 +980,14 @@ body {
   font-family: var(--font-mono);
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--ia-indigo);
+  color: var(--ia-plum);
 }
 
 .wf-progress__track {
   width: 100%;
   height: 8px;
   border-radius: 999px;
-  background-color: #e2e8f0;
+  background-color: #dfe6e1;
   overflow: hidden;
 }
 
@@ -995,12 +995,12 @@ body {
   height: 100%;
   width: 0%;
   border-radius: 999px;
-  background-color: #075e54;
+  background-color: #004f46;
   transition: width 440ms var(--ia-ease), background-color 300ms ease;
 }
 
 .wf-progress__fill.is-complete {
-  background-color: #059669;
+  background-color: #1b7458;
 }
 
 /* Flujo visual vertical paso a paso */
@@ -1021,16 +1021,16 @@ body {
   bottom: 0;
   width: 2.5px;
   height: 0.95rem;
-  background-color: #cbd5e1;
+  background-color: #c4d0ca;
   transition: background-color 340ms ease;
 }
 
 .wf-step-wrap.is-line-active:not(:last-child)::after {
-  background-color: #075e54;
+  background-color: #004f46;
 }
 
 .wf-step-wrap.is-line-done:not(:last-child)::after {
-  background-color: #059669;
+  background-color: #1b7458;
 }
 
 .wf-step {
@@ -1042,9 +1042,9 @@ body {
 }
 
 .wf-step.is-running {
-  border-color: var(--ia-indigo);
-  background-color: #f8faff;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.13);
+  border-color: var(--ia-plum);
+  background-color: #fbf8fa;
+  box-shadow: 0 0 0 3px rgba(123, 85, 104, 0.13);
 }
 
 .wf-step.is-done {
@@ -1074,9 +1074,9 @@ body {
 }
 
 @keyframes wfNodePulseRing {
-  0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.45); }
-  70% { box-shadow: 0 0 0 9px rgba(79, 70, 229, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(123, 85, 104, 0.45); }
+  70% { box-shadow: 0 0 0 9px rgba(123, 85, 104, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(123, 85, 104, 0); }
 }
 
 @keyframes wfCheckPop {
@@ -1103,8 +1103,8 @@ body {
 }
 
 .wf-step.is-running .wf-step__num {
-  background-color: var(--ia-indigo);
-  border-color: var(--ia-indigo);
+  background-color: var(--ia-plum);
+  border-color: var(--ia-plum);
   color: #ffffff;
   animation: wfNodePulseRing 1.25s ease-out infinite;
 }
@@ -1120,8 +1120,8 @@ body {
 }
 
 .wf-step.is-disabled .wf-step__num {
-  background-color: #e2e8f0;
-  border-color: #cbd5e1;
+  background-color: #dfe6e1;
+  border-color: #c4d0ca;
   color: var(--ia-ink-500);
 }
 
@@ -1234,11 +1234,11 @@ body {
 }
 
 .demo-toast {
-  background-color: #0f172a;
-  color: #f8fafc;
-  border: 1px solid rgba(16, 185, 129, 0.45);
+  background-color: #0f2925;
+  color: #f9faf7;
+  border: 1px solid rgba(27, 116, 88, 0.45);
   border-radius: 10px;
-  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 14px 32px rgba(15, 41, 37, 0.25);
   animation: iaToastIn 220ms var(--ia-ease) both;
 }
 
