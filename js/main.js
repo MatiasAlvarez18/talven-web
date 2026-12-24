@@ -6,6 +6,7 @@ import { initNavigation } from './components/navigation.js';
 import { initServicesShowcase } from './components/servicesShowcase.js';
 import { initScopeDiagnostic } from './components/scopeDiagnostic.js';
 import { initFaqAccordion } from './components/faqAccordion.js';
+import { initWhatsAppDock } from './components/whatsappDock.js';
 
 /**
  * Inicializa la landing principal montando secciones de datos y controles de lectura.
@@ -24,6 +25,7 @@ function bootstrapApp() {
   initServicesShowcase();
   initScopeDiagnostic();
   initFaqAccordion();
+  initWhatsAppDock();
   initScrollChrome();
   initRevealObserver();
 }

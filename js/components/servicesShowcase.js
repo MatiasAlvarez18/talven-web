@@ -28,7 +28,7 @@ export function initServicesShowcase() {
           </div>
           <div>
             <p class="overview-card__closing">${pillar.closingShort}</p>
-            <a class="text-link" href="#pilar-${pillar.id}" style="margin-top: 0.75rem;">
+            <a class="text-link overview-card__link" href="#pilar-${pillar.id}">
               Ver detalle del servicio
               <span aria-hidden="true">&#8594;</span>
             </a>
@@ -81,7 +81,7 @@ export function initServicesShowcase() {
           </ul>
           <div class="pillar-block__footer">
             <p class="pillar-block__closing-note">${pillar.closingNote}</p>
-            <div style="display: flex; flex-wrap: wrap; gap: 0.55rem">
+            <div class="btn-row">
               ${
                 pillar.demoHref
                   ? `<a class="btn btn--ghost-dark btn--sm" href="${pillar.demoHref}">

@@ -1266,13 +1266,13 @@ body {
   .ia-chat-layout,
   .wf-workspace,
   .wf-selector {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 640px) {
   .wf-savings-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .ia-tabs {

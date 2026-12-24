@@ -26,6 +26,10 @@
   color: var(--color-paper-100);
 }
 
+.hero__title--portal {
+  max-width: 19ch;
+}
+
 .hero__title-accent {
   color: var(--color-accent-400);
 }
@@ -163,6 +167,14 @@
   margin-top: 0.65rem;
   font-size: var(--text-sm);
   color: var(--color-ink-700);
+}
+
+.overview-card__link {
+  margin-top: 0.75rem;
+}
+
+.overview-strip__fallback {
+  padding-block: 2rem;
 }
 
 .overview-card__closing {
@@ -761,7 +773,7 @@
   .diagnostic-layout,
   .contact-band__inner,
   .faq-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hero__media {
@@ -796,7 +808,7 @@
   .scope-grid,
   .diagnostic-options,
   .audience-band {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .overview-card {
@@ -815,14 +827,14 @@
   }
 
   .hero__index {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
 }
 
 @media (max-width: 560px) {
   .process-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .process-step {

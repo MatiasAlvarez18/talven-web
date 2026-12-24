@@ -10,6 +10,8 @@
     />
     <meta name="theme-color" content="#112f2c" />
 
+    <link rel="canonical" href="https://www.talven.com.ar/" />
+
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_AR" />
@@ -21,6 +23,7 @@
     />
     <meta property="og:url" content="https://www.talven.com.ar/" />
     <meta property="og:image" content="https://www.talven.com.ar/assets/images/hero-architecture.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -160,8 +163,7 @@
 
       <div>
         <a
-          class="btn btn--primary"
-          style="width: 100%"
+          class="btn btn--primary btn--block"
           href="https://wa.me/5491124683812"
           data-whatsapp-link
         >
@@ -202,7 +204,7 @@
                 <span>Hablemos de tu proyecto</span>
               </a>
               <a class="btn btn--ghost-light" href="#diagnostico">
-                <span>Evaluar si tu caso entra en nuestro alcance</span>
+                <span>Evaluar mi caso</span>
               </a>
             </div>
 
@@ -228,7 +230,7 @@
                 <img
                   class="hero__image"
                   src="assets/images/hero-architecture.webp"
-                  alt="Estructura arquitectónica minimalista en madera oscura y piedra travertino que representa orden, solidez y claridad"
+                  alt="Edificio moderno de hormigón con ventanales de madera bajo un cielo con nubes"
                   width="900"
                   height="1200"
                   fetchpriority="high"
@@ -248,7 +250,7 @@
         <div class="container">
           <div class="overview-strip__grid stagger-group" data-overview-strip>
             <noscript>
-              <p style="padding-block: 2rem">
+              <p class="overview-strip__fallback">
                 Nuestros tres pilares: 01 Sistemas de Gestión, 02 Desarrollo Web y 03 Automatizaciones con IA.
               </p>
             </noscript>
@@ -297,7 +299,7 @@
                   <img
                     class="demo-card__thumb"
                     src="assets/images/pillar-management.webp"
-                    alt="Espacio operativo ordenado que representa los sistemas de gestión comercial, stock y ventas"
+                    alt="Escritorio con calculadora, cuaderno y notebook"
                     loading="lazy"
                     decoding="async"
                   />
@@ -318,9 +320,9 @@
                   <li>Exportación a elección en CSV, Excel, JSON y PDF</li>
                 </ul>
               </div>
-              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+              <div class="btn-row">
                 <a class="btn btn--dark btn--sm" href="demos/gestion-web.html">Sistema Web</a>
-                <a class="btn btn--ghost-dark btn--sm" href="demos/gestion-app.html">Aplicación App</a>
+                <a class="btn btn--ghost-dark btn--sm" href="demos/gestion-app.html">Aplicación de mostrador</a>
               </div>
             </article>
 
@@ -330,7 +332,7 @@
                   <img
                     class="demo-card__thumb"
                     src="assets/images/demos/cat-hogar-hero.webp"
-                    alt="Interior editorial minimalista que ilustra el diseño adaptable de los sitios web interactivos"
+                    alt="Sala de estar con pared de ladrillo, sillón gris y escritorio"
                     loading="lazy"
                     decoding="async"
                   />
@@ -351,7 +353,7 @@
                   <li>Carrito, estimador, reserva de turnos y envío a WhatsApp</li>
                 </ul>
               </div>
-              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+              <div class="btn-row">
                 <a class="btn btn--dark btn--sm" href="demos/web-catalogo.html">Catálogo Web</a>
                 <a class="btn btn--ghost-dark btn--sm" href="demos/web-institucional.html">Web Institucional</a>
               </div>
@@ -363,7 +365,7 @@
                   <img
                     class="demo-card__thumb"
                     src="assets/images/pillar-automation.webp"
-                    alt="Estructura arquitectónica minimalista que representa automatizaciones con inteligencia artificial"
+                    alt="Notebook, teléfono y libreta sobre una mesa de madera"
                     loading="lazy"
                     decoding="async"
                   />
@@ -384,7 +386,7 @@
                   <li>3 flujos cotidianos ejecutables paso a paso sin tecnicismos</li>
                 </ul>
               </div>
-              <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+              <div class="btn-row">
                 <a class="btn btn--dark btn--sm" href="demos/ia-automatizacion.html">Abrir Suite IA</a>
               </div>
             </article>
@@ -648,6 +650,7 @@
     <!-- Acceso directo flotante a WhatsApp -->
     <a
       class="wa-dock"
+      data-whatsapp-dock
       href="https://wa.me/5491124683812"
       data-whatsapp-link
       aria-label="Abrir conversación de WhatsApp con TALVEN"

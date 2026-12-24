@@ -46,38 +46,6 @@ body {
   padding-inline: clamp(1rem, 2.5vw, 1.75rem);
 }
 
-.topbar-select-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.topbar-select-label {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-ink-300);
-}
-
-.topbar-select {
-  background-color: var(--color-brand-800);
-  color: var(--color-paper-100);
-  border: 1px solid var(--hairline-on-dark-strong);
-  border-radius: 8px;
-  padding: 0.42rem 0.78rem;
-  font-size: 0.8125rem;
-  cursor: pointer;
-  transition: border-color 180ms ease, background-color 180ms ease;
-}
-
-.topbar-select:hover,
-.topbar-select:focus {
-  outline: none;
-  border-color: var(--color-accent-400);
-  background-color: var(--color-brand-700);
-}
-
 .demo-topbar .btn {
   border-radius: 8px;
 }
@@ -1160,13 +1128,13 @@ body {
 
 @media (max-width: 1120px) {
   .analytics-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 1080px) {
   .workspace-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .workspace-sidebar {
@@ -1187,6 +1155,6 @@ body {
 
 @media (max-width: 640px) {
   .kpi-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

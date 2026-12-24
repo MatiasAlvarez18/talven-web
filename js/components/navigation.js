@@ -19,6 +19,7 @@ export function initNavigation() {
       drawer.classList.toggle('is-open', isOpen);
       drawer.setAttribute('aria-hidden', String(!isOpen));
       toggleBtn.setAttribute('aria-expanded', String(isOpen));
+      toggleBtn.setAttribute('aria-label', `${isOpen ? 'Cerrar' : 'Abrir'} menú de navegación`);
       document.body.style.overflow = isOpen ? 'hidden' : '';
     };
 
@@ -36,6 +37,11 @@ export function initNavigation() {
         setDrawerOpen(false);
         toggleBtn.focus();
       }
+    });
+
+    // Al ensanchar la ventana el botón desaparece: se cierra para no dejar el scroll bloqueado.
+    window.matchMedia('(min-width: 1101px)').addEventListener('change', ({ matches }) => {
+      if (matches) setDrawerOpen(false);
     });
   }
 
