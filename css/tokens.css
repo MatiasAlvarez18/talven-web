@@ -4,45 +4,60 @@
  */
 
 :root {
-  /* Paleta arquitectónica derivada de la identidad TALVEN */
-  --color-petrol-950: #091c24;
-  --color-petrol-900: #0d2630;
-  --color-petrol-800: #133340;
-  --color-petrol-700: #1c4454;
+  /*
+   * Marca — combinación n.º 325 de "A Dictionary of Color Combinations Vol. 1"
+   * (Sanzo Wada). Los cuatro colores originales van sin modificar; el resto de
+   * las escalas son tonos derivados de ellos. Ver docs/PALETA.md.
+   */
+  --wada-deep-slate-green: #112f2c;
+  --wada-yellow-ocher: #e2b540;
+  --wada-naples-yellow: #fbe6a0;
+  --wada-eugenia-red: #da525d;
 
-  --color-paper-50: #faf8f4;
-  --color-paper-100: #f4f1ea;
-  --color-paper-200: #eae5d9;
-  --color-paper-300: #dcd5c5;
+  /* Superficies oscuras y acción principal */
+  --color-brand-950: #0b211f;
+  --color-brand-900: var(--wada-deep-slate-green);
+  --color-brand-800: #193d39;
+  --color-brand-700: #24514c;
 
-  --color-sand-400: #c9ba9b;
-  --color-sand-300: #dcd0b7;
-  --color-sand-500: #a89674;
+  /* Acento: 300 y 400 sobre fondo oscuro, 700 para texto sobre fondo claro */
+  --color-accent-300: var(--wada-naples-yellow);
+  --color-accent-400: var(--wada-yellow-ocher);
+  --color-accent-700: #7d5a0c;
 
-  --color-ink-900: #11232b;
-  --color-ink-700: #33464e;
-  --color-ink-500: #596970;
-  --color-ink-300: #9eb0b7;
-  --color-ink-100: #f4f1ea;
+  /* Señal: marca puntual, nunca color de fondo extenso */
+  --color-signal-500: var(--wada-eugenia-red);
 
-  /* Estados semánticos sobrios (sin estridencias) */
-  --color-status-fit-bg: rgba(164, 198, 179, 0.14);
-  --color-status-fit-border: rgba(164, 198, 179, 0.42);
-  --color-status-fit-text: #c7e2d3;
+  /* Superficies claras */
+  --color-paper-50: #fffdf6;
+  --color-paper-100: #faf5e6;
+  --color-paper-200: #f3ead0;
 
-  --color-status-partial-bg: rgba(201, 186, 155, 0.14);
-  --color-status-partial-border: rgba(201, 186, 155, 0.48);
-  --color-status-partial-text: #e5d8bc;
+  /* Texto: 900 a 500 sobre claro, 300 y 100 sobre oscuro */
+  --color-ink-900: #10211f;
+  --color-ink-700: #384c48;
+  --color-ink-500: #546762;
+  --color-ink-300: #a9beb8;
+  --color-ink-100: var(--color-paper-100);
 
-  --color-status-out-bg: rgba(214, 154, 144, 0.14);
-  --color-status-out-border: rgba(214, 154, 144, 0.42);
-  --color-status-out-text: #ebc4bd;
+  /* Resultado del evaluador de alcance */
+  --color-status-fit-bg: rgba(150, 209, 170, 0.14);
+  --color-status-fit-border: rgba(150, 209, 170, 0.45);
+  --color-status-fit-text: #bfe5cb;
 
-  /* Líneas divisorias arquitectónicas */
-  --hairline-on-light: rgba(17, 35, 43, 0.14);
-  --hairline-on-light-strong: rgba(17, 35, 43, 0.28);
-  --hairline-on-dark: rgba(244, 241, 234, 0.14);
-  --hairline-on-dark-strong: rgba(244, 241, 234, 0.28);
+  --color-status-partial-bg: rgba(226, 181, 64, 0.14);
+  --color-status-partial-border: rgba(226, 181, 64, 0.48);
+  --color-status-partial-text: var(--wada-naples-yellow);
+
+  --color-status-out-bg: rgba(218, 82, 93, 0.16);
+  --color-status-out-border: rgba(218, 82, 93, 0.55);
+  --color-status-out-text: #f5b9be;
+
+  /* Líneas divisorias */
+  --hairline-on-light: rgba(16, 33, 31, 0.14);
+  --hairline-on-light-strong: rgba(16, 33, 31, 0.28);
+  --hairline-on-dark: rgba(250, 245, 230, 0.14);
+  --hairline-on-dark-strong: rgba(250, 245, 230, 0.28);
 
   /* Tipografía */
   --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;

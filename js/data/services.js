@@ -18,8 +18,8 @@ export const SERVICE_PILLARS = Object.freeze([
     whatsappMessage:
       'Hola TALVEN, me interesa evaluar un sistema de gestión a medida (stock, ventas, clientes o reportes) para mi negocio.',
     image: {
-      src: 'assets/images/pillar-management.jpg',
-      alt: 'Panel minimalista de gestión comercial con indicadores de ventas y stock sobre un escritorio de piedra clara'
+      src: 'assets/images/pillar-management.webp',
+      alt: 'Escritorio con calculadora, cuaderno y notebook'
     },
     capabilities: [
       {
@@ -63,8 +63,8 @@ export const SERVICE_PILLARS = Object.freeze([
     whatsappMessage:
       'Hola TALVEN, quiero consultar por el desarrollo de un sitio web o catálogo digital para mi negocio.',
     image: {
-      src: 'assets/images/pillar-digital.jpg',
-      alt: 'Sitio web corporativo adaptable visualizado simultáneamente en monitor de escritorio y teléfono móvil'
+      src: 'assets/images/pillar-digital.webp',
+      alt: 'Notebook y teléfono sobre un escritorio de madera clara'
     },
     capabilities: [
       {
@@ -108,8 +108,8 @@ export const SERVICE_PILLARS = Object.freeze([
     whatsappMessage:
       'Hola TALVEN, quiero identificar qué tareas repetitivas o integraciones podemos automatizar en mi negocio.',
     image: {
-      src: 'assets/images/pillar-automation.jpg',
-      alt: 'Composición arquitectónica que ilustra flujos conectados y precisión operativa entre módulos'
+      src: 'assets/images/pillar-automation.webp',
+      alt: 'Notebook, teléfono y libreta sobre una mesa de madera'
     },
     capabilities: [
       {

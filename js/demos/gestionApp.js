@@ -1,4 +1,15 @@
-import { RUBRO_PRESETS, cloneRubroPreset, formatARS } from './presets.js';
+import {
+  PAYMENT_METHODS,
+  createInitialState,
+  ensureValidState,
+  formatTodayIso,
+  generateNextId,
+  getAllCategories,
+  mergeImportedProducts,
+  parseNumericInput,
+  restoreStockFromSale
+} from './gestionCore.js';
+import { RUBRO_PRESETS } from './presets.js';
 import { loadDemoState, saveDemoState, resetDemoState } from './storage.js';
 import {
   importRecordsFromFile,
@@ -9,18 +20,11 @@ import {
   downloadImportTemplate
 } from './dataTransfer.js';
 import { escapeHtml, showToast, animateNumber, formatTimeNow, triggerViewTransition } from './ui.js';
+import { formatARS } from '../utils/format.js';
 import { buildWhatsAppUrl, hydrateStaticWhatsAppLinks } from '../utils/whatsapp.js';
 
 const STORAGE_KEY = 'gestion_app';
 const THEME_STORAGE_KEY = 'talven_demo_v1_gestion_app_theme';
-const PAYMENT_METHODS = [
-  'Efectivo',
-  'Transferencia',
-  'Tarjeta débito',
-  'Tarjeta crédito',
-  'Cuenta corriente'
-];
-
 const SUN_ICON_SVG = `
   <svg width="15" height="15" viewBox="0 0 20 20" fill="none">
     <circle cx="10" cy="10" r="3.6" stroke="currentColor" stroke-width="1.7" />
@@ -134,7 +138,7 @@ function applyAppTheme(theme, persist = true) {
     dom.desktopStage.dataset.appTheme = resolved;
   }
   if (dom.themeMeta) {
-    dom.themeMeta.setAttribute('content', resolved === 'light' ? '#E8EDF4' : '#090B10');
+    dom.themeMeta.setAttribute('content', resolved === 'light' ? '#DFEAE5' : '#071413');
   }
 
   const isLight = resolved === 'light';
@@ -158,58 +162,6 @@ function applyAppTheme(theme, persist = true) {
   }
 }
 
-/**
- * Construye el estado inicial independiente para todos los rubros del punto de venta.
- *
- * Precondiciones:
- * - `RUBRO_PRESETS` provee las configuraciones de cada rubro habilitado.
- *
- * Postcondiciones:
- * - Devuelve un estado mutable con `activeRubro`, `rubros` y `lastSavedAt`.
- */
-function createInitialState() {
-  const rubros = {};
-  Object.keys(RUBRO_PRESETS).forEach((key) => {
-    rubros[key] = cloneRubroPreset(key);
-  });
-
-  return {
-    activeRubro: 'ferreteria',
-    rubros,
-    lastSavedAt: new Date().toISOString()
-  };
-}
-
-/**
- * Verifica la integridad del estado cargado desde localStorage antes de inicializar la interfaz.
- *
- * Precondiciones:
- * - `candidate` es el resultado retornado por `loadDemoState`.
- *
- * Postcondiciones:
- * - Devuelve un objeto de estado completo y seguro, completando cualquier rubro faltante.
- */
-function ensureValidState(candidate) {
-  const fallback = createInitialState();
-  if (!candidate || typeof candidate !== 'object' || !candidate.rubros) {
-    return fallback;
-  }
-
-  const rubros = {};
-  Object.keys(RUBRO_PRESETS).forEach((key) => {
-    const saved = candidate.rubros[key];
-    if (saved && Array.isArray(saved.products) && Array.isArray(saved.contacts) && Array.isArray(saved.sales)) {
-      rubros[key] = saved;
-    } else {
-      rubros[key] = cloneRubroPreset(key);
-    }
-  });
-
-  const activeRubro = RUBRO_PRESETS[candidate.activeRubro] ? candidate.activeRubro : 'ferreteria';
-  const lastSavedAt = typeof candidate.lastSavedAt === 'string' ? candidate.lastSavedAt : new Date().toISOString();
-  return { activeRubro, rubros, lastSavedAt };
-}
-
 function getCurrentRubro() {
   return appState.rubros[appState.activeRubro];
 }
@@ -220,51 +172,10 @@ function persistState() {
   updateStatusBar(formatTimeNow());
 }
 
-function parseNumericInput(value, fallback = 0) {
-  if (typeof value === 'number' && Number.isFinite(value)) return value;
-  const raw = String(value ?? '').trim();
-  if (!raw) return fallback;
-  const cleaned = raw
-    .replace(/\$/g, '')
-    .replace(/\s+/g, '')
-    .replace(/\.(?=\d{3}(\D|$))/g, '')
-    .replace(',', '.');
-  const parsed = Number(cleaned);
-  return Number.isFinite(parsed) ? parsed : fallback;
-}
-
-function formatTodayIso() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
 function formatTimeFromIso(iso) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return formatTimeNow();
   return date.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
-}
-
-function generateNextId(items, prefix, baseNumber) {
-  let maxNum = baseNumber;
-  items.forEach((item) => {
-    const match = String(item.id || '').match(/(\d+)$/);
-    if (match) {
-      const n = Number(match[1]);
-      if (n > maxNum) maxNum = n;
-    }
-  });
-  return `${prefix}-${maxNum + 1}`;
-}
-
-function getAllCategories(rubro) {
-  const set = new Set(rubro.categories || []);
-  rubro.products.forEach((p) => {
-    if (p.categoria) set.add(p.categoria);
-  });
-  return Array.from(set);
 }
 
 function getProductStatus(product) {
@@ -1175,106 +1086,13 @@ function renderHistorialMode(animateKpis = true) {
   });
 }
 
-function restoreStockFromSale(rubro, sale) {
-  let restoredUnits = 0;
+/** Importa filas al catálogo activo y devuelve una vista previa de los primeros cambios. */
+function importCatalog(records) {
+  const { added, updated, changes } = mergeImportedProducts(getCurrentRubro(), records);
+  if (changes.length > 0) persistState();
 
-  if (Array.isArray(sale.items) && sale.items.length > 0) {
-    sale.items.forEach((item) => {
-      const product = rubro.products.find(
-        (p) => p.id === item.productId || (item.sku && p.sku.toLowerCase() === item.sku.toLowerCase())
-      );
-      if (product && item.cantidad > 0) {
-        product.stock += Number(item.cantidad);
-        restoredUnits += Number(item.cantidad);
-      }
-    });
-    return restoredUnits;
-  }
-
-  const pattern = /([^,]+?)\s*\(x(\d+)\)/gi;
-  let match;
-  while ((match = pattern.exec(sale.detalle || '')) !== null) {
-    const label = match[1].trim().toLowerCase();
-    const qty = parseInt(match[2], 10) || 0;
-    if (!label || qty <= 0) continue;
-    const product = rubro.products.find(
-      (p) => p.nombre.toLowerCase().includes(label) || label.includes(p.nombre.toLowerCase())
-    );
-    if (product) {
-      product.stock += qty;
-      restoredUnits += qty;
-    }
-  }
-  return restoredUnits;
-}
-
-/**
- * Procesa e incorpora registros CSV/JSON importados en el inventario del POS.
- *
- * Precondiciones:
- * - `records` es un arreglo de objetos con claves normalizadas devuelto por `importRecordsFromFile`.
- *
- * Postcondiciones:
- * - Actualiza o agrega artículos en el rubro activo, guarda en localStorage y retorna un resumen
- *   con cantidades y muestra de filas procesadas para previsualización inmediata.
- */
-function mergeImportedCatalog(records) {
-  const rubro = getCurrentRubro();
-  let added = 0;
-  let updated = 0;
-  const previewRows = [];
-
-  records.forEach((rec, index) => {
-    const nombre = String(rec.nombre || rec.articulo || rec.producto || rec.descripcion || '').trim();
-    const rawSku = String(rec.sku || rec.codigo || '').trim().toUpperCase();
-    if (!nombre && !rawSku) return;
-
-    const sku = rawSku || `IMP-${String(rubro.products.length + index + 1).padStart(3, '0')}`;
-    const categoria = String(rec.categoria || rec.rubro || 'General').trim() || 'General';
-    const proveedor = String(rec.proveedor || 'Importado desde archivo').trim();
-    const precio = Math.max(0, Math.round(parseNumericInput(rec.precio ?? rec.precio_venta, 0)));
-    const costo = Math.max(0, Math.round(parseNumericInput(rec.costo, Math.round(precio * 0.65))));
-    const stock = Math.max(0, Math.round(parseNumericInput(rec.stock ?? rec.cantidad ?? rec.existencia, 0)));
-    const minimo = Math.max(0, Math.round(parseNumericInput(rec.minimo ?? rec.stock_minimo, 5)));
-
-    if (!rubro.categories.includes(categoria)) {
-      rubro.categories.push(categoria);
-    }
-
-    const existing = rubro.products.find((p) => p.sku.toLowerCase() === sku.toLowerCase());
-    if (existing) {
-      if (nombre) existing.nombre = nombre;
-      existing.categoria = categoria;
-      existing.proveedor = proveedor;
-      if (precio > 0) existing.precio = precio;
-      if (costo > 0) existing.costo = costo;
-      existing.stock = stock;
-      existing.minimo = minimo;
-      updated += 1;
-      previewRows.push({ action: 'Actualizado', sku, nombre: existing.nombre, precio: existing.precio, stock });
-    } else {
-      const created = {
-        id: generateNextId(rubro.products, 'PRD', 700),
-        sku,
-        nombre: nombre || `Artículo ${sku}`,
-        categoria,
-        proveedor,
-        precio,
-        costo,
-        stock,
-        minimo
-      };
-      rubro.products.unshift(created);
-      added += 1;
-      previewRows.push({ action: 'Nuevo', sku, nombre: created.nombre, precio: created.precio, stock });
-    }
-  });
-
-  if (added > 0 || updated > 0) {
-    persistState();
-  }
-
-  return { added, updated, previewRows: previewRows.slice(0, 6) };
+  const previewRows = changes.slice(0, 6).map(({ action, product }) => ({ action, ...product }));
+  return { added, updated, previewRows };
 }
 
 function renderArchivosMode() {
@@ -1385,7 +1203,7 @@ function renderArchivosMode() {
     errorBox.hidden = true;
     try {
       const { records, format } = await importRecordsFromFile(file);
-      const result = mergeImportedCatalog(records);
+      const result = importCatalog(records);
       uiState.lastImportPreview = {
         filename: file.name,
         format,

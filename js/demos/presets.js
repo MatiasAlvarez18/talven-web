@@ -186,17 +186,3 @@ export function cloneRubroPreset(rubroId = 'ferreteria') {
   const source = RUBRO_PRESETS[rubroId] || RUBRO_PRESETS.ferreteria;
   return JSON.parse(JSON.stringify(source));
 }
-
-/**
- * Formatea un monto numérico en pesos argentinos sin decimales innecesarios.
- *
- * Precondiciones:
- * - `amount` es un número finito o convertible a número.
- *
- * Postcondiciones:
- * - Devuelve una cadena formateada con prefijo `$ ` y separadores de miles locales.
- */
-export function formatARS(amount) {
-  const numeric = Number(amount) || 0;
-  return '$ ' + Math.round(numeric).toLocaleString('es-AR');
-}

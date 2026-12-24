@@ -8,7 +8,7 @@
       name="description"
       content="Probá en vivo nuestros sistemas de gestión web y de escritorio con ABM e importación/exportación, sitios web con diseños propios por rubro y automatizaciones con IA."
     />
-    <meta name="theme-color" content="#0D2630" />
+    <meta name="theme-color" content="#112f2c" />
 
     <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -27,30 +27,10 @@
     <link rel="stylesheet" href="../css/motion.css" />
   </head>
   <body>
+    <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
     <div class="scroll-progress" data-scroll-progress aria-hidden="true"></div>
 
-    <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
-      <symbol id="icon-whatsapp" viewBox="0 0 24 24">
-        <path
-          d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5Z"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-        <path
-          d="M9.5 9.2c.2-.4.5-.5.8-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.5-.1.7l-.5.6c.5.9 1.3 1.7 2.2 2.2l.6-.5c.2-.2.5-.2.7-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.1.6-.5.8-.6.3-1.4.4-2.4.1-1.9-.6-3.9-2.6-4.5-4.5-.3-1-.2-1.8.1-2.4Z"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </symbol>
-    </svg>
-
-    <header class="demo-topbar">
+    <header class="demo-topbar" data-scroll-header>
       <div class="container demo-topbar__inner">
         <div class="demo-topbar__left">
           <a class="demo-back" href="../index.html">
@@ -68,7 +48,7 @@
             data-whatsapp-message="Hola equipo de TALVEN, estuve recorriendo los entornos interactivos de prueba y quiero evaluar una solución para mi negocio."
           >
             <svg class="btn__icon" aria-hidden="true">
-              <use href="#icon-whatsapp"></use>
+              <use href="../assets/icons/sprite.svg#icon-whatsapp"></use>
             </svg>
             <span>Consultar por WhatsApp</span>
           </a>
@@ -76,11 +56,11 @@
       </div>
     </header>
 
-    <main>
-      <section class="section section--dark" style="padding-block: clamp(3rem, 6vw, 4.5rem)">
+    <main id="contenido-principal">
+      <section class="section section--dark section--compact">
         <div class="container">
           <p class="eyebrow">TALVEN / PRUEBAS EN VIVO</p>
-          <h1 class="hero__title" style="max-width: 19ch; margin-top: 1rem">
+          <h1 class="hero__title hero__title--portal">
             Probá cómo funcionan nuestras <span class="hero__title-accent">soluciones reales.</span>
           </h1>
           <p class="hero__lead">
@@ -92,7 +72,7 @@
 
       <section class="section section--paper">
         <div class="container">
-          <header class="section-header" style="margin-bottom: 2rem">
+          <header class="section-header section-header--compact">
             <div>
               <p class="eyebrow">01 / Sistemas de Gestión</p>
               <h2 class="section-header__title">Panel web y aplicación operativa en 6 rubros.</h2>
@@ -109,8 +89,8 @@
                 <div class="demo-card__media">
                   <img
                     class="demo-card__thumb"
-                    src="../assets/images/pillar-management.jpg"
-                    alt="Panel administrativo web de gestión"
+                    src="../assets/images/pillar-management.webp"
+                    alt="Escritorio con calculadora, cuaderno y notebook"
                     loading="lazy"
                     decoding="async"
                   />
@@ -144,7 +124,7 @@
                 <div class="demo-card__media">
                   <img
                     class="demo-card__thumb"
-                    src="../assets/images/demos/cat-tecnologia-hero.jpg"
+                    src="../assets/images/demos/cat-tecnologia-hero.webp"
                     alt="Aplicación operativa de mostrador y punto de venta"
                     loading="lazy"
                     decoding="async"
@@ -179,7 +159,7 @@
 
       <section class="section section--stone">
         <div class="container">
-          <header class="section-header reveal" style="margin-bottom: 2rem">
+          <header class="section-header section-header--compact reveal">
             <div>
               <p class="eyebrow">02 / Desarrollo Web</p>
               <h2 class="section-header__title">Formatos distintos según el tipo de negocio.</h2>
@@ -196,7 +176,7 @@
                 <div class="demo-card__media">
                   <img
                     class="demo-card__thumb"
-                    src="../assets/images/demos/cat-hogar-hero.jpg"
+                    src="../assets/images/demos/cat-hogar-hero.webp"
                     alt="Tienda comercial adaptable por rubro"
                     loading="lazy"
                     decoding="async"
@@ -231,7 +211,7 @@
                 <div class="demo-card__media">
                   <img
                     class="demo-card__thumb"
-                    src="../assets/images/demos/inst-salud.jpg"
+                    src="../assets/images/demos/inst-salud.webp"
                     alt="Sitio institucional profesional adaptable"
                     loading="lazy"
                     decoding="async"
@@ -273,19 +253,19 @@
                   <span>03 / AUTOMATIZACIÓN E IA</span>
                   <span>SIN TECNICISMOS</span>
                 </div>
-                <h2 class="demo-card__title" style="font-size: var(--text-2xl)">
+                <h2 class="demo-card__title demo-card__title--lg">
                   Asistente de WhatsApp y Tareas Automáticas
                 </h2>
                 <p class="demo-card__desc">
                   Simulador limpio de WhatsApp que arranca desde cero en cada visita, junto a 3
                   flujos cotidianos explicados en lenguaje simple.
                 </p>
-                <ul class="demo-card__features" style="margin-top: 1.15rem">
+                <ul class="demo-card__features demo-card__features--spaced">
                   <li>Chat realista con lista de precios, presupuestos y derivación humana</li>
                   <li>Explicación clara paso a paso de qué resolvió el asistente</li>
                   <li>3 automatizaciones editables con ahorro semanal estimado</li>
                 </ul>
-                <div style="margin-top: 1.4rem">
+                <div class="demo-card__cta">
                   <a class="btn btn--primary" href="ia-automatizacion.html">
                     <span>Abrir Suite de IA y Flujos</span>
                     <span aria-hidden="true">&#8594;</span>
@@ -293,14 +273,13 @@
                 </div>
               </div>
 
-              <figure class="media-frame" style="border: 1px solid var(--hairline-on-dark-strong); padding: 0.5rem; background-color: var(--color-petrol-950)">
+              <figure class="media-frame media-frame--dark">
                 <img
                   class="demo-card__thumb"
-                  src="../assets/images/pillar-automation.jpg"
-                  alt="Automatización de procesos operativos"
+                  src="../assets/images/pillar-automation.webp"
+                  alt="Notebook, teléfono y libreta sobre una mesa de madera"
                   loading="lazy"
                   decoding="async"
-                  style="aspect-ratio: 16 / 10"
                 />
               </figure>
             </div>
@@ -311,7 +290,7 @@
 
     <footer class="site-footer">
       <div class="container">
-        <div class="site-footer__bottom" style="padding-top: 0">
+        <div class="site-footer__bottom site-footer__bottom--only">
           <span>TALVEN / ASESORÍA Y ARQUITECTURA IT — ENTORNOS DE PRUEBA</span>
           <span>ENTORNOS INTERACTIVOS DE DEMOSTRACIÓN.</span>
         </div>

@@ -19,72 +19,35 @@
   padding-inline: clamp(1rem, 3vw, 2.5rem);
 }
 
-.rubro-switcher {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.28rem 0.45rem 0.28rem 0.7rem;
-  background-color: var(--color-petrol-900);
-  border: 1px solid var(--color-sand-400);
-  border-radius: var(--radius-xs);
-}
-
-.rubro-switcher__label {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-sand-400);
-  white-space: nowrap;
-}
-
-.rubro-switcher__select {
-  background-color: var(--color-petrol-950);
-  max-width: 245px;
-  color: var(--color-paper-100);
-  border: 1px solid var(--hairline-on-dark-strong);
-  border-radius: var(--radius-xs);
-  padding: 0.34rem 0.65rem;
-  font-family: var(--font-body);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.rubro-switcher__select:focus {
-  outline: 2px solid var(--color-sand-400);
-  outline-offset: 1px;
-}
-
 /* Tokens base y 4 paletas profesionales */
 .site-stage {
   --in-bg: #ffffff;
   --in-surface: #ffffff;
-  --in-surface-alt: #f4f7fa;
-  --in-brand: #0f2942;
-  --in-brand-hover: #173c5f;
-  --in-brand-soft: rgba(15, 41, 66, 0.08);
-  --in-accent: #0d7a72;
-  --in-ink: #0f172a;
-  --in-ink-muted: #475569;
-  --in-ink-subtle: #64748b;
+  --in-surface-alt: #f8f5ef;
+  --in-brand: #12354e;
+  --in-brand-hover: #1d4b6c;
+  --in-brand-soft: rgba(18, 53, 78, 0.08);
+  --in-accent: #94540f;
+  --in-ink: #10222f;
+  --in-ink-muted: #465663;
+  --in-ink-subtle: #5f6d78;
   --in-on-brand: #ffffff;
-  --in-border: rgba(15, 41, 66, 0.12);
-  --in-border-strong: rgba(15, 41, 66, 0.28);
+  --in-border: rgba(18, 53, 78, 0.12);
+  --in-border-strong: rgba(18, 53, 78, 0.28);
   --in-font-display: 'Plus Jakarta Sans', -apple-system, sans-serif;
   --in-font-body: 'Inter', -apple-system, sans-serif;
   --in-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --in-radius: 10px;
   --in-btn-radius: 8px;
-  --in-shadow: 0 4px 18px rgba(15, 41, 66, 0.05);
-  --in-shadow-hover: 0 14px 32px rgba(15, 41, 66, 0.1);
+  --in-shadow: 0 4px 18px rgba(18, 53, 78, 0.05);
+  --in-shadow-hover: 0 14px 32px rgba(18, 53, 78, 0.1);
   --in-nav-bg: rgba(255, 255, 255, 0.94);
-  --in-nav-ink: #0f2942;
-  --in-nav-muted: #475569;
-  --in-output-bg: #0f2942;
-  --in-output-ink: #f8fafc;
-  --in-output-accent: #7be3d9;
-  --in-progress-bg: #0f2942;
+  --in-nav-ink: #12354e;
+  --in-nav-muted: #465663;
+  --in-output-bg: #12354e;
+  --in-output-ink: #fdfaf5;
+  --in-output-accent: #eea78c;
+  --in-progress-bg: #12354e;
 
   background-color: var(--in-bg);
   color: var(--in-ink);
@@ -102,114 +65,114 @@
 .site-stage[data-theme='contable'] {
   --in-bg: #ffffff;
   --in-surface: #ffffff;
-  --in-surface-alt: #f4f7fa;
-  --in-brand: #0f2942;
-  --in-brand-hover: #173c5f;
-  --in-brand-soft: rgba(15, 41, 66, 0.07);
-  --in-accent: #0c7870;
-  --in-ink: #0f172a;
-  --in-ink-muted: #475569;
-  --in-ink-subtle: #64748b;
+  --in-surface-alt: #f8f5ef;
+  --in-brand: #12354e;
+  --in-brand-hover: #1d4b6c;
+  --in-brand-soft: rgba(18, 53, 78, 0.07);
+  --in-accent: #94540f;
+  --in-ink: #10222f;
+  --in-ink-muted: #465663;
+  --in-ink-subtle: #5f6d78;
   --in-on-brand: #ffffff;
-  --in-border: rgba(15, 41, 66, 0.12);
-  --in-border-strong: rgba(15, 41, 66, 0.28);
+  --in-border: rgba(18, 53, 78, 0.12);
+  --in-border-strong: rgba(18, 53, 78, 0.28);
   --in-font-display: 'Plus Jakarta Sans', -apple-system, sans-serif;
   --in-radius: 8px;
   --in-btn-radius: 6px;
   --in-nav-bg: rgba(255, 255, 255, 0.95);
-  --in-nav-ink: #0f2942;
-  --in-nav-muted: #475569;
-  --in-output-bg: #0f2942;
-  --in-output-ink: #f8fafc;
-  --in-output-accent: #7be3d9;
-  --in-progress-bg: #0f2942;
+  --in-nav-ink: #12354e;
+  --in-nav-muted: #465663;
+  --in-output-bg: #12354e;
+  --in-output-ink: #fdfaf5;
+  --in-output-accent: #eea78c;
+  --in-progress-bg: #12354e;
 }
 
 /* 2. Salud — Centro Dental Alvear: Clínica luminosa blanca y menta suave */
 .site-stage[data-theme='salud'] {
   --in-bg: #ffffff;
   --in-surface: #ffffff;
-  --in-surface-alt: #eff8f7;
-  --in-brand: #126a73;
-  --in-brand-hover: #0c5259;
-  --in-brand-soft: rgba(18, 106, 115, 0.09);
-  --in-accent: #18828c;
-  --in-ink: #102a2e;
-  --in-ink-muted: #426065;
-  --in-ink-subtle: #648287;
+  --in-surface-alt: #eaf6f6;
+  --in-brand: #00756d;
+  --in-brand-hover: #005a54;
+  --in-brand-soft: rgba(0, 117, 109, 0.09);
+  --in-accent: #007a6a;
+  --in-ink: #0d2b29;
+  --in-ink-muted: #3c5c59;
+  --in-ink-subtle: #58736f;
   --in-on-brand: #ffffff;
-  --in-border: rgba(18, 106, 115, 0.13);
-  --in-border-strong: rgba(18, 106, 115, 0.28);
+  --in-border: rgba(0, 117, 109, 0.13);
+  --in-border-strong: rgba(0, 117, 109, 0.28);
   --in-font-display: 'Plus Jakarta Sans', -apple-system, sans-serif;
   --in-radius: 22px;
   --in-btn-radius: 999px;
-  --in-shadow: 0 6px 24px rgba(18, 106, 115, 0.06);
-  --in-shadow-hover: 0 16px 36px rgba(18, 106, 115, 0.12);
+  --in-shadow: 0 6px 24px rgba(0, 117, 109, 0.06);
+  --in-shadow-hover: 0 16px 36px rgba(0, 117, 109, 0.12);
   --in-nav-bg: rgba(255, 255, 255, 0.95);
-  --in-nav-ink: #102a2e;
-  --in-nav-muted: #426065;
-  --in-output-bg: #126a73;
+  --in-nav-ink: #0d2b29;
+  --in-nav-muted: #3c5c59;
+  --in-output-bg: #00756d;
   --in-output-ink: #ffffff;
-  --in-output-accent: #b8f1f5;
-  --in-progress-bg: #126a73;
+  --in-output-accent: #d6f0f0;
+  --in-progress-bg: #00756d;
 }
 
 /* 3. Arquitectura — Méndez + Obra: Hormigón cálido y carbón, reglas 0px */
 .site-stage[data-theme='arquitectura'] {
-  --in-bg: #f4f1ec;
-  --in-surface: #fbf9f5;
-  --in-surface-alt: #e9e4db;
-  --in-brand: #171615;
-  --in-brand-hover: #302e2c;
-  --in-brand-soft: rgba(23, 22, 21, 0.07);
-  --in-accent: #b24e2f;
-  --in-ink: #171615;
-  --in-ink-muted: #524d47;
-  --in-ink-subtle: #746d65;
-  --in-on-brand: #f4f1ec;
-  --in-border: rgba(23, 22, 21, 0.16);
-  --in-border-strong: rgba(23, 22, 21, 0.38);
+  --in-bg: #f2f4f4;
+  --in-surface: #fafbfb;
+  --in-surface-alt: #dfe4e5;
+  --in-brand: #111314;
+  --in-brand-hover: #2c3032;
+  --in-brand-soft: rgba(17, 19, 20, 0.07);
+  --in-accent: #b0360f;
+  --in-ink: #111314;
+  --in-ink-muted: #474d4f;
+  --in-ink-subtle: #586062;
+  --in-on-brand: #f2f4f4;
+  --in-border: rgba(17, 19, 20, 0.16);
+  --in-border-strong: rgba(17, 19, 20, 0.38);
   --in-font-display: 'Newsreader', Georgia, serif;
   --in-radius: 0px;
   --in-btn-radius: 0px;
   --in-shadow: none;
-  --in-shadow-hover: 0 14px 32px rgba(23, 22, 21, 0.09);
-  --in-nav-bg: rgba(23, 22, 21, 0.96);
-  --in-nav-ink: #f4f1ec;
-  --in-nav-muted: #c9c2b8;
-  --in-output-bg: #171615;
-  --in-output-ink: #f4f1ec;
-  --in-output-accent: #e49c84;
-  --in-progress-bg: #171615;
+  --in-shadow-hover: 0 14px 32px rgba(17, 19, 20, 0.09);
+  --in-nav-bg: rgba(17, 19, 20, 0.96);
+  --in-nav-ink: #f2f4f4;
+  --in-nav-muted: #b6bfc1;
+  --in-output-bg: #111314;
+  --in-output-ink: #f2f4f4;
+  --in-output-accent: #f58a66;
+  --in-progress-bg: #111314;
 }
 
 /* 4. Jurídico — Ríos & Socios: Editorial clásico en marfil y borgoña */
 .site-stage[data-theme='juridico'] {
-  --in-bg: #fbf9f5;
+  --in-bg: #fbf8f3;
   --in-surface: #ffffff;
-  --in-surface-alt: #f3eee6;
-  --in-brand: #3e1922;
-  --in-brand-hover: #582330;
-  --in-brand-soft: rgba(62, 25, 34, 0.08);
-  --in-accent: #7a2e40;
-  --in-ink: #221518;
-  --in-ink-muted: #564247;
-  --in-ink-subtle: #786369;
-  --in-on-brand: #fbf9f5;
-  --in-border: rgba(62, 25, 34, 0.15);
-  --in-border-strong: rgba(62, 25, 34, 0.34);
+  --in-surface-alt: #f0e9e0;
+  --in-brand: #5c2a37;
+  --in-brand-hover: #7a4456;
+  --in-brand-soft: rgba(92, 42, 55, 0.08);
+  --in-accent: #a03c31;
+  --in-ink: #2a1a1d;
+  --in-ink-muted: #594549;
+  --in-ink-subtle: #756268;
+  --in-on-brand: #fbf8f3;
+  --in-border: rgba(92, 42, 55, 0.15);
+  --in-border-strong: rgba(92, 42, 55, 0.34);
   --in-font-display: 'Newsreader', Georgia, serif;
   --in-radius: 4px;
   --in-btn-radius: 3px;
-  --in-shadow: 0 4px 16px rgba(62, 25, 34, 0.05);
-  --in-shadow-hover: 0 12px 28px rgba(62, 25, 34, 0.1);
-  --in-nav-bg: rgba(251, 249, 245, 0.96);
-  --in-nav-ink: #3e1922;
-  --in-nav-muted: #564247;
-  --in-output-bg: #3e1922;
-  --in-output-ink: #fbf9f5;
-  --in-output-accent: #e8cfa3;
-  --in-progress-bg: #3e1922;
+  --in-shadow: 0 4px 16px rgba(92, 42, 55, 0.05);
+  --in-shadow-hover: 0 12px 28px rgba(92, 42, 55, 0.1);
+  --in-nav-bg: rgba(251, 248, 243, 0.96);
+  --in-nav-ink: #5c2a37;
+  --in-nav-muted: #594549;
+  --in-output-bg: #5c2a37;
+  --in-output-ink: #fbf8f3;
+  --in-output-accent: #dccbb4;
+  --in-progress-bg: #5c2a37;
 }
 
 .site-stage h1,
@@ -268,8 +231,8 @@
 }
 
 .site-stage[data-theme='arquitectura'] .inst-brand__mark {
-  background-color: #f4f1ec;
-  color: #171615;
+  background-color: #f2f4f4;
+  color: #111314;
 }
 
 .inst-brand__name {
@@ -305,9 +268,9 @@
 }
 
 .site-stage[data-theme='arquitectura'] .inst-subnav .inst-btn--brand {
-  background-color: #f4f1ec;
-  border-color: #f4f1ec;
-  color: #171615;
+  background-color: #f2f4f4;
+  border-color: #f2f4f4;
+  color: #111314;
 }
 
 .site-stage[data-theme='arquitectura'] .inst-subnav .inst-btn--brand:hover {
@@ -585,7 +548,7 @@
 }
 
 .site-stage[data-theme='arquitectura'] .trust-strip {
-  border-top: 1px solid #171615;
+  border-top: 1px solid #111314;
   border-bottom: 1px solid var(--in-border-strong);
 }
 
@@ -744,7 +707,7 @@
 }
 
 .swiss-svc-row:hover {
-  background-color: rgba(15, 41, 66, 0.02);
+  background-color: rgba(18, 53, 78, 0.02);
 }
 
 .swiss-svc-row__meta {
@@ -876,7 +839,7 @@
 
 /* C. ARQUITECTURA — Filas horizontales alternadas 01 / 02 / 03 / 04 */
 .services-arch {
-  border-top: 1px solid #171615;
+  border-top: 1px solid #111314;
 }
 
 .arch-svc-row {
@@ -890,8 +853,8 @@
 }
 
 .arch-svc-row--dark {
-  background-color: #171615;
-  color: #f4f1ec;
+  background-color: #111314;
+  color: #f2f4f4;
 }
 
 .arch-svc-row__num {
@@ -917,7 +880,7 @@
 
 .arch-svc-row--dark .arch-svc-row__desc,
 .arch-svc-row--dark .svc-list-bullets {
-  color: #d2cbc1;
+  color: #c6cdce;
 }
 
 .arch-svc-row__actions {
@@ -925,9 +888,9 @@
 }
 
 .arch-svc-row--dark .inst-btn--brand {
-  background-color: #f4f1ec;
-  border-color: #f4f1ec;
-  color: #171615;
+  background-color: #f2f4f4;
+  border-color: #f2f4f4;
+  color: #111314;
 }
 
 .arch-svc-row--dark .inst-btn--brand:hover {
@@ -935,12 +898,12 @@
 }
 
 .arch-svc-row--dark .inst-btn--outline {
-  border-color: rgba(244, 241, 236, 0.45);
-  color: #f4f1ec;
+  border-color: rgba(242, 244, 244, 0.45);
+  color: #f2f4f4;
 }
 
 .arch-svc-row--dark .inst-btn--outline:hover {
-  background-color: rgba(244, 241, 236, 0.12);
+  background-color: rgba(242, 244, 244, 0.12);
   border-color: #ffffff;
 }
 
@@ -1202,11 +1165,11 @@
   width: 100%;
   background-color: #ffffff;
   border-color: #ffffff;
-  color: #0f172a;
+  color: #10222f;
 }
 
 .estimator-output .inst-btn--accent:hover {
-  background-color: #eef2f7;
+  background-color: #f1ece3;
 }
 
 /* Asistente animado de reserva en 3 pasos */
@@ -1492,9 +1455,9 @@
 .form-feedback {
   padding: 0.72rem 0.95rem;
   border-radius: var(--in-btn-radius);
-  background-color: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
+  background-color: #faebec;
+  border: 1px solid #ecc1c5;
+  color: #8f2430;
   font-size: 0.84rem;
 }
 
@@ -1680,7 +1643,7 @@
   .arch-svc-row,
   .estimator-grid,
   .booking-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .swiss-svc-row__actions {
@@ -1696,7 +1659,7 @@
   .wizard-cards-grid,
   .form-grid-two,
   .editorial-svc-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .date-strip,
@@ -1722,5 +1685,12 @@
   .wizard-stepper__fill,
   .inst-btn {
     transition: none !important;
+  }
+}
+
+/* La barra de prueba no es fija en celular, así que la navegación se ancla arriba */
+@media (max-width: 680px) {
+  .inst-subnav {
+    top: 0;
   }
 }

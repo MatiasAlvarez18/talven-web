@@ -19,68 +19,32 @@
   padding-inline: clamp(1rem, 3vw, 2.5rem);
 }
 
-.rubro-switcher {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.28rem 0.45rem 0.28rem 0.7rem;
-  background-color: var(--color-petrol-900);
-  border: 1px solid var(--color-sand-400);
-  border-radius: var(--radius-xs);
-}
-
-.rubro-switcher__label {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-sand-400);
-  white-space: nowrap;
-}
-
-.rubro-switcher__select {
-  background-color: var(--color-petrol-950);
-  color: var(--color-paper-100);
-  border: 1px solid var(--hairline-on-dark-strong);
-  border-radius: var(--radius-xs);
-  padding: 0.34rem 0.65rem;
-  font-family: var(--font-body);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.rubro-switcher__select:focus {
-  outline: 2px solid var(--color-sand-400);
-  outline-offset: 1px;
-}
-
 /* Tokens base y 4 sistemas temáticos independientes */
 .site-stage {
-  --st-bg: #f8f4ed;
-  --st-surface: #fffdf9;
-  --st-surface-soft: #efe8dc;
-  --st-nav-bg: rgba(248, 244, 237, 0.94);
-  --st-brand: #9c4428;
-  --st-brand-hover: #7d341d;
-  --st-brand-soft: rgba(156, 68, 40, 0.09);
-  --st-accent: #b87a42;
-  --st-ink: #201815;
-  --st-ink-muted: #5a4c45;
-  --st-ink-subtle: #7c6d65;
-  --st-on-brand: #fffbf7;
-  --st-border: rgba(32, 24, 21, 0.12);
-  --st-border-strong: rgba(32, 24, 21, 0.26);
+  --st-bg: #fbf5e6;
+  --st-surface: #fffdf7;
+  --st-surface-soft: #f4e8ca;
+  --st-nav-bg: rgba(251, 245, 230, 0.94);
+  --st-brand: #ae5224;
+  --st-brand-hover: #8b3f19;
+  --st-brand-soft: rgba(174, 82, 36, 0.09);
+  --st-accent: #635a3a;
+  --st-ink: #0f2830;
+  --st-ink-muted: #41555b;
+  --st-ink-subtle: #54656a;
+  --st-on-brand: #fffaf0;
+  --st-border: rgba(15, 40, 48, 0.12);
+  --st-border-strong: rgba(15, 40, 48, 0.26);
   --st-font-display: 'Newsreader', Georgia, serif;
   --st-font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --st-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --st-radius: 12px;
   --st-media-radius: 10px;
   --st-btn-radius: 999px;
-  --st-shadow-card: 0 2px 12px rgba(32, 24, 21, 0.04);
-  --st-shadow-hover: 0 14px 32px rgba(32, 24, 21, 0.1);
-  --st-progress-bg: #9c4428;
-  --st-drawer-bg: #fffdf9;
+  --st-shadow-card: 0 2px 12px rgba(15, 40, 48, 0.04);
+  --st-shadow-hover: 0 14px 32px rgba(15, 40, 48, 0.1);
+  --st-progress-bg: #ae5224;
+  --st-drawer-bg: #fffdf7;
   --st-drawer-overlay: rgba(20, 14, 11, 0.52);
   --st-ok-bg: #e7f3eb;
   --st-ok-ink: #1b4d2f;
@@ -100,108 +64,109 @@
 
 /* 1. Hogar — Casa Sur: Editorial cálido en lino y terracota */
 .site-stage[data-theme='hogar'] {
-  --st-bg: #f8f4ed;
-  --st-surface: #fffdf9;
-  --st-surface-soft: #efe8dc;
-  --st-nav-bg: rgba(248, 244, 237, 0.94);
-  --st-brand: #9c4428;
-  --st-brand-hover: #7d341d;
-  --st-brand-soft: rgba(156, 68, 40, 0.09);
-  --st-accent: #b87a42;
-  --st-ink: #201815;
-  --st-ink-muted: #5a4c45;
-  --st-ink-subtle: #7c6d65;
-  --st-on-brand: #fffbf7;
-  --st-border: rgba(32, 24, 21, 0.12);
-  --st-border-strong: rgba(32, 24, 21, 0.26);
+  --st-bg: #fbf5e6;
+  --st-surface: #fffdf7;
+  --st-surface-soft: #f4e8ca;
+  --st-nav-bg: rgba(251, 245, 230, 0.94);
+  --st-brand: #ae5224;
+  --st-brand-hover: #8b3f19;
+  --st-brand-soft: rgba(174, 82, 36, 0.09);
+  --st-accent: #635a3a;
+  --st-ink: #0f2830;
+  --st-ink-muted: #41555b;
+  --st-ink-subtle: #54656a;
+  --st-on-brand: #fffaf0;
+  --st-border: rgba(15, 40, 48, 0.12);
+  --st-border-strong: rgba(15, 40, 48, 0.26);
   --st-font-display: 'Newsreader', Georgia, serif;
   --st-radius: 12px;
   --st-media-radius: 10px;
   --st-btn-radius: 999px;
-  --st-progress-bg: #9c4428;
-  --st-drawer-bg: #fffdf9;
+  --st-progress-bg: #ae5224;
+  --st-drawer-bg: #fffdf7;
 }
 
 /* 2. Indumentaria — Atelier Bruma: Lookbook monocromo, esquinas 0px */
 .site-stage[data-theme='indumentaria'] {
   --st-bg: #ffffff;
   --st-surface: #ffffff;
-  --st-surface-soft: #f4f4f2;
+  --st-surface-soft: #f7f2f4;
   --st-nav-bg: rgba(255, 255, 255, 0.96);
-  --st-brand: #111111;
-  --st-brand-hover: #2d2d2d;
-  --st-brand-soft: rgba(17, 17, 17, 0.06);
-  --st-accent: #111111;
-  --st-ink: #111111;
-  --st-ink-muted: #4c4c4a;
-  --st-ink-subtle: #737370;
+  --st-brand: #111314;
+  --st-brand-hover: #713b4c;
+  --st-brand-soft: rgba(17, 19, 20, 0.06);
+  --st-accent: #713b4c;
+  --st-ink: #111314;
+  --st-ink-muted: #4d4548;
+  --st-ink-subtle: #6f6669;
   --st-on-brand: #ffffff;
-  --st-border: rgba(17, 17, 17, 0.14);
-  --st-border-strong: rgba(17, 17, 17, 0.36);
+  --st-border: rgba(17, 19, 20, 0.14);
+  --st-border-strong: rgba(17, 19, 20, 0.36);
   --st-font-display: 'Plus Jakarta Sans', -apple-system, sans-serif;
   --st-radius: 0px;
   --st-media-radius: 0px;
   --st-btn-radius: 0px;
   --st-shadow-card: none;
   --st-shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.07);
-  --st-progress-bg: #111111;
+  --st-progress-bg: #111314;
   --st-drawer-bg: #ffffff;
 }
 
 /* 3. Gastronomía — Almacén del Molino: Mercado artesanal cálido */
 .site-stage[data-theme='gastronomia'] {
-  --st-bg: #f6efe2;
-  --st-surface: #fffdf8;
-  --st-surface-soft: #ede3cf;
-  --st-nav-bg: rgba(246, 239, 226, 0.95);
-  --st-brand: #1e3a2b;
-  --st-brand-hover: #14281d;
-  --st-brand-soft: rgba(30, 58, 43, 0.09);
-  --st-accent: #a85d17;
-  --st-ink: #1a2720;
-  --st-ink-muted: #47584e;
-  --st-ink-subtle: #697970;
-  --st-on-brand: #fcf8ef;
-  --st-border: rgba(30, 58, 43, 0.13);
-  --st-border-strong: rgba(30, 58, 43, 0.28);
+  --st-bg: #fbf7e2;
+  --st-surface: #fffef8;
+  --st-surface-soft: #f5ecc2;
+  --st-nav-bg: rgba(251, 247, 226, 0.95);
+  --st-brand: #437742;
+  --st-brand-hover: #335e33;
+  --st-brand-soft: rgba(67, 119, 66, 0.09);
+  --st-accent: #a93a45;
+  --st-ink: #24301c;
+  --st-ink-muted: #4c5838;
+  --st-ink-subtle: #5d6746;
+  --st-on-brand: #fffdf2;
+  --st-border: rgba(67, 119, 66, 0.13);
+  --st-border-strong: rgba(67, 119, 66, 0.28);
   --st-font-display: 'Newsreader', Georgia, serif;
   --st-radius: 14px;
   --st-media-radius: 10px;
   --st-btn-radius: 999px;
-  --st-shadow-card: 0 2px 10px rgba(30, 58, 43, 0.05);
-  --st-shadow-hover: 0 10px 24px rgba(30, 58, 43, 0.1);
-  --st-progress-bg: #1e3a2b;
-  --st-drawer-bg: #fffdf8;
+  --st-shadow-card: 0 2px 10px rgba(67, 119, 66, 0.05);
+  --st-shadow-hover: 0 10px 24px rgba(67, 119, 66, 0.1);
+  --st-progress-bg: #437742;
+  --st-drawer-bg: #fffef8;
 }
 
 /* 4. Tecnología — Núcleo Audio & Setup: Hardware dark mode sobrio */
 .site-stage[data-theme='tecnologia'] {
-  --st-bg: #0d1017;
-  --st-surface: #141822;
-  --st-surface-soft: #1b2130;
-  --st-nav-bg: rgba(13, 16, 23, 0.92);
-  --st-brand: #2563eb;
-  --st-brand-hover: #1d4ed8;
-  --st-brand-soft: rgba(37, 99, 235, 0.16);
-  --st-accent: #60a5fa;
-  --st-ink: #f1f5f9;
-  --st-ink-muted: #94a3b8;
-  --st-ink-subtle: #64748b;
+  --focus-ring: #fdc57e;
+  --st-bg: #111314;
+  --st-surface: #1a1d20;
+  --st-surface-soft: #24282d;
+  --st-nav-bg: rgba(17, 19, 20, 0.92);
+  --st-brand: #2f61b8;
+  --st-brand-hover: #264f98;
+  --st-brand-soft: rgba(47, 97, 184, 0.16);
+  --st-accent: #fdc57e;
+  --st-ink: #f4f2ee;
+  --st-ink-muted: #b3b0ab;
+  --st-ink-subtle: #a09d98;
   --st-on-brand: #ffffff;
-  --st-border: rgba(148, 163, 184, 0.16);
-  --st-border-strong: rgba(148, 163, 184, 0.34);
+  --st-border: rgba(179, 176, 171, 0.16);
+  --st-border-strong: rgba(179, 176, 171, 0.34);
   --st-font-display: 'Plus Jakarta Sans', -apple-system, sans-serif;
   --st-radius: 10px;
   --st-media-radius: 8px;
   --st-btn-radius: 8px;
   --st-shadow-card: 0 4px 18px rgba(0, 0, 0, 0.28);
   --st-shadow-hover: 0 16px 36px rgba(0, 0, 0, 0.45);
-  --st-progress-bg: #3b82f6;
-  --st-drawer-bg: #11151f;
+  --st-progress-bg: #fdc57e;
+  --st-drawer-bg: #16191b;
   --st-drawer-overlay: rgba(3, 6, 11, 0.74);
-  --st-ok-bg: rgba(16, 185, 129, 0.14);
-  --st-ok-ink: #6ee7b7;
-  --st-ok-border: rgba(16, 185, 129, 0.34);
+  --st-ok-bg: rgba(150, 209, 170, 0.14);
+  --st-ok-ink: #a9ddba;
+  --st-ok-border: rgba(150, 209, 170, 0.34);
 }
 
 .site-stage h1,
@@ -526,8 +491,8 @@
 }
 
 .site-stage[data-theme='tecnologia'] .store-btn--accent {
-  background-color: #16a34a;
-  border-color: #16a34a;
+  background-color: #35713f;
+  border-color: #35713f;
   color: #ffffff;
 }
 
@@ -660,7 +625,7 @@
 .site-stage[data-theme='hogar'] .store-hero__media {
   display: flex;
   flex-direction: column;
-  box-shadow: 0 18px 40px rgba(32, 24, 21, 0.08);
+  box-shadow: 0 18px 40px rgba(15, 40, 48, 0.08);
 }
 
 .site-stage[data-theme='hogar'] .store-hero__photo {
@@ -674,9 +639,9 @@
   display: flex;
   align-items: flex-end;
   overflow: hidden;
-  background-color: #141414;
+  background-color: #111314;
   color: #ffffff;
-  border-bottom: 1px solid #111111;
+  border-bottom: 1px solid #111314;
 }
 
 .site-stage[data-theme='indumentaria'] .store-hero__layout {
@@ -729,14 +694,14 @@
 .site-stage[data-theme='indumentaria'] .store-hero__actions .store-btn--primary {
   background-color: #ffffff;
   border-color: #ffffff;
-  color: #111111;
+  color: #111314;
   text-transform: uppercase;
   letter-spacing: 0.09em;
   font-size: 0.78rem;
 }
 
 .site-stage[data-theme='indumentaria'] .store-hero__actions .store-btn--primary:hover {
-  background-color: #ececea;
+  background-color: #efe8eb;
 }
 
 .site-stage[data-theme='indumentaria'] .store-hero__actions .store-btn--outline {
@@ -824,7 +789,7 @@
 
 /* FORMATO 4 — TECNOLOGÍA (Núcleo Audio & Setup): Dark-Mode Hardware Spotlight */
 .site-stage[data-theme='tecnologia'] .store-hero {
-  background-color: #0d1017;
+  background-color: #111314;
   padding-block: clamp(2.25rem, 4.2vw, 3.5rem);
 }
 
@@ -842,11 +807,11 @@
 .site-stage[data-theme='tecnologia'] .store-hero__title {
   font-weight: 700;
   letter-spacing: -0.035em;
-  color: #f8fafc;
+  color: #f4f2ee;
 }
 
 .site-stage[data-theme='tecnologia'] .store-hero__media {
-  background-color: #141822;
+  background-color: #1a1d20;
   border-color: var(--st-border-strong);
 }
 
@@ -855,8 +820,8 @@
 }
 
 .site-stage[data-theme='tecnologia'] .store-hero__caption {
-  background-color: #141822;
-  color: #94a3b8;
+  background-color: #1a1d20;
+  color: #b3b0ab;
   border-top-color: var(--st-border);
 }
 
@@ -866,12 +831,12 @@
   gap: 0.75rem;
   margin-top: 1.75rem;
   padding: 0.9rem 1rem;
-  background-color: #141822;
+  background-color: #1a1d20;
   border: 1px solid var(--st-border);
   border-radius: var(--st-media-radius);
   font-family: var(--st-font-mono);
   font-size: 0.72rem;
-  color: #cbd5e1;
+  color: #cfccc6;
 }
 
 /* Barra de filtros y ordenamiento */
@@ -1111,7 +1076,7 @@
   font-size: 0.68rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #f3d29b;
+  color: #f5ecc2;
 }
 
 .weekly-card__title {
@@ -1123,7 +1088,7 @@
 .weekly-card__desc {
   font-size: 0.86rem;
   line-height: 1.55;
-  color: rgba(252, 248, 239, 0.86);
+  color: rgba(255, 253, 242, 0.86);
 }
 
 .weekly-card__footer {
@@ -1142,9 +1107,9 @@
 }
 
 .weekly-card .store-btn--primary {
-  background-color: #f3d29b;
-  border-color: #f3d29b;
-  color: #1a2720;
+  background-color: #f5ecc2;
+  border-color: #f5ecc2;
+  color: #24301c;
 }
 
 .weekly-card .store-btn--primary:hover {
@@ -1153,8 +1118,8 @@
 }
 
 .weekly-card .store-btn--outline {
-  border-color: rgba(252, 248, 239, 0.45);
-  color: #fcf8ef;
+  border-color: rgba(255, 253, 242, 0.45);
+  color: #fffdf2;
 }
 
 .weekly-card .store-btn--outline:hover {
@@ -1183,7 +1148,7 @@
 
 /* Gastronomía: filas horizontales estilo carta de almacén/panadería */
 .site-stage[data-theme='gastronomia'] .product-grid {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.85rem;
 }
 
@@ -1268,7 +1233,7 @@
 .product-card__tag {
   padding: 0.24rem 0.6rem;
   background-color: rgba(255, 255, 255, 0.92);
-  color: #181818;
+  color: #111314;
   border-radius: var(--st-btn-radius);
   font-family: var(--st-font-mono);
   font-size: 0.66rem;
@@ -1278,9 +1243,9 @@
 }
 
 .site-stage[data-theme='tecnologia'] .product-card__tag {
-  background-color: rgba(13, 16, 23, 0.86);
-  color: #e2e8f0;
-  border: 1px solid rgba(148, 163, 184, 0.25);
+  background-color: rgba(17, 19, 20, 0.86);
+  color: #e6e3dd;
+  border: 1px solid rgba(179, 176, 171, 0.25);
 }
 
 .product-card__in-cart {
@@ -1340,19 +1305,19 @@
 }
 
 .quickbar-btn--add.is-added {
-  background-color: #166534;
+  background-color: #2c6136;
   color: #ffffff;
 }
 
 .quickbar-btn--detail {
   background-color: rgba(255, 255, 255, 0.94);
-  color: #141414;
+  color: #111314;
 }
 
 .site-stage[data-theme='tecnologia'] .quickbar-btn--detail {
-  background-color: rgba(20, 24, 34, 0.94);
-  color: #f1f5f9;
-  border: 1px solid rgba(148, 163, 184, 0.26);
+  background-color: rgba(26, 29, 32, 0.94);
+  color: #f4f2ee;
+  border: 1px solid rgba(179, 176, 171, 0.26);
 }
 
 .product-card__body {
@@ -1633,12 +1598,16 @@
   display: flex;
   flex-direction: column;
   transform: translateX(100%);
-  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* Cerrado queda fuera del teclado y sin sombra visible en el borde de la página */
+  visibility: hidden;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 300ms;
   box-shadow: -16px 0 42px rgba(0, 0, 0, 0.22);
 }
 
 .cart-drawer.is-open {
   transform: translateX(0);
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 .cart-drawer__head {
@@ -2109,7 +2078,7 @@
   .site-stage[data-theme='gastronomia'] .catalog-layout,
   .weekly-card,
   .site-modal {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .site-stage[data-theme='gastronomia'] .store-hero__media {
@@ -2156,12 +2125,12 @@
   }
 
   .site-stage[data-theme='tecnologia'] .store-hero__highlights {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .site-stage[data-theme='hogar'] .product-grid,
   .site-stage[data-theme='tecnologia'] .product-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .menu-row {
@@ -2214,5 +2183,12 @@
   .nav-search,
   .shipping-meter__fill {
     transition: none !important;
+  }
+}
+
+/* La barra de prueba no es fija en celular, así que la navegación se ancla arriba */
+@media (max-width: 680px) {
+  .store-nav {
+    top: 0;
   }
 }
