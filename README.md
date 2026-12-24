@@ -2,79 +2,70 @@
 
 Sitio institucional estático, modular y sin dependencias de compilación para **TALVEN — Asesoría y Arquitectura IT**, acompañado de un portal de entornos interactivos de prueba para los tres pilares de servicio.
 
-## Estructura escalable
+## Cómo está organizado
+
+HTML, CSS y JavaScript nativos: sin framework, sin paso de compilación y sin dependencias.
+Cada página carga sus hojas de estilo y un único módulo de entrada.
 
 ```text
 talven-web/
-├── index.html                   # Landing principal, evaluador de alcance y acceso a pruebas
-├── robots.txt                   # Directivas de indexación
-├── sitemap.xml                  # Mapa del sitio para buscadores
-├── demos/
-│   ├── index.html               # Portal central de entornos interactivos
-│   ├── gestion-web.html         # Sistema de Gestión Web (ERP multi-módulo con ABM)
-│   ├── gestion-app.html         # Aplicación de Gestión Operativa / Mostrador (tema claro y oscuro)
-│   ├── web-catalogo.html        # Demo Web 01: Catálogo comercial con 4 formatos según rubro
-│   ├── web-institucional.html   # Demo Web 02: Sitio institucional con 4 formatos, estimador y turnos
-│   └── ia-automatizacion.html   # Suite IA: Asistente WhatsApp (reinicio en cada carga) y flujos
+├── index.html                   # Landing
+├── demos/                       # Portal de pruebas y cinco demos interactivas
 ├── assets/
-│   ├── icons/
-│   │   ├── favicon.svg          # Favicon basado en el arco Torii minimalista
-│   │   └── logo-torii.svg       # Logotipo vectorial independiente
-│   └── images/                  # Fotografías reales optimizadas de productos y espacios
+│   ├── icons/                   # Favicon, logotipo y sprite.svg (íconos reutilizables)
+│   └── images/                  # Fotografías en WebP
 ├── css/
-│   ├── tokens.css               # Paleta, tipografía, espaciado y radios
-│   ├── base.css                 # Reset, tipografía base y accesibilidad
-│   ├── layout.css               # Contenedores, encabezado, menú móvil y pie
-│   ├── components.css           # Botones, etiquetas y acceso directo de WhatsApp
-│   ├── sections.css             # Estilos específicos de la landing principal
-│   ├── motion.css               # Transiciones sobrias y revelación al scroll
-│   ├── demos.css                # Estilos compartidos para el portal y barra de pruebas
-│   └── demos/                   # Hojas de estilo independientes por cada proyecto interactivo
-│       ├── gestion-web.css
-│       ├── gestion-app.css
-│       ├── catalogo.css
-│       ├── institucional.css
-│       └── ia-suite.css
-└── js/
-    ├── config.js                # Datos de contacto y WhatsApp (única fuente de verdad)
-    ├── main.js                  # Inicialización de la landing principal
-    ├── data/
-    │   ├── services.js          # Pilares 01 Gestión, 02 Digital y 03 Automatización
-    │   ├── scope.js             # Evaluador de alcance, matriz Qué hacemos / Qué no y FAQ
-    │   └── process.js           # Metodología en 4 etapas
-    ├── utils/
-    │   └── whatsapp.js          # Generación de enlaces de WhatsApp con contexto
-    ├── components/
-    │   ├── navigation.js        # Menú móvil y seguimiento de sección activa
-    │   ├── servicesShowcase.js  # Renderizado de pilares de servicio
-    │   ├── scopeDiagnostic.js   # Evaluador interactivo de alcance
-    │   └── faqAccordion.js      # Acordeón accesible de preguntas frecuentes
-    └── demos/
-        ├── ui.js                # Utilidades compartidas (escapeHtml, toasts, animación numérica)
-        ├── hub.js               # Inicialización del portal demos/index.html
-        ├── storage.js           # Persistencia local y reinicio seguro de demos
-        ├── presets.js           # 6 rubros adaptables (Ferretería, Indumentaria, Distribuidora, Gastronomía, Repuestos, Perfumería)
-        ├── dataTransfer.js      # Importación CSV/JSON y exportación CSV, Excel, JSON y PDF nativo (Gestión)
-        ├── gestionWeb.js        # Lógica del Sistema de Gestión Web
-        ├── gestionApp.js        # Lógica de la Aplicación de Gestión Operativa con modo claro/oscuro
-        ├── webCatalogo.js       # Catálogo web adaptable a 4 rubros con formato visual propio
-        ├── webInstitucional.js  # Sitio institucional adaptable a 4 rubros profesionales con turnos
-        └── iaSuite.js           # Asistente de WhatsApp con sesión limpia y automatización de tareas
+│   ├── tokens.css               # Colores, tipografía y espaciado: empezar por acá
+│   ├── base.css                 # Reset, foco y accesibilidad
+│   ├── layout.css               # Contenedores, encabezado y pie
+│   ├── components.css           # Botones, encabezados de sección, acceso a WhatsApp
+│   ├── sections.css             # Secciones de la landing
+│   ├── motion.css               # Animaciones
+│   ├── demos.css                # Barra de prueba, tarjetas, tablas y formularios
+│   └── demos/                   # Una hoja por demo, con sus variables al inicio
+├── js/
+│   ├── config.js                # Datos de contacto
+│   ├── main.js                  # Entrada de la landing
+│   ├── components/              # Partes interactivas de la landing
+│   ├── data/                    # Textos de la landing
+│   ├── utils/                   # WhatsApp, formato de moneda, íconos y scroll
+│   └── demos/
+│       ├── hub.js               # Entrada del portal
+│       ├── gestionWeb.js        # Pantallas de Gestión Web
+│       ├── gestionApp.js        # Pantallas de Gestión App
+│       ├── gestionCore.js       # Reglas compartidas por ambas, sin DOM
+│       ├── presets.js           # Datos de ejemplo de los 6 rubros de gestión
+│       ├── dataTransfer.js      # Importación CSV/JSON y exportación CSV, Excel, JSON y PDF
+│       ├── webCatalogo.js       # Tienda adaptable
+│       ├── webInstitucional.js  # Sitio institucional, estimador y turnos
+│       ├── iaSuite.js           # Asistente de WhatsApp y flujos
+│       ├── data/                # Contenido de la tienda, los perfiles y el asistente
+│       ├── storage.js           # Persistencia en localStorage
+│       └── ui.js                # Avisos, animaciones y escape de HTML
+├── tests/                       # Pruebas de reglas, formatos y contraste
+└── docs/PALETA.md               # Origen y uso de los colores
 ```
+
+**Idea central:** los datos (`data/`, `presets.js`) están separados de las reglas
+(`gestionCore.js`) y de las pantallas. Para cambiar un texto o un precio no hace falta tocar la lógica.
 
 ## Cómo actualizar información rápidamente
 
 - **Número de WhatsApp, correo o LinkedIn**: editar `js/config.js` (y actualizar el enlace de respaldo en `index.html`).
 - **Agregar un cuarto pilar de servicio**: sumar un objeto en `js/data/services.js`.
 - **Sumar rubros a los sistemas de gestión**: agregar una entrada en `js/demos/presets.js`.
+- **Cambiar productos de la tienda o servicios institucionales**: editar `js/demos/data/`.
+- **Cambiar colores**: editar `css/tokens.css`; ver `docs/PALETA.md`.
 - **Modificar preguntas del evaluador o FAQ**: editar `js/data/scope.js`.
 
-## Vista previa local
-
-Ejecutar desde esta carpeta:
+## Vista previa y pruebas
 
 ```bash
-python3 -m http.server 8080
+npm start   # http://localhost:8080 (requiere Python 3)
+npm test    # requiere Node 22 o posterior; no instala paquetes
 ```
 
-Luego abrir `http://localhost:8080` en el navegador (y `http://localhost:8080/demos/` para ir directo al portal de pruebas).
+## Flujo de trabajo
+
+Git Flow: cada cambio nace de `develop` en una rama `feat/`, `fix/`, `refactor/`, `style/`,
+`perf/` o `docs/`, vuelve a `develop` con merge `--no-ff` y se publica en `main`.
