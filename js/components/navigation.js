@@ -1,3 +1,5 @@
+import { trapFocus } from '../utils/focusTrap.js';
+
 /**
  * Inicializa la navegación principal, el cajón móvil accesible y el resaltado de sección activa.
  *
@@ -15,12 +17,18 @@ export function initNavigation() {
   const desktopLinks = Array.from(document.querySelectorAll('.site-nav__link[href^="#"]'));
 
   if (toggleBtn && drawer) {
+    let releaseFocus = null;
+
     const setDrawerOpen = (isOpen) => {
       drawer.classList.toggle('is-open', isOpen);
       drawer.setAttribute('aria-hidden', String(!isOpen));
       toggleBtn.setAttribute('aria-expanded', String(isOpen));
       toggleBtn.setAttribute('aria-label', `${isOpen ? 'Cerrar' : 'Abrir'} menú de navegación`);
       document.body.style.overflow = isOpen ? 'hidden' : '';
+
+      // El encabezado queda visible sobre el menú, por eso el foco circula entre ambos.
+      releaseFocus?.();
+      releaseFocus = isOpen ? trapFocus(toggleBtn.closest('header'), drawer) : null;
     };
 
     toggleBtn.addEventListener('click', () => {
