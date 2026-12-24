@@ -198,6 +198,8 @@ export function initScopeDiagnostic() {
 
     renderOptions();
     renderResult();
+    // Al redibujar las opciones se pierde el foco: se devuelve para seguir con el teclado.
+    optionsRoot.querySelector(`[data-scenario-id="${id}"]`)?.focus({ preventScroll: true });
   });
 
   resultRoot.addEventListener('click', (event) => {

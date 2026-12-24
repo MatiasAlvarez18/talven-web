@@ -65,6 +65,77 @@
   flex-wrap: wrap;
 }
 
+/* Selector de rubro en los sistemas de gestión */
+.topbar-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.topbar-select-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-300);
+}
+
+.topbar-select {
+  background-color: var(--color-brand-800);
+  color: var(--color-paper-100);
+  border: 1px solid var(--hairline-on-dark-strong);
+  border-radius: 8px;
+  padding: 0.42rem 0.78rem;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.topbar-select:hover,
+.topbar-select:focus {
+  outline: none;
+  border-color: var(--color-accent-400);
+  background-color: var(--color-brand-700);
+}
+
+/* Selector de rubro en los sitios web */
+.rubro-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.28rem 0.45rem 0.28rem 0.7rem;
+  background-color: var(--color-brand-900);
+  border: 1px solid var(--color-accent-400);
+  border-radius: var(--radius-xs);
+}
+
+.rubro-switcher__label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-accent-400);
+  white-space: nowrap;
+}
+
+.rubro-switcher__select {
+  background-color: var(--color-brand-950);
+  max-width: 245px;
+  color: var(--color-paper-100);
+  border: 1px solid var(--hairline-on-dark-strong);
+  border-radius: var(--radius-xs);
+  padding: 0.34rem 0.65rem;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.rubro-switcher__select:focus {
+  outline: 2px solid var(--color-accent-400);
+  outline-offset: 1px;
+}
+
 /* Hub de demos (página demos/index.html y sección en landing) */
 .demo-hub-grid {
   display: grid;
@@ -166,6 +237,28 @@
   background-color: currentColor;
   flex-shrink: 0;
   transform: translateY(-3px);
+}
+
+.demo-card__title--lg {
+  font-size: var(--text-2xl);
+}
+
+.demo-card__features--spaced {
+  margin-top: 1.15rem;
+}
+
+.demo-card__cta {
+  margin-top: 1.4rem;
+}
+
+.media-frame--dark {
+  padding: 0.5rem;
+  background-color: var(--color-brand-950);
+  border: 1px solid var(--hairline-on-dark-strong);
+}
+
+.media-frame--dark .demo-card__thumb {
+  aspect-ratio: 16 / 10;
 }
 
 /* Controles de formulario sobrios para sistemas ABM e IA */
@@ -670,7 +763,7 @@
   }
 
   .demo-card__wide-inner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .kpi-grid {
@@ -679,7 +772,7 @@
 
   .workspace-shell,
   .desktop-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .desktop-pane--ticket {
@@ -689,11 +782,26 @@
 }
 
 @media (max-width: 680px) {
+  /* En celular la barra ocupa varias filas, así que deja de ser fija para no tapar la demo */
+  .demo-topbar {
+    position: static;
+  }
+
+  .demo-topbar__inner {
+    gap: 0.6rem;
+  }
+
+  .demo-badge,
+  .demo-back + .demo-back,
+  .desktop-titlebar__shortcuts {
+    display: none;
+  }
+
   .demo-hub-grid,
   .demo-hub-grid--two,
   .field-grid,
   .field-grid--three,
   .kpi-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

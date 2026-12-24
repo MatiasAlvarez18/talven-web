@@ -34,6 +34,10 @@
   margin-bottom: clamp(2.5rem, 5vw, 4rem);
 }
 
+.section-header--compact {
+  margin-bottom: 2rem;
+}
+
 .section-header__title {
   margin-top: 0.85rem;
   font-size: var(--text-3xl);
@@ -123,6 +127,16 @@
   font-size: 0.8125rem;
 }
 
+.btn--block {
+  width: 100%;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 /* Enlace textual editorial */
 .text-link {
   display: inline-flex;
@@ -168,7 +182,15 @@
   box-shadow: 0 12px 28px rgba(11, 33, 31, 0.22);
   font-size: var(--text-sm);
   font-weight: 500;
-  transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+  transition: transform var(--transition-fast), background-color var(--transition-fast),
+    border-color var(--transition-fast), opacity var(--transition-fast), visibility var(--transition-fast);
+}
+
+/* Se oculta mientras la portada o el contacto ya muestran su propio botón de WhatsApp */
+.wa-dock.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
 }
 
 .wa-dock:hover {
@@ -186,12 +208,16 @@
 
 @media (max-width: 840px) {
   .section-header {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
   }
 }
 
 @media (max-width: 540px) {
+  .btn {
+    white-space: normal;
+  }
+
   .wa-dock__label {
     display: none;
   }
