@@ -1,4 +1,15 @@
-import { RUBRO_PRESETS, cloneRubroPreset, formatARS } from './presets.js';
+import {
+  PAYMENT_METHODS,
+  createInitialState,
+  ensureValidState,
+  formatTodayIso,
+  generateNextId,
+  getAllCategories,
+  mergeImportedProducts,
+  parseNumericInput,
+  restoreStockFromSale
+} from './gestionCore.js';
+import { RUBRO_PRESETS } from './presets.js';
 import { loadDemoState, saveDemoState, resetDemoState } from './storage.js';
 import {
   importRecordsFromFile,
@@ -9,17 +20,10 @@ import {
   downloadImportTemplate
 } from './dataTransfer.js';
 import { escapeHtml, showToast, animateNumber, formatTimeNow, triggerViewTransition } from './ui.js';
+import { formatARS } from '../utils/format.js';
 import { buildWhatsAppUrl, hydrateStaticWhatsAppLinks } from '../utils/whatsapp.js';
 
 const STORAGE_KEY = 'gestion_web';
-const PAYMENT_METHODS = [
-  'Efectivo',
-  'Transferencia',
-  'Tarjeta débito',
-  'Tarjeta crédito',
-  'Cuenta corriente'
-];
-
 const uiState = {
   activeModule: 'resumen',
   stockSearch: '',
@@ -69,103 +73,12 @@ const COUNTER_FORMATTERS = {
   integer: (val) => String(Math.round(val))
 };
 
-/**
- * Construye el estado inicial completo con todos los rubros preconfigurados.
- *
- * Precondiciones:
- * - `RUBRO_PRESETS` expone las configuraciones de cada rubro disponible.
- *
- * Postcondiciones:
- * - Devuelve un objeto mutable e independiente listo para persistencia local.
- */
-function createInitialState() {
-  const rubros = {};
-  Object.keys(RUBRO_PRESETS).forEach((key) => {
-    rubros[key] = cloneRubroPreset(key);
-  });
-
-  return {
-    activeRubro: 'ferreteria',
-    rubros
-  };
-}
-
-/**
- * Valida y normaliza un estado recuperado de almacenamiento local.
- *
- * Precondiciones:
- * - `candidate` es el objeto deserializado desde `loadDemoState`.
- *
- * Postcondiciones:
- * - Devuelve un estado garantizado con rubro activo válido y todos los rubros inicializados.
- */
-function ensureValidState(candidate) {
-  const fallback = createInitialState();
-  if (!candidate || typeof candidate !== 'object' || !candidate.rubros) {
-    return fallback;
-  }
-
-  const rubros = {};
-  Object.keys(RUBRO_PRESETS).forEach((key) => {
-    const saved = candidate.rubros[key];
-    if (saved && Array.isArray(saved.products) && Array.isArray(saved.contacts) && Array.isArray(saved.sales)) {
-      rubros[key] = saved;
-    } else {
-      rubros[key] = cloneRubroPreset(key);
-    }
-  });
-
-  const activeRubro = RUBRO_PRESETS[candidate.activeRubro] ? candidate.activeRubro : 'ferreteria';
-  return { activeRubro, rubros };
-}
-
 function getCurrentRubro() {
   return appState.rubros[appState.activeRubro];
 }
 
 function persistState() {
   saveDemoState(STORAGE_KEY, appState);
-}
-
-function parseNumericInput(value, fallback = 0) {
-  if (typeof value === 'number' && Number.isFinite(value)) return value;
-  const raw = String(value ?? '').trim();
-  if (!raw) return fallback;
-  const cleaned = raw
-    .replace(/\$/g, '')
-    .replace(/\s+/g, '')
-    .replace(/\.(?=\d{3}(\D|$))/g, '')
-    .replace(',', '.');
-  const parsed = Number(cleaned);
-  return Number.isFinite(parsed) ? parsed : fallback;
-}
-
-function formatTodayIso() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
-function generateNextId(items, prefix, baseNumber) {
-  let maxNum = baseNumber;
-  items.forEach((item) => {
-    const match = String(item.id || '').match(/(\d+)$/);
-    if (match) {
-      const n = Number(match[1]);
-      if (n > maxNum) maxNum = n;
-    }
-  });
-  return `${prefix}-${maxNum + 1}`;
-}
-
-function getAllCategories(rubro) {
-  const set = new Set(rubro.categories || []);
-  rubro.products.forEach((p) => {
-    if (p.categoria) set.add(p.categoria);
-  });
-  return Array.from(set);
 }
 
 function getProductStatus(product) {
@@ -1197,49 +1110,6 @@ function handleCreateSale(event) {
   notify(`Venta ${sale.id} registrada por ${formatARS(total)}. Stock actualizado.`);
 }
 
-/**
- * Intenta restaurar el stock de los artículos asociados a una venta anulada.
- *
- * Precondiciones:
- * - `rubro` es el rubro activo y `sale` es la venta que se va a eliminar.
- *
- * Postcondiciones:
- * - Suma nuevamente las unidades al inventario si encuentra coincidencias exactas o por detalle,
- *   y devuelve la cantidad total de unidades repuestas.
- */
-function restoreStockFromSale(rubro, sale) {
-  let restoredUnits = 0;
-
-  if (Array.isArray(sale.items) && sale.items.length > 0) {
-    sale.items.forEach((item) => {
-      const product = rubro.products.find(
-        (p) => p.id === item.productId || (item.sku && p.sku.toLowerCase() === item.sku.toLowerCase())
-      );
-      if (product && item.cantidad > 0) {
-        product.stock += Number(item.cantidad);
-        restoredUnits += Number(item.cantidad);
-      }
-    });
-    return restoredUnits;
-  }
-
-  const pattern = /([^,]+?)\s*\(x(\d+)\)/gi;
-  let match;
-  while ((match = pattern.exec(sale.detalle || '')) !== null) {
-    const label = match[1].trim().toLowerCase();
-    const qty = parseInt(match[2], 10) || 0;
-    if (!label || qty <= 0) continue;
-    const product = rubro.products.find(
-      (p) => p.nombre.toLowerCase().includes(label) || label.includes(p.nombre.toLowerCase())
-    );
-    if (product) {
-      product.stock += qty;
-      restoredUnits += qty;
-    }
-  }
-  return restoredUnits;
-}
-
 function getFilteredContacts() {
   const rubro = getCurrentRubro();
   const query = uiState.contactsSearch.trim().toLowerCase();
@@ -1653,74 +1523,11 @@ function openConfirmModal(title, message, confirmLabel, onConfirm) {
   });
 }
 
-/**
- * Fusiona registros importados desde CSV o JSON en el catálogo del rubro activo.
- *
- * Precondiciones:
- * - `records` es un arreglo de objetos normalizados provenientes de `importRecordsFromFile`.
- *
- * Postcondiciones:
- * - Actualiza artículos existentes por SKU o crea nuevos artículos, registra categorías nuevas,
- *   persiste en localStorage y devuelve `{ added, updated, skipped }`.
- */
-function mergeImportedProducts(records) {
-  const rubro = getCurrentRubro();
-  let added = 0;
-  let updated = 0;
-  let skipped = 0;
-
-  records.forEach((rec, index) => {
-    const nombre = String(rec.nombre || rec.articulo || rec.producto || rec.descripcion || '').trim();
-    const rawSku = String(rec.sku || rec.codigo || '').trim().toUpperCase();
-    if (!nombre && !rawSku) {
-      skipped += 1;
-      return;
-    }
-
-    const sku = rawSku || `IMP-${String(rubro.products.length + index + 1).padStart(3, '0')}`;
-    const categoria = String(rec.categoria || rec.rubro || 'General').trim() || 'General';
-    const proveedor = String(rec.proveedor || 'Importado desde archivo').trim();
-    const precio = Math.max(0, Math.round(parseNumericInput(rec.precio ?? rec.precio_venta, 0)));
-    const costo = Math.max(0, Math.round(parseNumericInput(rec.costo, Math.round(precio * 0.65))));
-    const stock = Math.max(0, Math.round(parseNumericInput(rec.stock ?? rec.cantidad ?? rec.existencia, 0)));
-    const minimo = Math.max(0, Math.round(parseNumericInput(rec.minimo ?? rec.stock_minimo, 5)));
-
-    if (!rubro.categories.includes(categoria)) {
-      rubro.categories.push(categoria);
-    }
-
-    const existing = rubro.products.find((p) => p.sku.toLowerCase() === sku.toLowerCase());
-    if (existing) {
-      if (nombre) existing.nombre = nombre;
-      existing.categoria = categoria;
-      existing.proveedor = proveedor;
-      if (precio > 0) existing.precio = precio;
-      if (costo > 0) existing.costo = costo;
-      existing.stock = stock;
-      existing.minimo = minimo;
-      uiState.flashProductIds.add(existing.id);
-      updated += 1;
-    } else {
-      const importedId = generateNextId(rubro.products, 'PRD', 500);
-      rubro.products.unshift({
-        id: importedId,
-        sku,
-        nombre: nombre || `Artículo ${sku}`,
-        categoria,
-        proveedor,
-        precio,
-        costo,
-        stock,
-        minimo
-      });
-      uiState.flashProductIds.add(importedId);
-      added += 1;
-    }
-  });
-
-  if (added > 0 || updated > 0) {
-    persistState();
-  }
+/** Importa filas al inventario activo y marca los artículos modificados para resaltarlos. */
+function importProducts(records) {
+  const { added, updated, skipped, changes } = mergeImportedProducts(getCurrentRubro(), records);
+  changes.forEach(({ product }) => uiState.flashProductIds.add(product.id));
+  if (changes.length > 0) persistState();
   return { added, updated, skipped };
 }
 
@@ -1770,7 +1577,7 @@ function openImportModal() {
     resultBox.hidden = true;
     try {
       const { records, format } = await importRecordsFromFile(file);
-      const summary = mergeImportedProducts(records);
+      const summary = importProducts(records);
       resultBox.innerHTML = `
         <strong>Importación ${escapeHtml(format)} completada (${escapeHtml(file.name)}):</strong>
         ${summary.added} agregados, ${summary.updated} actualizados${summary.skipped ? `, ${summary.skipped} omitidos` : ''}.
