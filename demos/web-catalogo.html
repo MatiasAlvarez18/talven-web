@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Casa Sur — Tienda Comercial Adaptable por Rubro | Demo Web TALVEN</title>
-    <meta name="description" content="Entorno interactivo desarrollado por TALVEN: tienda comercial adaptable por rubro con cuatro formatos visuales independientes, catálogo real, carrito deslizable y pedido directo por WhatsApp." />
+    <meta name="description" content="Demo desarrollada por TALVEN: tienda comercial adaptable por rubro con cuatro formatos visuales independientes, catálogo real, carrito deslizable y pedido directo por WhatsApp." />
     <meta name="theme-color" content="#112f2c" />
 
     <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg" />
@@ -22,39 +22,29 @@
   <body>
     <a class="skip-link" href="#catalogo-principal">Ir al catálogo</a>
 
-    <header class="demo-topbar" aria-label="Controles del entorno de prueba TALVEN">
-      <div class="container demo-topbar__inner">
-        <div class="demo-topbar__left">
-          <a class="demo-back" href="index.html">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M10.5 3.5L6 8L10.5 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />
-            </svg>
-            Volver a pruebas
-          </a>
-          <a class="demo-back" href="../index.html">Sitio TALVEN</a>
-          <span class="demo-badge">Demo Web 01 · Tienda Comercial</span>
-        </div>
-
-        <div class="demo-topbar__actions">
-          <div class="rubro-switcher">
-            <label class="rubro-switcher__label" for="rubro-select">Rubro</label>
-            <select id="rubro-select" class="rubro-switcher__select" aria-label="Elegir rubro de ejemplo">
-              <option value="hogar">Casa Sur — Hogar y Mobiliario</option>
-              <option value="indumentaria">Atelier Bruma — Indumentaria Urbana</option>
-              <option value="gastronomia">Almacén del Molino — Gastronomía y Café</option>
-              <option value="tecnologia">Núcleo Audio &amp; Setup — Tecnología</option>
-            </select>
-          </div>
-
-          <a id="topbar-talven-cta" class="btn btn--primary btn--sm" href="#contacto" data-whatsapp-link data-whatsapp-message="Hola equipo de TALVEN, probé la demo de sitio comercial adaptable por rubro y quiero una web así para mi negocio.">
-            Quiero una web así
-          </a>
-        </div>
+    <header class="demo-bar" aria-label="Controles de la demo">
+      <a class="demo-bar__back" href="index.html" data-back-link>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Volver
+      </a>
+      <p class="demo-bar__name">Tienda online</p>
+      <div class="demo-bar__actions">
+        <label class="demo-bar__rubro">
+          <span>Rubro</span>
+          <select id="rubro-select" class="demo-bar__select">
+            <option value="hogar">Casa Sur — Hogar y Mobiliario</option>
+            <option value="indumentaria">Atelier Bruma — Indumentaria Urbana</option>
+            <option value="gastronomia">Almacén del Molino — Gastronomía y Café</option>
+            <option value="tecnologia">Núcleo Audio &amp; Setup — Tecnología</option>
+          </select>
+        </label>
+        <a id="demo-cta" class="btn btn--primary btn--sm" href="https://wa.me/5491124683812" data-whatsapp-link data-whatsapp-message="Hola equipo de TALVEN, probé la demo de sitio comercial adaptable por rubro y quiero una web así para mi negocio.">Consultar</a>
       </div>
     </header>
 
     <div id="site-stage" class="site-stage" data-theme="hogar">
-      <div class="scroll-progress" data-scroll-progress aria-hidden="true"></div>
 
       <nav class="store-nav" aria-label="Navegación de la tienda de ejemplo">
         <div class="store-container store-nav__inner">
@@ -156,8 +146,8 @@
 
       <footer class="store-footer">
         <div class="store-container store-footer__inner">
-          <p id="store-footer-brand"><strong>Casa Sur</strong> — Comercio ficticio de ejemplo. Cambiá el rubro desde la barra superior para ver cómo cambia el formato, la grilla y la estética.</p>
-          <p>Entorno interactivo desarrollado por TALVEN. Los precios y stocks son ilustrativos.</p>
+          <p id="store-footer-brand"><strong>Casa Sur</strong> — Comercio ficticio de ejemplo. Podés ver otros rubros desde la barra superior.</p>
+          <p>Demo desarrollada por TALVEN. Los precios y stocks son ilustrativos.</p>
         </div>
       </footer>
 

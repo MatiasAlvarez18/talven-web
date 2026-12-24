@@ -1,6 +1,6 @@
 import { SITE_CONFIG } from './config.js';
 import { PROCESS_STEPS } from './data/process.js';
-import { initRevealObserver, initScrollChrome } from './utils/scrollEffects.js';
+import { initHeaderShadow, initRevealObserver } from './utils/scrollEffects.js';
 import { hydrateStaticWhatsAppLinks } from './utils/whatsapp.js';
 import { initNavigation } from './components/navigation.js';
 import { initServicesShowcase } from './components/servicesShowcase.js';
@@ -26,7 +26,7 @@ function bootstrapApp() {
   initScopeDiagnostic();
   initFaqAccordion();
   initWhatsAppDock();
-  initScrollChrome();
+  initHeaderShadow();
   initRevealObserver();
 }
 

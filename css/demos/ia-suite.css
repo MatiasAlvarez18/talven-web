@@ -38,10 +38,6 @@ body {
   color: var(--ia-ink-900);
 }
 
-.demo-topbar .btn {
-  border-radius: 8px;
-}
-
 /* Encabezado principal y selector de pestañas */
 .ia-banner {
   background-color: var(--ia-surface);

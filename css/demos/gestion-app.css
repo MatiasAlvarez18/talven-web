@@ -127,21 +127,10 @@ body {
   transition: background-color 200ms ease, color 200ms ease;
 }
 
-.demo-topbar__inner {
-  width: 100%;
-  max-width: 1440px;
-  margin-inline: auto;
-  padding-inline: clamp(1rem, 2.5vw, 1.5rem);
-}
-
-.demo-topbar .btn {
-  border-radius: 8px;
-}
-
 .desktop-stage {
   background-color: var(--pos-backdrop);
   padding: clamp(0.85rem, 2vw, 1.5rem);
-  min-height: calc(100vh - 58px);
+  min-height: calc(100vh - 52px);
   transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
 }
 

@@ -28,46 +28,28 @@
   <body data-app-theme="dark">
     <a class="skip-link" href="#app-left-pane">Saltar a la aplicación operativa</a>
 
-    <header class="demo-topbar" aria-label="Controles del entorno de prueba">
-      <div class="demo-topbar__inner">
-        <div class="demo-topbar__left">
-          <a class="demo-back" href="index.html">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M10.5 3.5L6 8l4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
-            </svg>
-            Volver a pruebas
-          </a>
-          <a class="demo-back" href="../index.html">Sitio TALVEN</a>
-          <span class="demo-badge">Gestión App</span>
-        </div>
-
-        <div class="demo-topbar__actions">
-          <label class="topbar-select-wrap" for="app-rubro-select">
-            <span class="topbar-select-label">Rubro</span>
-            <select id="app-rubro-select" class="topbar-select" aria-label="Seleccionar rubro de demostración">
-              <option value="ferreteria">Ferretería y Construcción</option>
-              <option value="indumentaria">Indumentaria y Calzado</option>
-              <option value="distribuidora">Distribuidora y Mayorista</option>
-              <option value="gastronomia">Gastronomía y Cafetería</option>
-              <option value="repuestos">Repuestos y Lubricentro</option>
-              <option value="farmacia">Perfumería y Cuidado Personal</option>
-            </select>
-          </label>
-
-          <button type="button" id="app-reset-btn" class="btn btn--ghost-light btn--sm">
-            Restaurar datos
-          </button>
-
-          <a
-            id="app-whatsapp-cta"
-            class="btn btn--primary btn--sm"
-            data-whatsapp-link
-            data-whatsapp-message="Hola TALVEN, probé la Aplicación de Gestión Operativa / Punto de Venta y quiero evaluar cómo implementarla en mi negocio."
-            href="#"
-          >
-            Quiero este sistema
-          </a>
-        </div>
+    <header class="demo-bar" aria-label="Controles de la demo">
+      <a class="demo-bar__back" href="index.html" data-back-link>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Volver
+      </a>
+      <p class="demo-bar__name">Aplicación de mostrador</p>
+      <div class="demo-bar__actions">
+        <label class="demo-bar__rubro">
+          <span>Rubro</span>
+          <select id="app-rubro-select" class="demo-bar__select">
+            <option value="ferreteria">Ferretería y Construcción</option>
+            <option value="indumentaria">Indumentaria y Calzado</option>
+            <option value="distribuidora">Distribuidora y Mayorista</option>
+            <option value="gastronomia">Gastronomía y Cafetería</option>
+            <option value="repuestos">Repuestos y Lubricentro</option>
+            <option value="farmacia">Perfumería y Cuidado Personal</option>
+          </select>
+        </label>
+        <button type="button" id="app-reset-btn" class="demo-bar__reset">Restaurar datos</button>
+        <a id="app-whatsapp-cta" class="btn btn--primary btn--sm" href="https://wa.me/5491124683812" data-whatsapp-link data-whatsapp-message="Hola TALVEN, probé la Aplicación de Gestión Operativa / Punto de Venta y quiero evaluar cómo implementarla en mi negocio.">Consultar</a>
       </div>
     </header>
 

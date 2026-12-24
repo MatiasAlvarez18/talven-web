@@ -2,138 +2,75 @@
  * Sistema de estilos compartido para el portal de entornos de prueba interactivos — TALVEN
  */
 
-.demo-topbar {
-  position: sticky;
-  top: 0;
-  z-index: 120;
+/* Barra de la demo: vuelve atrás, cambia de rubro y consulta. No es fija para no tapar la demo. */
+.demo-bar {
+  --focus-ring: var(--color-accent-400);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  min-height: 52px;
+  padding: 0.45rem clamp(1rem, 2.5vw, 1.75rem);
   background-color: var(--color-brand-950);
   color: var(--color-paper-100);
-  border-bottom: 1px solid var(--hairline-on-dark-strong);
-  min-height: 58px;
-  display: flex;
-  align-items: center;
-}
-
-.demo-topbar__inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-  padding-block: 0.6rem;
-}
-
-.demo-topbar__left {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.demo-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-accent-400);
-  padding: 0.35rem 0.65rem;
-  border: 1px solid var(--hairline-on-dark-strong);
-  border-radius: var(--radius-xs);
-  transition: border-color var(--transition-fast), color var(--transition-fast);
-}
-
-.demo-back:hover {
-  border-color: var(--color-accent-400);
-  color: var(--color-paper-100);
-}
-
-.demo-badge {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-ink-300);
-}
-
-.demo-topbar__actions {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  flex-wrap: wrap;
-}
-
-/* Selector de rubro en los sistemas de gestión */
-.topbar-select-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.topbar-select-label {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-ink-300);
-}
-
-.topbar-select {
-  background-color: var(--color-brand-800);
-  color: var(--color-paper-100);
-  border: 1px solid var(--hairline-on-dark-strong);
-  border-radius: 8px;
-  padding: 0.42rem 0.78rem;
+  font-family: var(--font-body);
   font-size: 0.8125rem;
-  cursor: pointer;
-  transition: border-color 180ms ease, background-color 180ms ease;
 }
 
-.topbar-select:hover,
-.topbar-select:focus {
-  outline: none;
-  border-color: var(--color-accent-400);
-  background-color: var(--color-brand-700);
+.demo-bar__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  padding-right: 1rem;
+  border-right: 1px solid var(--hairline-on-dark-strong);
+  font-weight: 500;
 }
 
-/* Selector de rubro en los sitios web */
-.rubro-switcher {
+.demo-bar__back:hover,
+.demo-bar__reset:hover {
+  color: var(--color-accent-300);
+}
+
+.demo-bar__name {
+  color: var(--color-ink-300);
+}
+
+.demo-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-left: auto;
+}
+
+.demo-bar__rubro {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.28rem 0.45rem 0.28rem 0.7rem;
-  background-color: var(--color-brand-900);
-  border: 1px solid var(--color-accent-400);
-  border-radius: var(--radius-xs);
+  min-width: 0;
+  color: var(--color-ink-300);
 }
 
-.rubro-switcher__label {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-accent-400);
-  white-space: nowrap;
-}
-
-.rubro-switcher__select {
-  background-color: var(--color-brand-950);
-  max-width: 245px;
+.demo-bar__select {
+  min-width: 0;
+  max-width: 270px;
+  min-height: 36px;
+  padding: 0.3rem 0.6rem;
+  background-color: var(--color-brand-800);
   color: var(--color-paper-100);
   border: 1px solid var(--hairline-on-dark-strong);
-  border-radius: var(--radius-xs);
-  padding: 0.34rem 0.65rem;
-  font-family: var(--font-body);
-  font-size: 0.8125rem;
-  font-weight: 500;
+  border-radius: var(--radius-sm);
+  font: inherit;
   cursor: pointer;
 }
 
-.rubro-switcher__select:focus {
-  outline: 2px solid var(--color-accent-400);
-  outline-offset: 1px;
+.demo-bar__reset {
+  min-height: 36px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--color-ink-100);
+  white-space: nowrap;
+  cursor: pointer;
 }
 
 /* Hub de demos (página demos/index.html y sección en landing) */
@@ -782,27 +719,42 @@
 }
 
 @media (max-width: 680px) {
-  /* En celular la barra ocupa varias filas, así que deja de ser fija para no tapar la demo */
-  .demo-topbar {
-    position: static;
+  .demo-bar {
+    flex-wrap: wrap;
   }
 
-  .demo-topbar__inner {
-    gap: 0.6rem;
+  .demo-bar__back {
+    padding-right: 0;
+    border-right: 0;
   }
 
-  .rubro-switcher,
-  .demo-topbar__actions {
-    max-width: 100%;
+  .demo-bar__name {
+    display: none;
   }
 
-  .rubro-switcher__select {
-    min-width: 0;
+  /* El grupo se disuelve para ubicar "Consultar" arriba y los controles debajo */
+  .demo-bar__actions {
+    display: contents;
+  }
+
+  .demo-bar__actions .btn {
+    margin-left: auto;
+  }
+
+  .demo-bar__rubro {
+    order: 1;
+    flex: 1 1 60%;
+  }
+
+  .demo-bar__select {
     flex: 1;
+    max-width: none;
   }
 
-  .demo-badge,
-  .demo-back + .demo-back,
+  .demo-bar__reset {
+    order: 2;
+  }
+
   .desktop-titlebar__shortcuts {
     display: none;
   }

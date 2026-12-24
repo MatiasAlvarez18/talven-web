@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Estudio Vera &amp; Asociados — Sitio Institucional Adaptable por Rubro | Demo Web TALVEN</title>
-    <meta name="description" content="Entorno interactivo desarrollado por TALVEN: sitio institucional adaptable por rubro profesional con cuatro arquitecturas independientes, estimador en vivo y asistente de reserva en 3 pasos." />
+    <meta name="description" content="Demo desarrollada por TALVEN: sitio institucional adaptable por rubro profesional con cuatro arquitecturas independientes, estimador en vivo y asistente de reserva en 3 pasos." />
     <meta name="theme-color" content="#112f2c" />
 
     <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg" />
@@ -22,39 +22,29 @@
   <body>
     <a class="skip-link" href="#servicios">Ir al contenido principal</a>
 
-    <header class="demo-topbar" aria-label="Controles del entorno de prueba TALVEN">
-      <div class="container demo-topbar__inner">
-        <div class="demo-topbar__left">
-          <a class="demo-back" href="index.html">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M10.5 3.5L6 8L10.5 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" />
-            </svg>
-            Volver a pruebas
-          </a>
-          <a class="demo-back" href="../index.html">Sitio TALVEN</a>
-          <span class="demo-badge">Demo Web 02 · Sitio Institucional</span>
-        </div>
-
-        <div class="demo-topbar__actions">
-          <div class="rubro-switcher">
-            <label class="rubro-switcher__label" for="rubro-select">Rubro</label>
-            <select id="rubro-select" class="rubro-switcher__select" aria-label="Elegir rubro profesional de ejemplo">
-              <option value="contable">Estudio Vera &amp; Asociados — Contable y Fiscal</option>
-              <option value="salud">Centro Dental Alvear — Odontología</option>
-              <option value="arquitectura">Méndez + Obra — Arquitectura</option>
-              <option value="juridico">Ríos &amp; Socios — Estudio Jurídico</option>
-            </select>
-          </div>
-
-          <a id="topbar-talven-cta" class="btn btn--primary btn--sm" href="#contacto" data-whatsapp-link data-whatsapp-message="Hola equipo de TALVEN, probé la demo de sitio institucional adaptable por rubro y quiero una web así para mi estudio o consultorio.">
-            Quiero una web así
-          </a>
-        </div>
+    <header class="demo-bar" aria-label="Controles de la demo">
+      <a class="demo-bar__back" href="index.html" data-back-link>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Volver
+      </a>
+      <p class="demo-bar__name">Sitio institucional</p>
+      <div class="demo-bar__actions">
+        <label class="demo-bar__rubro">
+          <span>Rubro</span>
+          <select id="rubro-select" class="demo-bar__select">
+            <option value="contable">Estudio Vera &amp; Asociados — Contable y Fiscal</option>
+            <option value="salud">Centro Dental Alvear — Odontología</option>
+            <option value="arquitectura">Méndez + Obra — Arquitectura</option>
+            <option value="juridico">Ríos &amp; Socios — Estudio Jurídico</option>
+          </select>
+        </label>
+        <a id="demo-cta" class="btn btn--primary btn--sm" href="https://wa.me/5491124683812" data-whatsapp-link data-whatsapp-message="Hola equipo de TALVEN, probé la demo de sitio institucional adaptable por rubro y quiero una web así para mi estudio o consultorio.">Consultar</a>
       </div>
     </header>
 
     <div id="site-stage" class="site-stage" data-theme="contable">
-      <div class="scroll-progress" data-scroll-progress aria-hidden="true"></div>
 
       <nav class="inst-subnav" aria-label="Navegación del sitio institucional de ejemplo">
         <div class="inst-container inst-subnav__inner">
@@ -305,8 +295,8 @@
 
       <footer class="inst-footer">
         <div class="inst-container inst-footer__inner">
-          <p id="inst-footer-brand"><strong>Estudio Vera &amp; Asociados</strong> — Firma profesional ficticia de ejemplo. Cambiá el rubro desde la barra superior para ver cómo cambia la arquitectura completa.</p>
-          <p>Entorno interactivo desarrollado por TALVEN. Valores y agenda de carácter demostrativo.</p>
+          <p id="inst-footer-brand"><strong>Estudio Vera &amp; Asociados</strong> — Firma profesional ficticia de ejemplo. Podés ver otros rubros desde la barra superior.</p>
+          <p>Demo desarrollada por TALVEN. Valores y agenda de carácter demostrativo.</p>
         </div>
       </footer>
     </div>
