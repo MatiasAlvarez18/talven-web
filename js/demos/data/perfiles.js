@@ -19,7 +19,7 @@ export const RUBRO_PROFILES = Object.freeze({
       'Acompañamos a profesionales independientes, pymes y sociedades con liquidación mensual clara, alertas tempranas de vencimientos y tableros comprensibles.',
     heroCtaPrimary: 'Estimar abono mensual',
     heroCtaSecondary: 'Reservar consulta online',
-    heroImage: '../assets/images/demos/inst-contable.jpg',
+    heroImage: '../assets/images/demos/inst-contable.webp',
     heroImageAlt: 'Sala ejecutiva de Estudio Vera & Asociados con documentación financiera',
     heroCaption: 'Oficinas en Microcentro · Atención presencial y virtual',
     credentials: [
@@ -192,7 +192,7 @@ export const RUBRO_PROFILES = Object.freeze({
       'Combinamos prevención, ortodoncia invisible e implantología guiada con escáner intraoral sin moldes molestos. Pedí tu turno en menos de un minuto.',
     heroCtaPrimary: 'Estimar tratamiento',
     heroCtaSecondary: 'Pedir turno online',
-    heroImage: '../assets/images/demos/inst-salud.jpg',
+    heroImage: '../assets/images/demos/inst-salud.webp',
     heroImageAlt: 'Consultorio odontológico luminoso y moderno de Centro Dental Alvear',
     heroCaption: '',
     credentials: [
@@ -342,7 +342,7 @@ export const RUBRO_PROFILES = Object.freeze({
       'Proyectamos viviendas unifamiliares, reformas integrales y locales comerciales cuidando luz natural, materialidad y presupuesto desde el primer croquis.',
     heroCtaPrimary: 'Estimar proyecto y obra',
     heroCtaSecondary: 'Agendar entrevista técnica',
-    heroImage: '../assets/images/demos/inst-arquitectura.jpg',
+    heroImage: '../assets/images/demos/inst-arquitectura.webp',
     heroImageAlt: 'Estudio de arquitectura Méndez + Obra con maquetas, hormigón visto y planos',
     heroCaption: 'Estudio Palermo · Legajo ejecutivo y dirección de obra',
     credentials: [
@@ -512,7 +512,7 @@ export const RUBRO_PROFILES = Object.freeze({
       'Asesoramos a socios, pymes y empresas consolidadas en derecho societario, contratos comerciales, laboral preventivo y propiedad intelectual con estricta confidencialidad.',
     heroCtaPrimary: 'Estimar honorarios legales',
     heroCtaSecondary: 'Reservar entrevista confidencial',
-    heroImage: '../assets/images/demos/inst-juridico.jpg',
+    heroImage: '../assets/images/demos/inst-juridico.webp',
     heroImageAlt: 'Despacho jurídico sobrio de Ríos & Socios con biblioteca y madera noble',
     heroCaption: 'Despacho Tribunales · Entrevistas confidenciales con acuerdo NDA',
     credentials: [
