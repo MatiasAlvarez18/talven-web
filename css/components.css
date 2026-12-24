@@ -15,14 +15,14 @@
 
 .section--dark .eyebrow,
 .hero .eyebrow {
-  color: var(--color-sand-400);
+  color: var(--color-accent-400);
 }
 
 .eyebrow::before {
   content: '';
   width: 18px;
-  height: 1px;
-  background-color: currentColor;
+  height: 2px;
+  background-color: var(--color-signal-500);
   flex-shrink: 0;
 }
 
@@ -74,25 +74,25 @@
 }
 
 .btn--primary {
-  background-color: var(--color-sand-400);
-  color: var(--color-petrol-950);
-  border-color: var(--color-sand-400);
+  background-color: var(--color-accent-400);
+  color: var(--color-brand-950);
+  border-color: var(--color-accent-400);
 }
 
 .btn--primary:hover {
-  background-color: var(--color-sand-300);
-  border-color: var(--color-sand-300);
+  background-color: var(--color-accent-300);
+  border-color: var(--color-accent-300);
 }
 
 .btn--dark {
-  background-color: var(--color-petrol-900);
+  background-color: var(--color-brand-900);
   color: var(--color-paper-100);
-  border-color: var(--color-petrol-900);
+  border-color: var(--color-brand-900);
 }
 
 .btn--dark:hover {
-  background-color: var(--color-petrol-800);
-  border-color: var(--color-petrol-800);
+  background-color: var(--color-brand-800);
+  border-color: var(--color-brand-800);
 }
 
 .btn--ghost-light {
@@ -102,8 +102,8 @@
 }
 
 .btn--ghost-light:hover {
-  border-color: var(--color-sand-400);
-  color: var(--color-sand-300);
+  border-color: var(--color-accent-400);
+  color: var(--color-accent-300);
 }
 
 .btn--ghost-dark {
@@ -113,9 +113,9 @@
 }
 
 .btn--ghost-dark:hover {
-  background-color: var(--color-petrol-900);
+  background-color: var(--color-brand-900);
   color: var(--color-paper-100);
-  border-color: var(--color-petrol-900);
+  border-color: var(--color-brand-900);
 }
 
 .btn--sm {
@@ -142,13 +142,13 @@
 }
 
 .section--dark .text-link {
-  color: var(--color-sand-400);
-  border-color: rgba(201, 186, 155, 0.4);
+  color: var(--color-accent-400);
+  border-color: rgba(226, 181, 64, 0.4);
 }
 
 .section--dark .text-link:hover {
-  border-color: var(--color-sand-300);
-  color: var(--color-sand-300);
+  border-color: var(--color-accent-300);
+  color: var(--color-accent-300);
 }
 
 /* Botón flotante sobrio de WhatsApp */
@@ -161,11 +161,11 @@
   align-items: center;
   gap: 0.65rem;
   padding: 0.78rem 1.2rem;
-  background-color: var(--color-petrol-900);
+  background-color: var(--color-brand-900);
   color: var(--color-paper-100);
-  border: 1px solid var(--color-sand-400);
+  border: 1px solid var(--color-accent-400);
   border-radius: var(--radius-sm);
-  box-shadow: 0 12px 28px rgba(9, 28, 36, 0.22);
+  box-shadow: 0 12px 28px rgba(11, 33, 31, 0.22);
   font-size: var(--text-sm);
   font-weight: 500;
   transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
@@ -173,14 +173,14 @@
 
 .wa-dock:hover {
   transform: translateY(-2px);
-  background-color: var(--color-petrol-800);
-  border-color: var(--color-sand-300);
+  background-color: var(--color-brand-800);
+  border-color: var(--color-accent-300);
 }
 
 .wa-dock__icon {
   width: 18px;
   height: 18px;
-  color: var(--color-sand-400);
+  color: var(--color-accent-400);
   flex-shrink: 0;
 }
 

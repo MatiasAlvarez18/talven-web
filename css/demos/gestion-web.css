@@ -1,32 +1,32 @@
 /* Estilos del Sistema de Gestión Web (Light SaaS Workspace) */
 
 :root {
-  --saas-bg: #f3f6fa;
+  --saas-bg: #f3f7f7;
   --saas-surface: #ffffff;
-  --saas-surface-subtle: #f8fafc;
-  --saas-border: #e2e8f0;
-  --saas-border-strong: #cbd5e1;
-  --saas-ink-900: #0f172a;
-  --saas-ink-700: #334155;
-  --saas-ink-500: #64748b;
-  --saas-ink-400: #94a3b8;
-  --saas-primary: #2563eb;
-  --saas-primary-hover: #1d4ed8;
-  --saas-primary-soft: #eef2ff;
-  --saas-primary-border: #c7d2fe;
-  --saas-emerald: #059669;
-  --saas-emerald-soft: #ecfdf5;
-  --saas-emerald-border: #a7f3d0;
-  --saas-amber: #d97706;
-  --saas-amber-soft: #fffbeb;
-  --saas-amber-border: #fde68a;
-  --saas-rose: #e11d48;
-  --saas-rose-soft: #fff1f2;
-  --saas-rose-border: #fecdd3;
-  --saas-violet: #6366f1;
-  --saas-violet-soft: #eef2ff;
-  --saas-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
-  --saas-shadow-md: 0 2px 6px rgba(15, 23, 42, 0.04), 0 14px 32px -10px rgba(15, 23, 42, 0.1);
+  --saas-surface-subtle: #f7fafa;
+  --saas-border: #dbe5e6;
+  --saas-border-strong: #bfced1;
+  --saas-ink-900: #0c2a35;
+  --saas-ink-700: #2f4a54;
+  --saas-ink-500: #526a73;
+  --saas-ink-400: #87a0a8;
+  --saas-primary: #007190;
+  --saas-primary-hover: #00586f;
+  --saas-primary-soft: #e6f4f5;
+  --saas-primary-border: #bce4e5;
+  --saas-emerald: #28775a;
+  --saas-emerald-soft: #e9f5ee;
+  --saas-emerald-border: #b3d9c5;
+  --saas-amber: #96590a;
+  --saas-amber-soft: #fff4e2;
+  --saas-amber-border: #fdbf68;
+  --saas-rose: #b3323f;
+  --saas-rose-soft: #fbecec;
+  --saas-rose-border: #efc3c5;
+  --saas-ecru: #7a6647;
+  --saas-ecru-soft: #e6f4f5;
+  --saas-shadow-sm: 0 1px 2px rgba(12, 42, 53, 0.04), 0 4px 12px -4px rgba(12, 42, 53, 0.06);
+  --saas-shadow-md: 0 2px 6px rgba(12, 42, 53, 0.04), 0 14px 32px -10px rgba(12, 42, 53, 0.1);
   --saas-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -36,7 +36,7 @@ body {
 }
 
 .demo-topbar {
-  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 2px 12px rgba(12, 42, 53, 0.18);
 }
 
 .demo-topbar__inner {
@@ -61,7 +61,7 @@ body {
 }
 
 .topbar-select {
-  background-color: var(--color-petrol-800);
+  background-color: var(--color-brand-800);
   color: var(--color-paper-100);
   border: 1px solid var(--hairline-on-dark-strong);
   border-radius: 8px;
@@ -74,8 +74,8 @@ body {
 .topbar-select:hover,
 .topbar-select:focus {
   outline: none;
-  border-color: var(--color-sand-400);
-  background-color: var(--color-petrol-700);
+  border-color: var(--color-accent-400);
+  background-color: var(--color-brand-700);
 }
 
 .demo-topbar .btn {
@@ -98,7 +98,7 @@ body {
   flex-direction: column;
   justify-content: space-between;
   gap: 1.5rem;
-  box-shadow: 1px 0 0 rgba(15, 23, 42, 0.02);
+  box-shadow: 1px 0 0 rgba(12, 42, 53, 0.02);
 }
 
 .workspace-brand {
@@ -120,7 +120,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: #2563eb;
+  background-color: #007190;
   color: #ffffff;
   font-family: var(--font-display);
   font-size: 0.875rem;
@@ -245,7 +245,7 @@ body {
   border-color: var(--saas-primary-border);
   color: var(--saas-primary);
   font-weight: 600;
-  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.08);
+  box-shadow: 0 1px 2px rgba(0, 113, 144, 0.08);
 }
 
 .workspace-nav__btn.is-active::before {
@@ -305,7 +305,7 @@ body {
   height: 7px;
   border-radius: 50%;
   background-color: var(--saas-emerald);
-  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16);
+  box-shadow: 0 0 0 3px rgba(40, 119, 90, 0.16);
 }
 
 #web-unit-note {
@@ -368,7 +368,7 @@ body {
   background-color: var(--saas-primary);
   border: 1px solid var(--saas-primary);
   color: #ffffff;
-  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
+  box-shadow: 0 2px 6px rgba(0, 113, 144, 0.22);
 }
 
 .workspace-main .btn--dark:hover:not(:disabled),
@@ -376,7 +376,7 @@ body {
   background-color: var(--saas-primary-hover);
   border-color: var(--saas-primary-hover);
   color: #ffffff;
-  box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.36);
+  box-shadow: 0 8px 18px -4px rgba(0, 113, 144, 0.36);
   transform: translateY(-1px);
 }
 
@@ -390,7 +390,7 @@ body {
   background-color: var(--saas-surface);
   border: 1px solid var(--saas-border-strong);
   color: var(--saas-ink-700);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 1px 2px rgba(12, 42, 53, 0.04);
 }
 
 .workspace-main .btn--ghost-dark:hover,
@@ -398,7 +398,7 @@ body {
   background-color: var(--saas-surface-subtle);
   border-color: var(--saas-ink-400);
   color: var(--saas-ink-900);
-  box-shadow: 0 4px 10px -2px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 4px 10px -2px rgba(12, 42, 53, 0.08);
 }
 
 .kpi-grid {
@@ -453,7 +453,7 @@ body {
   flex-shrink: 0;
 }
 
-.kpi-card__icon--blue {
+.kpi-card__icon--primary {
   background-color: var(--saas-primary-soft);
   color: var(--saas-primary);
 }
@@ -468,9 +468,9 @@ body {
   color: var(--saas-amber);
 }
 
-.kpi-card__icon--violet {
-  background-color: #f5f3ff;
-  color: #7c3aed;
+.kpi-card__icon--ecru {
+  background-color: #f4efe7;
+  color: #7a6647;
 }
 
 .kpi-card__value {
@@ -665,15 +665,15 @@ body {
 }
 
 .data-table tbody tr:hover {
-  background-color: #f8fafc;
+  background-color: #f7fafa;
 }
 
 @keyframes saasRowFlash {
   0% {
-    background-color: rgba(16, 185, 129, 0.22);
+    background-color: rgba(40, 119, 90, 0.22);
   }
   65% {
-    background-color: rgba(16, 185, 129, 0.1);
+    background-color: rgba(40, 119, 90, 0.1);
   }
   100% {
     background-color: transparent;
@@ -752,7 +752,7 @@ body {
 .demo-modal .field__select:focus {
   outline: none;
   border-color: var(--saas-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+  box-shadow: 0 0 0 3px rgba(0, 113, 144, 0.14);
 }
 
 .toolbar-row--spaced {
@@ -952,7 +952,7 @@ body {
   background-color: #ffffff;
   color: var(--saas-primary);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 1px 3px rgba(12, 42, 53, 0.08);
 }
 
 .sale-preview {
@@ -1085,7 +1085,7 @@ body {
 }
 
 .demo-modal-backdrop {
-  background-color: rgba(15, 23, 42, 0.52);
+  background-color: rgba(12, 42, 53, 0.52);
   backdrop-filter: blur(5px);
   animation: webModalBackdropIn 180ms ease both;
 }
@@ -1095,8 +1095,8 @@ body {
   border: 1px solid var(--saas-border);
   border-radius: 14px;
   box-shadow:
-    0 4px 12px rgba(15, 23, 42, 0.12),
-    0 28px 60px -12px rgba(15, 23, 42, 0.28);
+    0 4px 12px rgba(12, 42, 53, 0.12),
+    0 28px 60px -12px rgba(12, 42, 53, 0.28);
   animation: webModalSpringIn 280ms var(--saas-ease) both;
 }
 
@@ -1137,11 +1137,11 @@ body {
 }
 
 .demo-toast {
-  background-color: #0f172a;
-  color: #f8fafc;
-  border: 1px solid rgba(148, 163, 184, 0.25);
+  background-color: #0c2a35;
+  color: #f7fafa;
+  border: 1px solid rgba(135, 160, 168, 0.25);
   border-radius: 10px;
-  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.28);
+  box-shadow: 0 14px 32px rgba(12, 42, 53, 0.28);
   animation: webToastIn 240ms var(--saas-ease) both;
 }
 

@@ -78,7 +78,7 @@ h4 {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-sand-400);
+  outline: 2px solid var(--focus-ring, var(--color-brand-900));
   outline-offset: 3px;
 }
 
@@ -100,9 +100,9 @@ h4 {
   left: 1rem;
   z-index: 200;
   padding: 0.75rem 1.25rem;
-  background: var(--color-petrol-900);
+  background: var(--color-brand-900);
   color: var(--color-paper-100);
-  border: 1px solid var(--color-sand-400);
+  border: 1px solid var(--color-accent-400);
   font-size: var(--text-sm);
 }
 
@@ -110,30 +110,18 @@ h4 {
   top: 1rem;
 }
 
-/* Revelado sutil solo para bloques marcados como pendientes debajo del pliegue inicial */
-.reveal.is-pending {
-  opacity: 0;
-  transform: translateY(14px);
-}
-
-.reveal {
-  transition: opacity 480ms var(--ease-architectural), transform 480ms var(--ease-architectural);
-}
-
-.reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
+/* Sobre superficies oscuras el foco pasa a ocre para conservar contraste */
+.site-header,
+.mobile-drawer,
+.hero,
+.section--dark,
+.site-footer,
+.demo-topbar {
+  --focus-ring: var(--color-accent-400);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .reveal,
-  .reveal.is-pending {
-    opacity: 1;
-    transform: none;
-    transition: none;
   }
 }

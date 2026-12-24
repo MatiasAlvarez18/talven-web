@@ -218,22 +218,20 @@ function buildCategoryChartSvg(byCategory) {
   const labelWidth = 140;
   const barMaxWidth = 300;
   const valueStartX = labelWidth + barMaxWidth + 16;
-  const palette = ['#2563EB', '#4F46E5', '#0EA5E9', '#059669', '#6366F1'];
 
   const rowsMarkup = byCategory
     .map((item, idx) => {
       const y = topPad + idx * rowHeight;
       const barWidth = Math.max(6, Math.round((item.value / maxValue) * barMaxWidth));
-      const fill = palette[idx % palette.length];
       const shortCat = item.categoria.length > 19 ? `${item.categoria.slice(0, 18)}.` : item.categoria;
 
       return `
         <g transform="translate(0, ${y})">
-          <text x="0" y="16" fill="#0F172A" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">${escapeHtml(shortCat)}</text>
-          <text x="0" y="32" fill="#64748B" font-family="IBM Plex Mono, monospace" font-size="10.5">${item.count} SKU · ${item.units} u.</text>
-          <rect x="${labelWidth}" y="8" width="${barMaxWidth}" height="16" rx="8" fill="#EEF2F7" />
-          <rect class="chart-bar-animate" style="animation-delay: ${idx * 70}ms" x="${labelWidth}" y="8" width="${barWidth}" height="16" rx="8" fill="${fill}" />
-          <text x="${valueStartX}" y="20" fill="#0F172A" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600">${escapeHtml(formatARS(item.value))}</text>
+          <text x="0" y="16" fill="#0c2a35" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">${escapeHtml(shortCat)}</text>
+          <text x="0" y="32" fill="#526a73" font-family="IBM Plex Mono, monospace" font-size="10.5">${item.count} SKU · ${item.units} u.</text>
+          <rect x="${labelWidth}" y="8" width="${barMaxWidth}" height="16" rx="8" fill="#e6eeef" />
+          <rect class="chart-bar-animate" style="animation-delay: ${idx * 70}ms" x="${labelWidth}" y="8" width="${barWidth}" height="16" rx="8" fill="#007190" />
+          <text x="${valueStartX}" y="20" fill="#0c2a35" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600">${escapeHtml(formatARS(item.value))}</text>
         </g>
       `;
     })
@@ -281,9 +279,9 @@ function buildInventoryHealthDonutSvg(products) {
   const circumference = 2 * Math.PI * radius;
 
   const segments = [
-    { key: 'ok', count: okCount, color: '#059669' },
-    { key: 'low', count: lowCount, color: '#D97706' },
-    { key: 'out', count: outCount, color: '#E11D48' }
+    { key: 'ok', count: okCount, color: '#28775a' },
+    { key: 'low', count: lowCount, color: '#FDBF68' },
+    { key: 'out', count: outCount, color: '#b3323f' }
   ].filter((s) => s.count > 0);
 
   let cumulativeFraction = 0;
@@ -316,13 +314,13 @@ function buildInventoryHealthDonutSvg(products) {
   return `
     <div class="health-donut-layout">
       <svg class="health-donut-svg" viewBox="0 0 160 160" role="img" aria-label="Salud del inventario: ${okPct}% óptimo">
-        <circle cx="80" cy="80" r="${radius}" fill="none" stroke="#EEF2F7" stroke-width="15" />
+        <circle cx="80" cy="80" r="${radius}" fill="none" stroke="#e6eeef" stroke-width="15" />
         ${arcsMarkup}
         <text
           x="80"
           y="76"
           text-anchor="middle"
-          fill="#0F172A"
+          fill="#0c2a35"
           font-family="Plus Jakarta Sans, Inter, sans-serif"
           font-size="24"
           font-weight="700"
@@ -333,7 +331,7 @@ function buildInventoryHealthDonutSvg(products) {
           x="80"
           y="96"
           text-anchor="middle"
-          fill="#64748B"
+          fill="#526a73"
           font-family="Inter, sans-serif"
           font-size="10.5"
           font-weight="500"
@@ -438,7 +436,7 @@ function renderResumenModule(animateCounters = false) {
       <article class="kpi-card">
         <div class="kpi-card__top">
           <p class="kpi-card__label">Facturación registrada</p>
-          <span class="kpi-card__icon kpi-card__icon--blue" aria-hidden="true">
+          <span class="kpi-card__icon kpi-card__icon--primary" aria-hidden="true">
             <svg width="17" height="17" viewBox="0 0 20 20" fill="none">
               <path d="M3.5 14.5 8 10l3 3 5.5-6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
               <path d="M13 6.5h3.5V10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
@@ -484,7 +482,7 @@ function renderResumenModule(animateCounters = false) {
       <article class="kpi-card">
         <div class="kpi-card__top">
           <p class="kpi-card__label">Clientes y proveedores</p>
-          <span class="kpi-card__icon kpi-card__icon--violet" aria-hidden="true">
+          <span class="kpi-card__icon kpi-card__icon--ecru" aria-hidden="true">
             <svg width="17" height="17" viewBox="0 0 20 20" fill="none">
               <circle cx="8" cy="7.2" r="2.8" stroke="currentColor" stroke-width="1.7" />
               <path d="M3 16c.6-2.5 2.5-3.8 5-3.8s4.4 1.3 5 3.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
