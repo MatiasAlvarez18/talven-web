@@ -1,40 +1,14 @@
 /**
- * Efectos de scroll compartidos por la landing, el portal y las demos.
+ * Efectos de scroll compartidos por la landing y el portal.
  */
 
-/**
- * Sincroniza la barra de progreso de lectura y la sombra del encabezado con el scroll.
- *
- * Usa los elementos `[data-scroll-progress]` y `[data-scroll-header]`; si no existe
- * ninguno, no registra eventos.
- */
-export function initScrollChrome() {
-  const progressBar = document.querySelector('[data-scroll-progress]');
+/** Da sombra al encabezado cuando la página se desplaza. */
+export function initHeaderShadow() {
   const header = document.querySelector('[data-scroll-header]');
-  if (!progressBar && !header) return;
+  if (!header) return;
 
-  let isFrameQueued = false;
-
-  const update = () => {
-    isFrameQueued = false;
-    const scrollY = window.scrollY || 0;
-    header?.classList.toggle('is-scrolled', scrollY > 16);
-
-    if (progressBar) {
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
-      progressBar.style.transform = `scaleX(${ratio})`;
-    }
-  };
-
-  const queueUpdate = () => {
-    if (isFrameQueued) return;
-    isFrameQueued = true;
-    requestAnimationFrame(update);
-  };
-
-  window.addEventListener('scroll', queueUpdate, { passive: true });
-  window.addEventListener('resize', queueUpdate, { passive: true });
+  const update = () => header.classList.toggle('is-scrolled', window.scrollY > 16);
+  window.addEventListener('scroll', update, { passive: true });
   update();
 }
 

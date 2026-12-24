@@ -145,7 +145,6 @@ export function initScopeDiagnostic() {
                 (pillar) => `
                   <div class="diagnostic-result__pillar-row">
                     <span>${pillar.navLabel}</span>
-                    <span class="diagnostic-result__pillar-code">${pillar.shortCode}</span>
                   </div>
                 `
               )
@@ -157,31 +156,24 @@ export function initScopeDiagnostic() {
     const ctaLabel =
       assessment.status === 'out'
         ? 'Consultar otro tipo de necesidad'
-        : assessment.status === 'idle'
-          ? 'Consultar directo por WhatsApp'
-          : 'Enviar este diagnóstico por WhatsApp';
+        : 'Enviar este diagnóstico por WhatsApp';
 
     resultRoot.innerHTML = `
       <span class="diagnostic-result__badge" data-status="${assessment.status}">${assessment.badge}</span>
       <h3 class="diagnostic-result__title">${assessment.title}</h3>
       <p class="diagnostic-result__summary">${assessment.summary}</p>
       ${pillarsMarkup}
-      <div class="diagnostic-result__actions">
-        <a
-          class="btn btn--primary"
-          href="${whatsappHref}"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          ${WHATSAPP_ICON}
-          <span>${ctaLabel}</span>
-        </a>
-        ${
-          selectedIds.size > 0
-            ? '<button type="button" class="diagnostic-reset" data-diagnostic-reset>Limpiar selección</button>'
-            : ''
-        }
-      </div>
+      ${
+        selectedIds.size > 0
+          ? `<div class="diagnostic-result__actions">
+              <a class="btn btn--primary" href="${whatsappHref}" target="_blank" rel="noopener noreferrer">
+                ${WHATSAPP_ICON}
+                <span>${ctaLabel}</span>
+              </a>
+              <button type="button" class="diagnostic-reset" data-diagnostic-reset>Limpiar selección</button>
+            </div>`
+          : ''
+      }
     `;
   };
 

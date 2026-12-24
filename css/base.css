@@ -116,7 +116,7 @@ h4 {
 .hero,
 .section--dark,
 .site-footer,
-.demo-topbar {
+.demo-bar {
   --focus-ring: var(--color-accent-400);
 }
 

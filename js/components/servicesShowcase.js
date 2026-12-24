@@ -1,5 +1,4 @@
 import { SERVICE_PILLARS } from '../data/services.js';
-import { WHATSAPP_ICON } from '../utils/icons.js';
 import { buildWhatsAppUrl } from '../utils/whatsapp.js';
 
 /**
@@ -11,7 +10,7 @@ import { buildWhatsAppUrl } from '../utils/whatsapp.js';
  *
  * Postcondiciones:
  * - El DOM presenta todos los pilares definidos en `SERVICE_PILLARS` con sus capacidades,
- *   acceso al entorno de prueba correspondiente y enlace contextual de WhatsApp.
+ *   acceso a sus demos y enlace contextual de WhatsApp.
  */
 export function initServicesShowcase() {
   const overviewRoot = document.querySelector('[data-overview-strip]');
@@ -22,17 +21,10 @@ export function initServicesShowcase() {
       (pillar) => `
         <article class="overview-card">
           <div>
-            <p class="overview-card__code">${pillar.shortCode}</p>
             <h2 class="overview-card__title">${pillar.navLabel}</h2>
             <p class="overview-card__text">${pillar.overviewText}</p>
           </div>
-          <div>
-            <p class="overview-card__closing">${pillar.closingShort}</p>
-            <a class="text-link overview-card__link" href="#pilar-${pillar.id}">
-              Ver detalle del servicio
-              <span aria-hidden="true">&#8594;</span>
-            </a>
-          </div>
+          <a class="text-link" href="#pilar-${pillar.id}">Ver detalle</a>
         </article>
       `
     ).join('');
@@ -44,30 +36,31 @@ export function initServicesShowcase() {
     const whatsappHref = buildWhatsAppUrl(pillar.whatsappMessage);
     const capabilityItems = pillar.capabilities
       .map(
-        (item, idx) => `
+        (item) => `
           <li class="capability-item">
-            <span class="capability-item__num">0${idx + 1}</span>
-            <div>
-              <h4 class="capability-item__title">${item.title}</h4>
-              <p class="capability-item__desc">${item.description}</p>
-            </div>
+            <h4 class="capability-item__title">${item.title}</h4>
+            <p class="capability-item__desc">${item.description}</p>
           </li>
         `
       )
       .join('');
 
+    const demoLinks = pillar.demos
+      .map(({ href, label }) => `<a class="btn btn--dark btn--sm" href="${href}">${label}</a>`)
+      .join('');
+
     return `
       <article class="pillar-block" id="pilar-${pillar.id}" data-pillar-card="${pillar.id}">
         <div class="pillar-block__intro">
-          <p class="pillar-block__meta">${pillar.code}</p>
           <h3 class="pillar-block__headline">${pillar.headline}</h3>
           <p class="pillar-block__desc">${pillar.description}</p>
-          <blockquote class="pillar-block__insight">${pillar.insight}</blockquote>
           <figure class="pillar-block__figure">
             <img
               class="pillar-block__image"
               src="${pillar.image.src}"
               alt="${pillar.image.alt}"
+              width="1280"
+              height="800"
               loading="lazy"
               decoding="async"
             >
@@ -75,30 +68,15 @@ export function initServicesShowcase() {
         </div>
 
         <div class="pillar-block__list-panel">
-          <p class="pillar-block__list-label">Qué podemos desarrollar</p>
+          <p class="pillar-block__list-label">Qué incluye</p>
           <ul class="capability-list">
             ${capabilityItems}
           </ul>
-          <div class="pillar-block__footer">
-            <p class="pillar-block__closing-note">${pillar.closingNote}</p>
-            <div class="btn-row">
-              ${
-                pillar.demoHref
-                  ? `<a class="btn btn--ghost-dark btn--sm" href="${pillar.demoHref}">
-                      <span>${pillar.demoLabel}</span>
-                    </a>`
-                  : ''
-              }
-              <a
-                class="btn btn--dark btn--sm"
-                href="${whatsappHref}"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                ${WHATSAPP_ICON}
-                <span>${pillar.ctaLabel}</span>
-              </a>
-            </div>
+          <div class="btn-row pillar-block__footer">
+            ${demoLinks}
+            <a class="btn btn--sm btn--text" href="${whatsappHref}" target="_blank" rel="noopener noreferrer">
+              ${pillar.ctaLabel}
+            </a>
           </div>
         </div>
       </article>

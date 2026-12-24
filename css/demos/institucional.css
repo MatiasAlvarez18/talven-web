@@ -5,13 +5,6 @@
  * y Ríos & Socios (editorial jurídico en marfil y borgoña).
  */
 
-.demo-topbar .container {
-  width: 100%;
-  max-width: var(--container-max);
-  margin-inline: auto;
-  padding-inline: var(--container-gutter);
-}
-
 .inst-container {
   width: 100%;
   max-width: 1260px;
@@ -36,7 +29,7 @@
   --in-border-strong: rgba(18, 53, 78, 0.28);
   --in-font-display: 'Plus Jakarta Sans', -apple-system, sans-serif;
   --in-font-body: 'Inter', -apple-system, sans-serif;
-  --in-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --in-font-mono: var(--in-font-body);
   --in-radius: 10px;
   --in-btn-radius: 8px;
   --in-shadow: 0 4px 18px rgba(18, 53, 78, 0.05);
@@ -47,18 +40,12 @@
   --in-output-bg: #12354e;
   --in-output-ink: #fdfaf5;
   --in-output-accent: #eea78c;
-  --in-progress-bg: #12354e;
 
   background-color: var(--in-bg);
   color: var(--in-ink);
   font-family: var(--in-font-body);
-  min-height: calc(100vh - 58px);
+  min-height: calc(100vh - 52px);
   transition: background-color 260ms ease, color 220ms ease;
-}
-
-.site-stage .scroll-progress {
-  height: 3px;
-  background-color: var(--in-progress-bg);
 }
 
 /* 1. Contable — Estudio Vera & Asociados: Swiss Corporate limpio */
@@ -85,7 +72,6 @@
   --in-output-bg: #12354e;
   --in-output-ink: #fdfaf5;
   --in-output-accent: #eea78c;
-  --in-progress-bg: #12354e;
 }
 
 /* 2. Salud — Centro Dental Alvear: Clínica luminosa blanca y menta suave */
@@ -114,7 +100,6 @@
   --in-output-bg: #00756d;
   --in-output-ink: #ffffff;
   --in-output-accent: #d6f0f0;
-  --in-progress-bg: #00756d;
 }
 
 /* 3. Arquitectura — Méndez + Obra: Hormigón cálido y carbón, reglas 0px */
@@ -143,7 +128,6 @@
   --in-output-bg: #111314;
   --in-output-ink: #f2f4f4;
   --in-output-accent: #f58a66;
-  --in-progress-bg: #111314;
 }
 
 /* 4. Jurídico — Ríos & Socios: Editorial clásico en marfil y borgoña */
@@ -172,7 +156,6 @@
   --in-output-bg: #5c2a37;
   --in-output-ink: #fbf8f3;
   --in-output-accent: #dccbb4;
-  --in-progress-bg: #5c2a37;
 }
 
 .site-stage h1,
@@ -185,7 +168,7 @@
 /* Navegación propia de la firma */
 .inst-subnav {
   position: sticky;
-  top: 58px;
+  top: 0;
   z-index: 90;
   background-color: var(--in-nav-bg);
   backdrop-filter: blur(12px);
@@ -1670,6 +1653,22 @@
   .wizard-step-btn__label {
     font-size: 0.74rem;
   }
+
+  /* En celular el encabezado conserva la marca y la reserva; el resto se recorre al bajar */
+  .inst-nav-links a:not(.inst-btn),
+  .inst-brand__sub {
+    display: none;
+  }
+
+  .inst-nav-links .inst-btn {
+    padding-inline: 0.75rem;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .range-badge {
+    min-width: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1685,12 +1684,5 @@
   .wizard-stepper__fill,
   .inst-btn {
     transition: none !important;
-  }
-}
-
-/* La barra de prueba no es fija en celular, así que la navegación se ancla arriba */
-@media (max-width: 680px) {
-  .inst-subnav {
-    top: 0;
   }
 }

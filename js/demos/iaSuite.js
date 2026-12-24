@@ -3,6 +3,7 @@
  * La conversación y las consultas guardadas viven en memoria para iniciar limpias en cada carga.
  */
 
+import { initBackLink } from '../utils/backLink.js';
 import { formatARS } from '../utils/format.js';
 import { hydrateStaticWhatsAppLinks } from '../utils/whatsapp.js';
 import { exportToCsv } from './dataTransfer.js';
@@ -1482,6 +1483,7 @@ function switchTab(tabId, animate = true) {
  * - Hidrata enlaces de WhatsApp, pinta la pestaña inicial sin parpadeos y vincula eventos de usuario.
  */
 function initIaSuite() {
+  initBackLink();
   hydrateStaticWhatsAppLinks();
 
   renderCatalogReference();

@@ -30,8 +30,8 @@
 
   /* Superficies claras */
   --color-paper-50: #fffdf6;
-  --color-paper-100: #faf5e6;
-  --color-paper-200: #f3ead0;
+  --color-paper-100: #faf8f2;
+  --color-paper-200: #f0ede3;
 
   /* Texto: 900 a 500 sobre claro, 300 y 100 sobre oscuro */
   --color-ink-900: #10211f;
@@ -81,9 +81,9 @@
   --section-py: clamp(4.5rem, 8.5vw, 7.5rem);
 
   /* Radios sobrios y transiciones */
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
   --ease-architectural: cubic-bezier(0.22, 1, 0.36, 1);
   --transition-fast: 180ms var(--ease-architectural);
   --transition-base: 280ms var(--ease-architectural);

@@ -7,8 +7,8 @@
 import { RUBRO_PROFILES } from './data/perfiles.js';
 import { loadDemoState, resetDemoState, saveDemoState } from './storage.js';
 import { escapeHtml, showToast, animateNumber } from './ui.js';
+import { initBackLink } from '../utils/backLink.js';
 import { formatARS } from '../utils/format.js';
-import { initScrollChrome } from '../utils/scrollEffects.js';
 import { buildWhatsAppUrl, hydrateStaticWhatsAppLinks } from '../utils/whatsapp.js';
 
 const STORAGE_PREFIX = 'web_institucional_rubro_v3_';
@@ -167,12 +167,12 @@ function renderIdentity() {
       profile.brandName
     )}</strong> — Firma profesional ficticia (${escapeHtml(
       profile.rubroLabel
-    )}). Cambiá el rubro desde la barra superior para ver otra arquitectura y formato visual.`;
+    )}). Podés ver otros rubros desde la barra superior.`;
   }
 
-  const topbarCta = document.getElementById('topbar-talven-cta');
-  if (topbarCta) {
-    topbarCta.setAttribute(
+  const demoCta = document.getElementById('demo-cta');
+  if (demoCta) {
+    demoCta.setAttribute(
       'href',
       buildWhatsAppUrl(
         `Hola equipo de TALVEN, probé la demo institucional con "${profile.brandName}" (${profile.rubroLabel}) y quiero una web así para mi estudio o consultorio.`
@@ -966,6 +966,7 @@ function bindEvents() {
 }
 
 function init() {
+  initBackLink();
   hydrateStaticWhatsAppLinks();
   bindEvents();
 
@@ -977,7 +978,6 @@ function init() {
     DEFAULT_RUBRO_ID;
 
   switchRubro(initialRubro, false);
-  initScrollChrome();
 }
 
 init();

@@ -38,7 +38,6 @@
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/components.css" />
     <link rel="stylesheet" href="css/sections.css" />
-    <link rel="stylesheet" href="css/demos.css" />
     <link rel="stylesheet" href="css/motion.css" />
 
     <script type="application/ld+json">
@@ -56,8 +55,6 @@
     </script>
   </head>
   <body>
-    <div class="scroll-progress" data-scroll-progress aria-hidden="true"></div>
-
     <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 
     <!-- Encabezado principal -->
@@ -76,8 +73,7 @@
 
         <nav class="site-nav" aria-label="Navegación principal">
           <a class="site-nav__link" href="#servicios">Servicios</a>
-          <a class="site-nav__link" href="#pruebas">Pruebas</a>
-          <a class="site-nav__link" href="#diagnostico">Diagnóstico</a>
+          <a class="site-nav__link" href="demos/index.html">Demos</a>
           <a class="site-nav__link" href="#alcance">Alcance</a>
           <a class="site-nav__link" href="#proceso">Proceso</a>
           <a class="site-nav__link" href="#preguntas">Preguntas</a>
@@ -116,63 +112,15 @@
     <div id="mobile-drawer" class="mobile-drawer" data-mobile-drawer aria-hidden="true">
       <nav aria-label="Navegación móvil">
         <ul class="mobile-drawer__list">
-          <li>
-            <a class="mobile-drawer__link" href="#servicios">
-              <span>Servicios</span>
-              <span class="mobile-drawer__index">01</span>
-            </a>
-          </li>
-          <li>
-            <a class="mobile-drawer__link" href="#pruebas">
-              <span>Entornos de prueba</span>
-              <span class="mobile-drawer__index">02</span>
-            </a>
-          </li>
-          <li>
-            <a class="mobile-drawer__link" href="#diagnostico">
-              <span>Evaluar alcance</span>
-              <span class="mobile-drawer__index">03</span>
-            </a>
-          </li>
-          <li>
-            <a class="mobile-drawer__link" href="#alcance">
-              <span>Qué hacemos y qué no</span>
-              <span class="mobile-drawer__index">04</span>
-            </a>
-          </li>
-          <li>
-            <a class="mobile-drawer__link" href="#proceso">
-              <span>Cómo trabajamos</span>
-              <span class="mobile-drawer__index">05</span>
-            </a>
-          </li>
-          <li>
-            <a class="mobile-drawer__link" href="#preguntas">
-              <span>Preguntas frecuentes</span>
-              <span class="mobile-drawer__index">06</span>
-            </a>
-          </li>
-          <li>
-            <a class="mobile-drawer__link" href="#contacto">
-              <span>Contacto</span>
-              <span class="mobile-drawer__index">07</span>
-            </a>
-          </li>
+          <li><a class="mobile-drawer__link" href="#servicios">Servicios</a></li>
+          <li><a class="mobile-drawer__link" href="demos/index.html">Demos</a></li>
+          <li><a class="mobile-drawer__link" href="#diagnostico">Evaluar mi caso</a></li>
+          <li><a class="mobile-drawer__link" href="#alcance">Qué hacemos y qué no</a></li>
+          <li><a class="mobile-drawer__link" href="#proceso">Cómo trabajamos</a></li>
+          <li><a class="mobile-drawer__link" href="#preguntas">Preguntas frecuentes</a></li>
+          <li><a class="mobile-drawer__link" href="#contacto">Contacto</a></li>
         </ul>
       </nav>
-
-      <div>
-        <a
-          class="btn btn--primary btn--block"
-          href="https://wa.me/5491124683812"
-          data-whatsapp-link
-        >
-          <svg class="btn__icon" aria-hidden="true">
-            <use href="assets/icons/sprite.svg#icon-whatsapp"></use>
-          </svg>
-          <span>Escribir por WhatsApp</span>
-        </a>
-      </div>
     </div>
 
     <main id="contenido-principal">
@@ -180,15 +128,10 @@
       <section id="inicio" class="hero">
         <div class="container hero__grid">
           <div>
-            <p class="eyebrow">TALVEN / ASESORÍA Y ARQUITECTURA IT</p>
-            <h1 class="hero__title">
-              Tecnología diseñada para
-              <span class="hero__title-accent">hacer crecer tu negocio.</span>
-            </h1>
+            <h1 class="hero__title">Tecnología diseñada para hacer crecer tu negocio.</h1>
             <p class="hero__lead">
-              Desarrollamos soluciones digitales personalizadas para simplificar operaciones,
-              mejorar la gestión y potenciar tus resultados. Arquitectura digital sobria, pensada
-              para acompañar el ritmo real de tu comercio o empresa.
+              Desarrollamos sistemas de gestión, sitios web y automatizaciones a medida para
+              comercios y empresas.
             </p>
 
             <div class="hero__actions">
@@ -198,50 +141,23 @@
                 data-whatsapp-link
                 data-whatsapp-message="Hola equipo de TALVEN, quiero conversar sobre cómo ordenar o digitalizar procesos en mi negocio."
               >
-                <svg class="btn__icon" aria-hidden="true">
-                  <use href="assets/icons/sprite.svg#icon-whatsapp"></use>
-                </svg>
                 <span>Hablemos de tu proyecto</span>
               </a>
-              <a class="btn btn--ghost-light" href="#diagnostico">
-                <span>Evaluar mi caso</span>
-              </a>
+              <a class="btn btn--ghost-light" href="demos/index.html">Ver demos</a>
             </div>
 
-            <div class="hero__index" aria-label="Áreas de práctica">
-              <a class="hero__index-item" href="#pilar-gestion">
-                <span class="hero__index-code">01 / GESTIÓN</span>
-                <span class="hero__index-label">Sistemas de Gestión</span>
-              </a>
-              <a class="hero__index-item" href="#pilar-digital">
-                <span class="hero__index-code">02 / DIGITAL</span>
-                <span class="hero__index-label">Desarrollo Web</span>
-              </a>
-              <a class="hero__index-item" href="#pilar-automatizacion">
-                <span class="hero__index-code">03 / AUTOMATIZACIÓN</span>
-                <span class="hero__index-label">Automatizaciones con IA</span>
-              </a>
-            </div>
           </div>
 
-          <div class="hero__media">
-            <figure class="hero__frame">
-              <div class="hero__image-wrap">
-                <img
-                  class="hero__image"
-                  src="assets/images/hero-architecture.webp"
-                  alt="Edificio moderno de hormigón con ventanales de madera bajo un cielo con nubes"
-                  width="900"
-                  height="1200"
-                  fetchpriority="high"
-                />
-              </div>
-              <figcaption class="hero__caption">
-                <span>Arquitectura digital para empresas</span>
-                <span>01 — 03</span>
-              </figcaption>
-            </figure>
-          </div>
+          <a class="hero__media" href="demos/gestion-web.html">
+            <img
+              class="hero__image"
+              src="assets/images/capturas/gestion-web.webp"
+              alt="Sistema de gestión web de TALVEN con ventas, stock y reportes"
+              width="1280"
+              height="800"
+              fetchpriority="high"
+            />
+          </a>
         </div>
       </section>
 
@@ -251,7 +167,7 @@
           <div class="overview-strip__grid stagger-group" data-overview-strip>
             <noscript>
               <p class="overview-strip__fallback">
-                Nuestros tres pilares: 01 Sistemas de Gestión, 02 Desarrollo Web y 03 Automatizaciones con IA.
+                Nuestros tres pilares: Sistemas de Gestión, Desarrollo Web y Automatizaciones con IA.
               </p>
             </noscript>
           </div>
@@ -263,7 +179,6 @@
         <div class="container">
           <header class="section-header reveal">
             <div>
-              <p class="eyebrow">Áreas de práctica</p>
               <h2 class="section-header__title">Qué podemos desarrollar para tu operación.</h2>
             </div>
             <p class="section-header__lead">
@@ -277,129 +192,11 @@
         </div>
       </section>
 
-      <!-- 3.5 Entornos interactivos de prueba -->
-      <section id="pruebas" class="section section--stone">
-        <div class="container">
-          <header class="section-header reveal">
-            <div>
-              <p class="eyebrow">Entornos de prueba interactivos</p>
-              <h2 class="section-header__title">Probá nuestras soluciones antes de decidir.</h2>
-            </div>
-            <p class="section-header__lead">
-              Armamos entornos interactivos reales de nuestras tres áreas para que puedas recorrer
-              cómo se ven, cambiar de rubro, cargar datos propios o simular automatizaciones
-              directamente desde tu navegador.
-            </p>
-          </header>
-
-          <div class="demo-hub-grid stagger-group">
-            <article class="demo-card">
-              <div>
-                <div class="demo-card__media">
-                  <img
-                    class="demo-card__thumb"
-                    src="assets/images/pillar-management.webp"
-                    alt="Escritorio con calculadora, cuaderno y notebook"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <span class="demo-card__media-tag">WEB + APP &middot; 6 RUBROS</span>
-                </div>
-                <div class="demo-card__meta">
-                  <span>01 / GESTIÓN</span>
-                  <span>6 RUBROS</span>
-                </div>
-                <h3 class="demo-card__title">Sistemas de Gestión: Web y App</h3>
-                <p class="demo-card__desc">
-                  Probá dos enfoques distintos adaptables a 6 rubros: un panel administrativo web y
-                  una aplicación operativa de mostrador con caja rápida.
-                </p>
-                <ul class="demo-card__features">
-                  <li>ABM completo de stock, ventas y clientes/proveedores</li>
-                  <li>Importación desde archivos CSV y JSON con plantilla</li>
-                  <li>Exportación a elección en CSV, Excel, JSON y PDF</li>
-                </ul>
-              </div>
-              <div class="btn-row">
-                <a class="btn btn--dark btn--sm" href="demos/gestion-web.html">Sistema Web</a>
-                <a class="btn btn--ghost-dark btn--sm" href="demos/gestion-app.html">Aplicación de mostrador</a>
-              </div>
-            </article>
-
-            <article class="demo-card">
-              <div>
-                <div class="demo-card__media">
-                  <img
-                    class="demo-card__thumb"
-                    src="assets/images/demos/cat-hogar-hero.webp"
-                    alt="Sala de estar con pared de ladrillo, sillón gris y escritorio"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <span class="demo-card__media-tag">4 IDENTIDADES POR SITIO</span>
-                </div>
-                <div class="demo-card__meta">
-                  <span>02 / DIGITAL</span>
-                  <span>DISEÑO POR RUBRO</span>
-                </div>
-                <h3 class="demo-card__title">Páginas Web Interactivas</h3>
-                <p class="demo-card__desc">
-                  Recorré dos modelos funcionales cuya estética, colores y contenido cambian por
-                  completo según el rubro que elijas probar.
-                </p>
-                <ul class="demo-card__features">
-                  <li>Catálogo adaptable (Hogar, Indumentaria, Gastronomía, Tecnología)</li>
-                  <li>Web institucional (Contable, Salud, Arquitectura, Jurídico)</li>
-                  <li>Carrito, estimador, reserva de turnos y envío a WhatsApp</li>
-                </ul>
-              </div>
-              <div class="btn-row">
-                <a class="btn btn--dark btn--sm" href="demos/web-catalogo.html">Catálogo Web</a>
-                <a class="btn btn--ghost-dark btn--sm" href="demos/web-institucional.html">Web Institucional</a>
-              </div>
-            </article>
-
-            <article class="demo-card">
-              <div>
-                <div class="demo-card__media">
-                  <img
-                    class="demo-card__thumb"
-                    src="assets/images/pillar-automation.webp"
-                    alt="Notebook, teléfono y libreta sobre una mesa de madera"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <span class="demo-card__media-tag">WHATSAPP + FLUJOS</span>
-                </div>
-                <div class="demo-card__meta">
-                  <span>03 / AUTOMATIZACIÓN</span>
-                  <span>SUITE IA</span>
-                </div>
-                <h3 class="demo-card__title">Automatizaciones con IA</h3>
-                <p class="demo-card__desc">
-                  Probá cómo un asistente responde consultas de WhatsApp y cómo se ejecutan tareas
-                  repetitivas de tu negocio, explicado en lenguaje simple.
-                </p>
-                <ul class="demo-card__features">
-                  <li>Simulador de WhatsApp con detalle claro de lo que resuelve</li>
-                  <li>Registro automático de consultas y derivación humana</li>
-                  <li>3 flujos cotidianos ejecutables paso a paso sin tecnicismos</li>
-                </ul>
-              </div>
-              <div class="btn-row">
-                <a class="btn btn--dark btn--sm" href="demos/ia-automatizacion.html">Abrir Suite IA</a>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
       <!-- 4. Evaluador interactivo de alcance -->
       <section id="diagnostico" class="section section--dark">
         <div class="container">
           <header class="section-header reveal">
             <div>
-              <p class="eyebrow">Evaluador de alcance</p>
               <h2 class="section-header__title">¿Tu problema está dentro de nuestro alcance?</h2>
             </div>
             <p class="section-header__lead">
@@ -422,7 +219,6 @@
         <div class="container">
           <header class="section-header reveal">
             <div>
-              <p class="eyebrow">Criterio y transparencia</p>
               <h2 class="section-header__title">Alcance claro desde el primer contacto.</h2>
             </div>
             <p class="section-header__lead">
@@ -433,13 +229,11 @@
 
           <div class="scope-grid reveal">
             <div class="scope-column">
-              <p class="scope-column__kicker">Dentro de alcance</p>
               <h3 class="scope-column__title">Dónde aportamos valor</h3>
               <ul class="scope-list" data-scope-in></ul>
             </div>
 
             <div class="scope-column">
-              <p class="scope-column__kicker">Fuera de alcance</p>
               <h3 class="scope-column__title">Qué no hacemos</h3>
               <ul class="scope-list" data-scope-out></ul>
             </div>
@@ -461,7 +255,6 @@
         <div class="container">
           <header class="section-header reveal">
             <div>
-              <p class="eyebrow">Metodología</p>
               <h2 class="section-header__title">Cómo convertimos una necesidad en una solución real.</h2>
             </div>
             <p class="section-header__lead">
@@ -478,7 +271,6 @@
       <section id="preguntas" class="section section--paper">
         <div class="container faq-layout">
           <div class="reveal">
-            <p class="eyebrow">Preguntas frecuentes</p>
             <h2 class="section-header__title">Dudas habituales antes de empezar.</h2>
             <p class="faq-aside__note">
               Si tu escenario no aparece acá o necesitás contrastar una idea específica, escribinos
@@ -504,11 +296,9 @@
       <section id="contacto" class="section section--dark">
         <div class="container contact-band__inner">
           <div class="reveal">
-            <p class="eyebrow">Contacto directo</p>
-            <h2 class="contact-band__title">Arquitectura digital para tu negocio.</h2>
+            <h2 class="contact-band__title">Contanos qué necesitás.</h2>
             <p class="contact-band__lead">
-              Contanos cómo gestionás hoy tu comercio o empresa, qué querés mejorar y evaluamos
-              juntos una solución clara y escalable.
+              Escribinos cómo trabajás hoy y qué querés mejorar. Lo evaluamos sin compromiso.
             </p>
             <div class="hero__actions">
               <a
@@ -521,14 +311,10 @@
                 </svg>
                 <span>Escribir por WhatsApp</span>
               </a>
-              <a class="btn btn--ghost-light" href="mailto:info@talven.com.ar" data-contact-email>
-                info@talven.com.ar
-              </a>
             </div>
           </div>
 
           <div class="contact-band__card reveal">
-            <p class="eyebrow">Canales oficiales</p>
             <dl class="contact-channel-list">
               <div class="contact-channel">
                 <dt class="contact-channel__label">WhatsApp / Teléfono</dt>
@@ -548,14 +334,6 @@
                 <dd>
                   <a class="contact-channel__value" href="mailto:info@talven.com.ar" data-contact-email>
                     info@talven.com.ar
-                  </a>
-                </dd>
-              </div>
-              <div class="contact-channel">
-                <dt class="contact-channel__label">Sitio web</dt>
-                <dd>
-                  <a class="contact-channel__value" href="https://www.talven.com.ar" target="_blank" rel="noopener noreferrer">
-                    www.talven.com.ar
                   </a>
                 </dd>
               </div>
@@ -603,16 +381,16 @@
           <div>
             <h2 class="site-footer__col-title">Servicios</h2>
             <ul class="site-footer__list">
-              <li><a href="#pilar-gestion">01 — Sistemas de Gestión</a></li>
-              <li><a href="#pilar-digital">02 — Desarrollo Web</a></li>
-              <li><a href="#pilar-automatizacion">03 — Automatizaciones con IA</a></li>
+              <li><a href="#pilar-gestion">Sistemas de Gestión</a></li>
+              <li><a href="#pilar-digital">Desarrollo Web</a></li>
+              <li><a href="#pilar-automatizacion">Automatizaciones con IA</a></li>
             </ul>
           </div>
 
           <div>
             <h2 class="site-footer__col-title">Información</h2>
             <ul class="site-footer__list">
-              <li><a href="demos/index.html">Entornos de prueba</a></li>
+              <li><a href="demos/index.html">Demos</a></li>
               <li><a href="#diagnostico">Evaluador de alcance</a></li>
               <li><a href="#alcance">Qué hacemos y qué no</a></li>
               <li><a href="#proceso">Cómo trabajamos</a></li>
@@ -641,25 +419,10 @@
         </div>
 
         <div class="site-footer__bottom">
-          <span>&copy; <span data-current-year>2026</span> TALVEN / ASESORÍA Y ARQUITECTURA IT</span>
-          <span>ARQUITECTURA PARA AVANZAR.</span>
+          <span>&copy; <span data-current-year>2026</span> TALVEN. Asesoría y arquitectura IT.</span>
         </div>
       </div>
     </footer>
-
-    <!-- Acceso directo flotante a WhatsApp -->
-    <a
-      class="wa-dock"
-      data-whatsapp-dock
-      href="https://wa.me/5491124683812"
-      data-whatsapp-link
-      aria-label="Abrir conversación de WhatsApp con TALVEN"
-    >
-      <svg class="wa-dock__icon" aria-hidden="true">
-        <use href="assets/icons/sprite.svg#icon-whatsapp"></use>
-      </svg>
-      <span class="wa-dock__label">Consultar por WhatsApp</span>
-    </a>
 
     <script type="module" src="js/main.js"></script>
   </body>
