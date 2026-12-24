@@ -1,12 +1,11 @@
 import { SITE_CONFIG } from './config.js';
 import { PROCESS_STEPS } from './data/process.js';
-import { initRevealObserver, initScrollChrome } from './utils/scrollEffects.js';
+import { initHeaderShadow, initRevealObserver } from './utils/scrollEffects.js';
 import { hydrateStaticWhatsAppLinks } from './utils/whatsapp.js';
 import { initNavigation } from './components/navigation.js';
 import { initServicesShowcase } from './components/servicesShowcase.js';
 import { initScopeDiagnostic } from './components/scopeDiagnostic.js';
 import { initFaqAccordion } from './components/faqAccordion.js';
-import { initWhatsAppDock } from './components/whatsappDock.js';
 
 /**
  * Inicializa la landing principal montando secciones de datos y controles de lectura.
@@ -15,7 +14,7 @@ import { initWhatsAppDock } from './components/whatsappDock.js';
  * - El árbol DOM de `index.html` se encuentra disponible.
  *
  * Postcondiciones:
- * - Quedan renderizados los bloques de metodología, servicios, diagnóstico, FAQ y barra de progreso.
+ * - Quedan renderizados los bloques de metodología, servicios, diagnóstico y preguntas frecuentes.
  */
 function bootstrapApp() {
   renderProcessSteps();
@@ -25,8 +24,7 @@ function bootstrapApp() {
   initServicesShowcase();
   initScopeDiagnostic();
   initFaqAccordion();
-  initWhatsAppDock();
-  initScrollChrome();
+  initHeaderShadow();
   initRevealObserver();
 }
 
@@ -37,7 +35,7 @@ function renderProcessSteps() {
   root.innerHTML = PROCESS_STEPS.map(
     (step) => `
       <article class="process-step">
-        <span class="process-step__num">ETAPA ${step.number}</span>
+        <span class="process-step__num">${step.number}</span>
         <h3 class="process-step__title">${step.title}</h3>
         <p class="process-step__desc">${step.description}</p>
       </article>

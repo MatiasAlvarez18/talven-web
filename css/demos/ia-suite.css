@@ -38,10 +38,6 @@ body {
   color: var(--ia-ink-900);
 }
 
-.demo-topbar .btn {
-  border-radius: 8px;
-}
-
 /* Encabezado principal y selector de pestañas */
 .ia-banner {
   background-color: var(--ia-surface);
@@ -590,11 +586,9 @@ body {
 }
 
 .wa-prompts__label {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--ia-wa-muted);
   margin-bottom: 0.5rem;
 }
@@ -666,11 +660,9 @@ body {
 }
 
 .behind-section__label {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--ia-ink-500);
 }
 
@@ -852,11 +844,9 @@ body {
 }
 
 .wf-template-card__kicker {
-  font-family: var(--font-mono);
-  font-size: 0.67rem;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--ia-plum);
 }
 
@@ -920,10 +910,8 @@ body {
 }
 
 .wf-savings-cell__label {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
   color: var(--ia-ink-500);
 }
 

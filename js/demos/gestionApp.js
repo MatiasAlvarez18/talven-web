@@ -20,6 +20,7 @@ import {
   downloadImportTemplate
 } from './dataTransfer.js';
 import { escapeHtml, showToast, animateNumber, formatTimeNow, triggerViewTransition } from './ui.js';
+import { initBackLink } from '../utils/backLink.js';
 import { formatARS } from '../utils/format.js';
 import { buildWhatsAppUrl, hydrateStaticWhatsAppLinks } from '../utils/whatsapp.js';
 
@@ -1601,6 +1602,7 @@ function handleKeyboardShortcuts(event) {
 function init() {
   applyAppTheme(readStoredTheme(), false);
   appState = ensureValidState(loadDemoState(STORAGE_KEY, createInitialState));
+  initBackLink();
   hydrateStaticWhatsAppLinks();
 
   if (dom.themeToggle) {

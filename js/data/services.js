@@ -1,25 +1,21 @@
 export const SERVICE_PILLARS = Object.freeze([
   {
     id: 'gestion',
-    code: 'TALVEN / 01 — GESTIÓN',
-    shortCode: '01 / Gestión',
     navLabel: 'Sistemas de Gestión',
     headline: 'Tu negocio, bajo control.',
     overviewText: 'Organizá, controlá y hacé crecer tu negocio con herramientas a medida.',
     description:
       'Sistemas de gestión desarrollados a medida para que puedas organizar las operaciones de tu comercio y tomar decisiones con información clara.',
-    insight: 'Cuando la información está dispersa, gestionar cuesta más.',
-    closingShort: 'Menos desorden. Más control.',
-    closingNote:
-      'Ordená la información. Mejorá el control. Contanos cómo gestionás tu comercio y evaluamos una solución.',
-    ctaLabel: 'Consultar por gestión a medida',
-    demoHref: 'demos/gestion-web.html',
-    demoLabel: 'Probar sistema en vivo',
+    ctaLabel: 'Consultar',
+    demos: [
+      { href: 'demos/gestion-web.html', label: 'Probar sistema web' },
+      { href: 'demos/gestion-app.html', label: 'Probar app de mostrador' }
+    ],
     whatsappMessage:
       'Hola TALVEN, me interesa evaluar un sistema de gestión a medida (stock, ventas, clientes o reportes) para mi negocio.',
     image: {
-      src: 'assets/images/pillar-management.webp',
-      alt: 'Escritorio con calculadora, cuaderno y notebook'
+      src: 'assets/images/capturas/gestion-app.webp',
+      alt: 'Aplicación de mostrador con artículos y ticket en curso'
     },
     capabilities: [
       {
@@ -46,25 +42,21 @@ export const SERVICE_PILLARS = Object.freeze([
   },
   {
     id: 'digital',
-    code: 'TALVEN / 02 — DIGITAL',
-    shortCode: '02 / Digital',
     navLabel: 'Desarrollo Web',
     headline: 'Tu negocio merece estar online.',
     overviewText: 'Tu negocio en Internet, con una presencia profesional y efectiva.',
     description:
       'Creamos sitios web profesionales que presentan tu negocio, muestran tus productos o servicios y facilitan el contacto con nuevos clientes.',
-    insight: 'Si tus clientes no encuentran información clara, pueden elegir otra opción.',
-    closingShort: 'Una presencia digital a la altura de tu negocio.',
-    closingNote:
-      'Una presencia digital a la altura de tu negocio. Hablemos de qué necesitás mostrar y a quién querés llegar.',
-    ctaLabel: 'Consultar por desarrollo web',
-    demoHref: 'demos/web-catalogo.html',
-    demoLabel: 'Probar demo web',
+    ctaLabel: 'Consultar',
+    demos: [
+      { href: 'demos/web-catalogo.html', label: 'Probar tienda' },
+      { href: 'demos/web-institucional.html', label: 'Probar sitio institucional' }
+    ],
     whatsappMessage:
       'Hola TALVEN, quiero consultar por el desarrollo de un sitio web o catálogo digital para mi negocio.',
     image: {
-      src: 'assets/images/pillar-digital.webp',
-      alt: 'Notebook y teléfono sobre un escritorio de madera clara'
+      src: 'assets/images/capturas/web-catalogo.webp',
+      alt: 'Tienda online de muebles y objetos para el hogar'
     },
     capabilities: [
       {
@@ -91,25 +83,20 @@ export const SERVICE_PILLARS = Object.freeze([
   },
   {
     id: 'automatizacion',
-    code: 'TALVEN / 03 — AUTOMATIZACIÓN',
-    shortCode: '03 / Automatización',
     navLabel: 'Automatizaciones con IA',
     headline: 'Automatizá tareas. Recuperá tiempo.',
     overviewText: 'Reducí tareas, optimizá procesos y enfocá tu tiempo en lo importante.',
     description:
       'Integramos automatizaciones e inteligencia artificial para reducir tareas repetitivas, ordenar consultas y conectar herramientas que hoy funcionan por separado.',
-    insight: 'Tu tiempo vale demasiado para repetir tareas que pueden optimizarse.',
-    closingShort: 'Tu equipo se enfoca. Los procesos avanzan.',
-    closingNote:
-      'Menos tareas manuales. Procesos más claros. Identifiquemos qué tareas de tu negocio se pueden automatizar.',
-    ctaLabel: 'Consultar por automatización',
-    demoHref: 'demos/ia-automatizacion.html',
-    demoLabel: 'Probar automatización IA',
+    ctaLabel: 'Consultar',
+    demos: [
+      { href: 'demos/ia-automatizacion.html', label: 'Probar asistente' }
+    ],
     whatsappMessage:
       'Hola TALVEN, quiero identificar qué tareas repetitivas o integraciones podemos automatizar en mi negocio.',
     image: {
-      src: 'assets/images/pillar-automation.webp',
-      alt: 'Notebook, teléfono y libreta sobre una mesa de madera'
+      src: 'assets/images/capturas/ia-automatizacion.webp',
+      alt: 'Asistente de WhatsApp respondiendo consultas de clientes'
     },
     capabilities: [
       {

@@ -1,30 +1,6 @@
 /*
- * Componentes reutilizables: botones, etiquetas editoriales, divisorias y acceso WhatsApp — TALVEN
+ * Componentes reutilizables: botones, encabezados de sección y enlaces — TALVEN
  */
-
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-ink-500);
-}
-
-.section--dark .eyebrow,
-.hero .eyebrow {
-  color: var(--color-accent-400);
-}
-
-.eyebrow::before {
-  content: '';
-  width: 18px;
-  height: 2px;
-  background-color: var(--color-signal-500);
-  flex-shrink: 0;
-}
 
 .section-header {
   display: grid;
@@ -39,7 +15,6 @@
 }
 
 .section-header__title {
-  margin-top: 0.85rem;
   font-size: var(--text-3xl);
 }
 
@@ -122,6 +97,16 @@
   border-color: var(--color-brand-900);
 }
 
+.btn--text {
+  color: var(--color-ink-900);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.btn--sm.btn--text {
+  padding-inline: 0.4rem;
+}
+
 .btn--sm {
   padding: 0.62rem 1.05rem;
   font-size: 0.8125rem;
@@ -140,6 +125,7 @@
 /* Enlace textual editorial */
 .text-link {
   display: inline-flex;
+  align-self: flex-start;
   align-items: center;
   gap: 0.5rem;
   font-size: var(--text-sm);
@@ -165,47 +151,6 @@
   color: var(--color-accent-300);
 }
 
-/* Botón flotante sobrio de WhatsApp */
-.wa-dock {
-  position: fixed;
-  right: clamp(1rem, 2.5vw, 1.75rem);
-  bottom: clamp(1rem, 2.5vw, 1.75rem);
-  z-index: 90;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.78rem 1.2rem;
-  background-color: var(--color-brand-900);
-  color: var(--color-paper-100);
-  border: 1px solid var(--color-accent-400);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 12px 28px rgba(11, 33, 31, 0.22);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  transition: transform var(--transition-fast), background-color var(--transition-fast),
-    border-color var(--transition-fast), opacity var(--transition-fast), visibility var(--transition-fast);
-}
-
-/* Se oculta mientras la portada o el contacto ya muestran su propio botón de WhatsApp */
-.wa-dock.is-hidden {
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(8px);
-}
-
-.wa-dock:hover {
-  transform: translateY(-2px);
-  background-color: var(--color-brand-800);
-  border-color: var(--color-accent-300);
-}
-
-.wa-dock__icon {
-  width: 18px;
-  height: 18px;
-  color: var(--color-accent-400);
-  flex-shrink: 0;
-}
-
 @media (max-width: 840px) {
   .section-header {
     grid-template-columns: minmax(0, 1fr);
@@ -216,13 +161,5 @@
 @media (max-width: 540px) {
   .btn {
     white-space: normal;
-  }
-
-  .wa-dock__label {
-    display: none;
-  }
-
-  .wa-dock {
-    padding: 0.85rem;
   }
 }

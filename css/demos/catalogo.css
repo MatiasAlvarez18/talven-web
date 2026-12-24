@@ -5,13 +5,6 @@
  * y Núcleo Audio & Setup (hardware dark mode).
  */
 
-.demo-topbar .container {
-  width: 100%;
-  max-width: var(--container-max);
-  margin-inline: auto;
-  padding-inline: var(--container-gutter);
-}
-
 .store-container {
   width: 100%;
   max-width: 1340px;
@@ -37,13 +30,12 @@
   --st-border-strong: rgba(15, 40, 48, 0.26);
   --st-font-display: 'Newsreader', Georgia, serif;
   --st-font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --st-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --st-font-mono: var(--st-font-body);
   --st-radius: 12px;
   --st-media-radius: 10px;
   --st-btn-radius: 999px;
   --st-shadow-card: 0 2px 12px rgba(15, 40, 48, 0.04);
   --st-shadow-hover: 0 14px 32px rgba(15, 40, 48, 0.1);
-  --st-progress-bg: #ae5224;
   --st-drawer-bg: #fffdf7;
   --st-drawer-overlay: rgba(20, 14, 11, 0.52);
   --st-ok-bg: #e7f3eb;
@@ -53,13 +45,8 @@
   background-color: var(--st-bg);
   color: var(--st-ink);
   font-family: var(--st-font-body);
-  min-height: calc(100vh - 58px);
+  min-height: calc(100vh - 52px);
   transition: background-color 260ms ease, color 220ms ease;
-}
-
-.site-stage .scroll-progress {
-  height: 3px;
-  background-color: var(--st-progress-bg);
 }
 
 /* 1. Hogar — Casa Sur: Editorial cálido en lino y terracota */
@@ -82,7 +69,6 @@
   --st-radius: 12px;
   --st-media-radius: 10px;
   --st-btn-radius: 999px;
-  --st-progress-bg: #ae5224;
   --st-drawer-bg: #fffdf7;
 }
 
@@ -108,7 +94,6 @@
   --st-btn-radius: 0px;
   --st-shadow-card: none;
   --st-shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.07);
-  --st-progress-bg: #111314;
   --st-drawer-bg: #ffffff;
 }
 
@@ -134,7 +119,6 @@
   --st-btn-radius: 999px;
   --st-shadow-card: 0 2px 10px rgba(67, 119, 66, 0.05);
   --st-shadow-hover: 0 10px 24px rgba(67, 119, 66, 0.1);
-  --st-progress-bg: #437742;
   --st-drawer-bg: #fffef8;
 }
 
@@ -161,7 +145,6 @@
   --st-btn-radius: 8px;
   --st-shadow-card: 0 4px 18px rgba(0, 0, 0, 0.28);
   --st-shadow-hover: 0 16px 36px rgba(0, 0, 0, 0.45);
-  --st-progress-bg: #fdc57e;
   --st-drawer-bg: #16191b;
   --st-drawer-overlay: rgba(3, 6, 11, 0.74);
   --st-ok-bg: rgba(150, 209, 170, 0.14);
@@ -180,7 +163,7 @@
 /* Barra de navegación propia de la tienda */
 .store-nav {
   position: sticky;
-  top: 58px;
+  top: 0;
   z-index: 90;
   background-color: var(--st-nav-bg);
   backdrop-filter: blur(12px);
@@ -958,7 +941,7 @@
 
 .market-sidebar {
   position: sticky;
-  top: 140px;
+  top: 82px;
   background-color: var(--st-surface);
   border: 1px solid var(--st-border);
   border-radius: var(--st-radius);
@@ -2183,12 +2166,5 @@
   .nav-search,
   .shipping-meter__fill {
     transition: none !important;
-  }
-}
-
-/* La barra de prueba no es fija en celular, así que la navegación se ancla arriba */
-@media (max-width: 680px) {
-  .store-nav {
-    top: 0;
   }
 }

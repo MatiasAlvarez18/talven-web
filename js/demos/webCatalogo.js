@@ -7,8 +7,8 @@
 import { RUBRO_CATALOGS } from './data/catalogos.js';
 import { loadDemoState, saveDemoState } from './storage.js';
 import { escapeHtml, showToast, animateNumber } from './ui.js';
+import { initBackLink } from '../utils/backLink.js';
 import { formatARS } from '../utils/format.js';
-import { initScrollChrome } from '../utils/scrollEffects.js';
 import { buildWhatsAppUrl, hydrateStaticWhatsAppLinks } from '../utils/whatsapp.js';
 
 const STORAGE_PREFIX = 'web_catalogo_rubro_v3_';
@@ -291,12 +291,12 @@ function renderRubroIdentity() {
   if (footerBrand) {
     footerBrand.innerHTML = `<strong>${escapeHtml(rubro.brandName)}</strong> — Comercio ficticio de ejemplo (${escapeHtml(
       rubro.rubroLabel
-    )}). Cambiá el rubro desde la barra superior para ver otro formato y arquitectura comercial.`;
+    )}). Podés ver otros rubros desde la barra superior.`;
   }
 
-  const topbarCta = document.getElementById('topbar-talven-cta');
-  if (topbarCta) {
-    topbarCta.setAttribute(
+  const demoCta = document.getElementById('demo-cta');
+  if (demoCta) {
+    demoCta.setAttribute(
       'href',
       buildWhatsAppUrl(
         `Hola equipo de TALVEN, probé la demo de tienda comercial con "${rubro.brandName}" (${rubro.rubroLabel}) y quiero una web así para mi negocio.`
@@ -1081,6 +1081,7 @@ function bindEvents() {
 }
 
 function init() {
+  initBackLink();
   hydrateStaticWhatsAppLinks();
   bindEvents();
 
@@ -1092,7 +1093,6 @@ function init() {
     DEFAULT_RUBRO_ID;
 
   switchRubro(initialRubro, false);
-  initScrollChrome();
 }
 
 init();

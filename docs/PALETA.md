@@ -9,8 +9,8 @@ La marca y cada demo usan **una** combinación del libro, identificada por su n�
 | --- | --- | --- | --- |
 | Deep Slate Green | `#112f2c` | `--color-brand-900` | Fondos oscuros, botón secundario |
 | Yellow Ocher | `#e2b540` | `--color-accent-400` | Acción principal y etiquetas sobre fondo oscuro |
-| Naples Yellow | `#fbe6a0` | `--color-accent-300` | Estados al pasar el cursor; base de los tonos papel |
-| Eugenia Red (B) | `#da525d` | `--color-signal-500` | Detalles puntuales: líneas y citas |
+| Naples Yellow | `#fbe6a0` | `--color-accent-300` | Estados al pasar el cursor |
+| Eugenia Red (B) | `#da525d` | `--color-signal-500` | Detalles puntuales |
 
 ## Demos
 

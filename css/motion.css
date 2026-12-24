@@ -3,31 +3,13 @@
  * Movimiento funcional, rápido y respetuoso con prefers-reduced-motion.
  */
 
-.scroll-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  z-index: 250;
-  pointer-events: none;
-  transform-origin: left center;
-  transform: scaleX(0);
-  background-color: var(--color-accent-400);
-}
-
-.site-header,
-.demo-topbar {
+.site-header {
   transition: background-color 220ms var(--ease-architectural), box-shadow 220ms var(--ease-architectural);
 }
 
 .site-header.is-scrolled {
   background-color: rgba(11, 33, 31, 0.97);
   box-shadow: 0 6px 20px rgba(5, 16, 16, 0.18);
-}
-
-.demo-topbar.is-scrolled {
-  box-shadow: 0 4px 16px rgba(5, 16, 16, 0.22);
 }
 
 @keyframes talvenSlideUp {
@@ -92,69 +74,11 @@
   animation: talvenSlideUp 420ms var(--ease-architectural) 50ms both;
 }
 
-.hero__image-wrap,
 .pillar-block__figure,
-.demo-card__media,
-.media-frame {
-  overflow: hidden;
-}
-
 .hero__image,
 .pillar-block__image,
-.demo-card__thumb,
-.media-frame img {
-  transition: transform 460ms var(--ease-architectural);
-}
-
-.hero__frame:hover .hero__image,
+.hero__media:hover .hero__image,
 .pillar-block__figure:hover .pillar-block__image,
-.demo-card:hover .demo-card__thumb,
-.media-frame:hover img {
-  transform: scale(1.03);
-}
-
-.demo-card {
-  transition: border-color 200ms ease, transform 220ms var(--ease-architectural), box-shadow 220ms var(--ease-architectural);
-}
-
-.demo-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 26px rgba(17, 47, 44, 0.08);
-}
-
-.demo-card__media {
-  margin: -1.75rem -1.75rem 1.25rem -1.75rem;
-  border-bottom: 1px solid var(--hairline-on-light);
-  aspect-ratio: 16 / 9;
-  background-color: var(--color-paper-200);
-  position: relative;
-}
-
-.demo-card--dark .demo-card__media {
-  border-bottom-color: var(--hairline-on-dark);
-  background-color: var(--color-brand-950);
-}
-
-.demo-card__thumb {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.demo-card__media-tag {
-  position: absolute;
-  left: 0.85rem;
-  bottom: 0.8rem;
-  padding: 0.25rem 0.6rem;
-  background-color: rgba(17, 47, 44, 0.88);
-  color: var(--color-paper-100);
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .btn {
   transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 140ms ease;
 }
@@ -215,7 +139,6 @@
 .typing-indicator__dot:nth-child(3) { animation-delay: 0.28s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .scroll-progress,
   .hero__title,
   .hero__lead,
   .hero__actions,

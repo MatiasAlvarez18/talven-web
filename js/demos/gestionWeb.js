@@ -20,6 +20,7 @@ import {
   downloadImportTemplate
 } from './dataTransfer.js';
 import { escapeHtml, showToast, animateNumber, formatTimeNow, triggerViewTransition } from './ui.js';
+import { initBackLink } from '../utils/backLink.js';
 import { formatARS } from '../utils/format.js';
 import { buildWhatsAppUrl, hydrateStaticWhatsAppLinks } from '../utils/whatsapp.js';
 
@@ -419,7 +420,7 @@ function renderResumenModule(animateCounters = false) {
       <div>
         <h2 class="workspace-header__title">Resumen y Reportes</h2>
         <p class="workspace-header__sub">
-          ${escapeHtml(rubro.businessName)} · Actualizado ${escapeHtml(formatTodayIso())} · ${escapeHtml(formatTimeNow())}
+          ${escapeHtml(rubro.businessName)} · Actualizado hoy, ${escapeHtml(formatTimeNow())}
         </p>
       </div>
       <div class="toolbar-group">
@@ -1965,6 +1966,7 @@ function handleMainClick(event) {
  */
 function init() {
   appState = ensureValidState(loadDemoState(STORAGE_KEY, createInitialState));
+  initBackLink();
   hydrateStaticWhatsAppLinks();
 
   dom.navButtons.forEach((btn) => {
