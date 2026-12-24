@@ -14,7 +14,7 @@ export const RUBRO_CATALOGS = Object.freeze({
     heroLead:
       'Piezas en madera maciza, cerámica de taller, iluminación cálida y textiles de telar nacional. Armá tu pedido y confirmalo directo por WhatsApp.',
     heroCtaPrimary: 'Explorar colección',
-    heroImage: '../assets/images/demos/cat-hogar-hero.jpg',
+    heroImage: '../assets/images/demos/cat-hogar-hero.webp',
     heroImageAlt: 'Ambiente editorial de Casa Sur con mobiliario en madera maciza, textiles crudos e iluminación cálida',
     heroCaption: 'Showroom Palermo · Entregas coordinadas en 48 h',
     highlights: ['Envío bonificado desde $ 260.000', 'Despacho en 48 h a todo el país', 'Showroom en Palermo'],
@@ -45,7 +45,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Portalámpara', value: 'E27 LED cálida 2700K incluida' },
           { label: 'Despacho', value: '48 h hábiles desde CABA' }
         ],
-        image: '../assets/images/demos/prod-hogar-lampara.jpg',
+        image: '../assets/images/demos/prod-hogar-lampara.webp',
         imagePos: 'center center'
       },
       {
@@ -68,7 +68,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Peso aprox.', value: '11,4 kg (se entrega armada)' },
           { label: 'Garantía', value: '24 meses estructural' }
         ],
-        image: '../assets/images/demos/prod-hogar-mesa.jpg',
+        image: '../assets/images/demos/prod-hogar-mesa.webp',
         imagePos: 'center center'
       },
       {
@@ -91,7 +91,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Cuidados', value: 'Apto agua y lavado suave a mano' },
           { label: 'Despacho', value: '24 h hábiles con embalaje protegido' }
         ],
-        image: '../assets/images/demos/prod-hogar-ceramica.jpg',
+        image: '../assets/images/demos/prod-hogar-ceramica.webp',
         imagePos: 'center center'
       },
       {
@@ -114,7 +114,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Terminación', value: 'Pintura epoxi arena y nogal' },
           { label: 'Despacho', value: 'Inmediato (24 h hábiles)' }
         ],
-        image: '../assets/images/demos/prod-hogar-escritorio.jpg',
+        image: '../assets/images/demos/prod-hogar-escritorio.webp',
         imagePos: 'center center'
       },
       {
@@ -137,7 +137,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Entrega', value: 'Coordinada en 72 h en CABA y GBA' },
           { label: 'Garantía', value: '24 meses por defectos estructurales' }
         ],
-        image: '../assets/images/demos/cat-hogar-hero.jpg',
+        image: '../assets/images/demos/cat-hogar-hero.webp',
         imagePos: 'center 60%'
       },
       {
@@ -160,7 +160,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Cuidados', value: 'Lavado suave en frío, secado plano' },
           { label: 'Origen', value: 'Tejeduría Buenos Aires, Argentina' }
         ],
-        image: '../assets/images/demos/prod-hogar-textil.jpg',
+        image: '../assets/images/demos/prod-hogar-textil.webp',
         imagePos: 'center center'
       }
     ]
@@ -180,7 +180,7 @@ export const RUBRO_CATALOGS = Object.freeze({
     heroLead:
       'Prendas esenciales confeccionadas en series cortas en Buenos Aires. Elegí tus piezas del lookbook y cerrá tu pedido sin fricción.',
     heroCtaPrimary: 'Ver lookbook',
-    heroImage: '../assets/images/demos/cat-indumentaria-hero.jpg',
+    heroImage: '../assets/images/demos/cat-indumentaria-hero.webp',
     heroImageAlt: 'Editorial de indumentaria urbana minimalista de Atelier Bruma en tonos neutros',
     heroCaption: '',
     highlights: ['Cambios sin costo por 30 días', 'Envío gratis desde $ 180.000', 'Estudio en Chacarita'],
@@ -211,7 +211,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Detalles', value: 'Botones de corozo y costura francesa' },
           { label: 'Confección', value: 'Taller propio en Buenos Aires' }
         ],
-        image: '../assets/images/demos/prod-indumentaria-abrigo.jpg',
+        image: '../assets/images/demos/prod-indumentaria-abrigo.webp',
         imagePos: 'center top'
       },
       {
@@ -234,7 +234,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Cuidados', value: 'Lavado a mano en agua fría' },
           { label: 'Origen', value: 'Tejeduría Mar del Plata, Argentina' }
         ],
-        image: '../assets/images/demos/prod-indumentaria-sweater.jpg',
+        image: '../assets/images/demos/prod-indumentaria-sweater.webp',
         imagePos: 'center center'
       },
       {
@@ -257,7 +257,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Calce', value: 'Holgado con tabla central en espalda' },
           { label: 'Despacho', value: '24 h hábiles' }
         ],
-        image: '../assets/images/demos/prod-indumentaria-camisa.jpg',
+        image: '../assets/images/demos/prod-indumentaria-camisa.webp',
         imagePos: 'center top'
       },
       {
@@ -280,7 +280,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Bolsillos', value: '2 laterales diagonales + 2 ojal traseros' },
           { label: 'Cambios', value: 'Cambio de talle sin cargo en 30 días' }
         ],
-        image: '../assets/images/demos/prod-indumentaria-pantalon.jpg',
+        image: '../assets/images/demos/prod-indumentaria-pantalon.webp',
         imagePos: 'center center'
       },
       {
@@ -303,7 +303,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Largo total', value: '106 cm desde hombro' },
           { label: 'Cuidados', value: 'Limpieza a seco recomendada' }
         ],
-        image: '../assets/images/demos/cat-indumentaria-hero.jpg',
+        image: '../assets/images/demos/cat-indumentaria-hero.webp',
         imagePos: 'center 25%'
       },
       {
@@ -326,7 +326,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Color', value: 'Carbón con interior gris' },
           { label: 'Origen', value: 'Marroquinería local CABA' }
         ],
-        image: '../assets/images/demos/prod-indumentaria-accesorio.jpg',
+        image: '../assets/images/demos/prod-indumentaria-accesorio.webp',
         imagePos: 'center center'
       },
       {
@@ -349,7 +349,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Botones', value: 'Nácar natural tono humo' },
           { label: 'Lavado', value: 'Pre-lavada (no encoge)' }
         ],
-        image: '../assets/images/demos/prod-indumentaria-camisa.jpg',
+        image: '../assets/images/demos/prod-indumentaria-camisa.webp',
         imagePos: 'center 70%'
       },
       {
@@ -372,7 +372,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Avíos', value: 'Cierre metálico YKK níquel mate' },
           { label: 'Despacho', value: '24 a 48 h hábiles' }
         ],
-        image: '../assets/images/demos/prod-indumentaria-pantalon.jpg',
+        image: '../assets/images/demos/prod-indumentaria-pantalon.webp',
         imagePos: 'center 80%'
       }
     ]
@@ -392,7 +392,7 @@ export const RUBRO_CATALOGS = Object.freeze({
     heroLead:
       'Elegí directo de nuestra carta diaria de tueste, panadería y frascos. Retirá por el local o recibilo hoy en CABA.',
     heroCtaPrimary: 'Ir a la carta',
-    heroImage: '../assets/images/demos/cat-gastronomia-hero.jpg',
+    heroImage: '../assets/images/demos/cat-gastronomia-hero.webp',
     heroImageAlt: 'Mesa gastronómica de Almacén del Molino con café de especialidad y panificación artesanal',
     heroCaption: '',
     highlights: ['Entregas en el día en CABA', 'Envío gratis desde $ 65.000', 'Molienda a pedido'],
@@ -429,7 +429,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Molienda', value: 'En grano, espresso, moka o filtro' },
           { label: 'Fecha de tueste', value: 'Menos de 5 días al despacho' }
         ],
-        image: '../assets/images/demos/prod-gastronomia-cafe.jpg',
+        image: '../assets/images/demos/prod-gastronomia-cafe.webp',
         imagePos: 'center center'
       },
       {
@@ -452,7 +452,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Conservación', value: 'Bolsa de lienzo o freezer en rodajas' },
           { label: 'Disponibilidad', value: 'Retiro y envío diario desde 9 h' }
         ],
-        image: '../assets/images/demos/prod-gastronomia-pan.jpg',
+        image: '../assets/images/demos/prod-gastronomia-pan.webp',
         imagePos: 'center center'
       },
       {
@@ -475,7 +475,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Consumo ideal', value: 'Dentro de las 24 h o tibias al horno' },
           { label: 'Alérgenos', value: 'Trigo, lácteos y huevo' }
         ],
-        image: '../assets/images/demos/prod-gastronomia-pasteleria.jpg',
+        image: '../assets/images/demos/prod-gastronomia-pasteleria.webp',
         imagePos: 'center center'
       },
       {
@@ -498,7 +498,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Extracción', value: 'Prensado en frío mecánico' },
           { label: 'Maridaje', value: 'Panificados, vegetales y quesos' }
         ],
-        image: '../assets/images/demos/prod-gastronomia-aceite.jpg',
+        image: '../assets/images/demos/prod-gastronomia-aceite.webp',
         imagePos: 'center center'
       },
       {
@@ -521,7 +521,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Origen', value: 'Buenos Aires y Patagonia' },
           { label: 'Vencimiento', value: '90 días cerrado en lugar fresco' }
         ],
-        image: '../assets/images/demos/prod-gastronomia-despensa.jpg',
+        image: '../assets/images/demos/prod-gastronomia-despensa.webp',
         imagePos: 'center center'
       },
       {
@@ -544,7 +544,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Molienda café', value: 'A elección en las notas del pedido' },
           { label: 'Entrega', value: 'Programable en franja de 2 horas' }
         ],
-        image: '../assets/images/demos/cat-gastronomia-hero.jpg',
+        image: '../assets/images/demos/cat-gastronomia-hero.webp',
         imagePos: 'center 55%'
       }
     ]
@@ -564,7 +564,7 @@ export const RUBRO_CATALOGS = Object.freeze({
     heroLead:
       'Equipamiento calibrado para edición, desarrollo y home office exigente. Revisá especificaciones reales y cerrá tu setup con asesoramiento directo.',
     heroCtaPrimary: 'Explorar equipamiento',
-    heroImage: '../assets/images/demos/cat-tecnologia-hero.jpg',
+    heroImage: '../assets/images/demos/cat-tecnologia-hero.webp',
     heroImageAlt: 'Escritorio oscuro de estudio de Núcleo Audio & Setup con equipamiento de audio y periféricos',
     heroCaption: 'Stock local CABA · Factura A/B y soporte técnico directo',
     highlights: ['Garantía oficial 12 meses AR', 'Envío asegurado gratis > $ 220.000', 'Factura A y B inmediata'],
@@ -595,7 +595,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Peso', value: '262 g con estuche rígido' },
           { label: 'Garantía', value: '12 meses oficial en Argentina' }
         ],
-        image: '../assets/images/demos/prod-tecnologia-audio.jpg',
+        image: '../assets/images/demos/prod-tecnologia-audio.webp',
         imagePos: 'center center'
       },
       {
@@ -618,7 +618,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Firmware', value: 'macOS, Windows y Linux (QMK/VIA)' },
           { label: 'Peso', value: '1,32 kg (aluminio CNC)' }
         ],
-        image: '../assets/images/demos/prod-tecnologia-teclado.jpg',
+        image: '../assets/images/demos/prod-tecnologia-teclado.webp',
         imagePos: 'center center'
       },
       {
@@ -641,7 +641,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Botones', value: '7 programables con clics silenciosos' },
           { label: 'Garantía', value: '12 meses oficial' }
         ],
-        image: '../assets/images/demos/prod-tecnologia-mouse.jpg',
+        image: '../assets/images/demos/prod-tecnologia-mouse.webp',
         imagePos: 'center center'
       },
       {
@@ -664,7 +664,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Dimensiones', value: '14 x 21 x 16 cm' },
           { label: 'Incluye', value: 'Pads aislantes y cables blindados' }
         ],
-        image: '../assets/images/demos/prod-tecnologia-parlante.jpg',
+        image: '../assets/images/demos/prod-tecnologia-parlante.webp',
         imagePos: 'center center'
       },
       {
@@ -687,7 +687,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Gestión', value: 'Canal posterior pasa-cables integrado' },
           { label: 'Despacho', value: '24 h hábiles a todo el país' }
         ],
-        image: '../assets/images/demos/prod-tecnologia-soporte.jpg',
+        image: '../assets/images/demos/prod-tecnologia-soporte.webp',
         imagePos: 'center center'
       },
       {
@@ -710,7 +710,7 @@ export const RUBRO_CATALOGS = Object.freeze({
           { label: 'Desk Mat', value: 'Fieltro merino 90 x 40 cm antideslizante' },
           { label: 'Garantía', value: '12 meses oficial en Argentina' }
         ],
-        image: '../assets/images/demos/cat-tecnologia-hero.jpg',
+        image: '../assets/images/demos/cat-tecnologia-hero.webp',
         imagePos: 'center center'
       }
     ]
