@@ -7,6 +7,7 @@
 import { RUBRO_CATALOGS } from './data/catalogos.js';
 import { loadDemoState, saveDemoState } from './storage.js';
 import { escapeHtml, showToast, animateNumber } from './ui.js';
+import { trapFocus } from '../utils/focusTrap.js';
 import { initBackLink } from '../utils/backLink.js';
 import { formatARS } from '../utils/format.js';
 import { buildWhatsAppUrl, hydrateStaticWhatsAppLinks } from '../utils/whatsapp.js';
@@ -29,7 +30,8 @@ const state = {
   drawerOpen: false
 };
 
-let lastFocusedElement = null;
+let releaseDrawerFocus = null;
+let releaseModalFocus = null;
 let prevSubtotal = 0;
 let prevTotal = 0;
 
@@ -192,11 +194,12 @@ function setDrawerOpen(isOpen) {
   document.body.style.overflow = state.drawerOpen || state.modalProductId ? 'hidden' : '';
 
   if (state.drawerOpen) {
-    lastFocusedElement = document.activeElement;
+    releaseDrawerFocus ??= trapFocus(drawer);
     const closeBtn = document.getElementById('drawer-close-btn');
     if (closeBtn) window.setTimeout(() => closeBtn.focus(), 60);
-  } else if (lastFocusedElement && typeof lastFocusedElement.focus === 'function' && !state.modalProductId) {
-    lastFocusedElement.focus();
+  } else {
+    releaseDrawerFocus?.();
+    releaseDrawerFocus = null;
   }
 }
 
@@ -519,25 +522,6 @@ function renderProducts() {
               <span class="product-card__tag">${escapeHtml(product.tag)}</span>
               ${inCart > 0 ? `<span class="product-card__in-cart">${inCart} en pedido</span>` : ''}
             </div>
-            <div class="product-card__quickbar">
-              <button
-                type="button"
-                class="quickbar-btn quickbar-btn--add"
-                data-action="add"
-                data-product-id="${escapeHtml(product.id)}"
-                ${reachedStock ? 'disabled' : ''}
-              >
-                ${reachedStock ? 'Stock máximo' : '+ Sumar al pedido'}
-              </button>
-              <button
-                type="button"
-                class="quickbar-btn quickbar-btn--detail"
-                data-action="detail"
-                data-product-id="${escapeHtml(product.id)}"
-              >
-                Detalle
-              </button>
-            </div>
           </div>
 
           <div class="product-card__body">
@@ -545,8 +529,10 @@ function renderProducts() {
               <span>${escapeHtml(product.category)}</span>
               <span>${escapeHtml(product.sku)}</span>
             </div>
-            <h3 class="product-card__title" data-action="detail" data-product-id="${escapeHtml(product.id)}">
-              ${escapeHtml(product.name)}
+            <h3 class="product-card__title">
+              <button type="button" class="product-card__link" data-action="detail" data-product-id="${escapeHtml(product.id)}">
+                ${escapeHtml(product.name)}
+              </button>
             </h3>
             ${showSpecLine ? `<div class="product-card__spec">${escapeHtml(product.specBadge)}</div>` : ''}
             <p class="product-card__desc">${escapeHtml(product.shortDesc)}</p>
@@ -554,12 +540,12 @@ function renderProducts() {
               <span class="product-card__price">${formatARS(product.price)}</span>
               <button
                 type="button"
-                class="product-card__mobile-add"
+                class="product-card__add"
                 data-action="add"
                 data-product-id="${escapeHtml(product.id)}"
                 ${reachedStock ? 'disabled' : ''}
               >
-                + Sumar
+                ${reachedStock ? 'Sin más stock' : '+ Sumar'}
               </button>
             </div>
           </div>
@@ -712,18 +698,27 @@ function updateCartQuantity(productId, delta, sourceBtn = null) {
   if (delta > 0 && next > current) {
     triggerCartPulse(delta);
     notify(`Sumaste ${product.name} al pedido`);
-    if (sourceBtn) {
-      const original = sourceBtn.textContent;
-      sourceBtn.classList.add('is-added');
-      sourceBtn.textContent = 'Agregado';
-      window.setTimeout(() => {
-        sourceBtn.classList.remove('is-added');
-        sourceBtn.textContent = original;
-      }, 850);
-    }
+    if (sourceBtn) confirmOnButton(sourceBtn, productId);
   } else if (delta > 0 && next === current) {
     notify(`Alcanzaste el stock disponible (${product.stock} u.)`);
   }
+}
+
+/** Muestra "Agregado" un instante. La grilla se redibuja al sumar, así que ubica el botón nuevo. */
+function confirmOnButton(sourceBtn, productId) {
+  const button = sourceBtn.isConnected
+    ? sourceBtn
+    : document.querySelector(`#product-grid button[data-action="add"][data-product-id="${productId}"]`);
+  if (!button) return;
+
+  const label = button.textContent;
+  button.focus({ preventScroll: true });
+  button.classList.add('is-added');
+  button.textContent = 'Agregado';
+  window.setTimeout(() => {
+    button.classList.remove('is-added');
+    button.textContent = label;
+  }, 850);
 }
 
 /**
@@ -741,7 +736,6 @@ function openProductModal(productId) {
   const backdrop = document.getElementById('product-modal-backdrop');
   if (!product || !backdrop) return;
 
-  lastFocusedElement = document.activeElement;
   state.modalProductId = product.id;
   state.modalQty = 1;
 
@@ -779,6 +773,7 @@ function openProductModal(productId) {
 
   backdrop.hidden = false;
   document.body.style.overflow = 'hidden';
+  releaseModalFocus ??= trapFocus(backdrop);
 
   const closeBtn = document.getElementById('modal-close-btn');
   if (closeBtn) closeBtn.focus();
@@ -790,10 +785,8 @@ function closeProductModal() {
   backdrop.hidden = true;
   state.modalProductId = null;
   document.body.style.overflow = state.drawerOpen ? 'hidden' : '';
-
-  if (lastFocusedElement && typeof lastFocusedElement.focus === 'function' && !state.drawerOpen) {
-    lastFocusedElement.focus();
-  }
+  releaseModalFocus?.();
+  releaseModalFocus = null;
 }
 
 function confirmDemoOrder() {
