@@ -106,6 +106,7 @@ const dom = {
   statusLow: document.getElementById('status-low'),
   statusSaved: document.getElementById('status-saved'),
   modalRoot: document.getElementById('app-modal-root'),
+  ticketJump: document.getElementById('ticket-jump'),
   toast: document.getElementById('app-toast')
 };
 
@@ -342,6 +343,9 @@ function renderTicketPane() {
   }
 
   const totals = computeTicketTotals();
+  const units = uiState.ticket.items.reduce((sum, item) => sum + item.cantidad, 0);
+  dom.ticketJump.hidden = units === 0;
+  dom.ticketJump.textContent = `Ver ticket (${units}) · ${formatARS(totals.total)}`;
   const prevSubtotal = uiState.lastTicketSubtotal;
   const prevTotal = uiState.lastTicketTotal;
   const subtotalChanged = totals.subtotal !== prevSubtotal;
@@ -1130,21 +1134,21 @@ function renderArchivosMode() {
         <div class="panel-box__head">
           <h3 id="pos-import-title" class="panel-box__title">Importar catálogo masivo (CSV / JSON)</h3>
           <div class="toolbar-group">
-            <button type="button" id="pos-tpl-csv" class="action-link">Plantilla CSV</button>
+            <button type="button" id="pos-tpl-xlsx" class="action-link">Plantilla CSV</button>
             <button type="button" id="pos-tpl-json" class="action-link">Plantilla JSON</button>
           </div>
         </div>
 
         <p class="panel-desc">
-          Cargá listas de precios o existencias desde Excel (CSV) o JSON. Los SKU repetidos se actualizan y los nuevos se incorporan al mostrador al instante.
+          Cargá listas de precios o existencias desde Excel, CSV o JSON. Los SKU repetidos se actualizan y los nuevos se incorporan al mostrador al instante.
         </p>
 
         <div id="pos-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Arrastrar o elegir archivo CSV o JSON">
-          <p class="dropzone__title">Arrastrá tu archivo .csv o .json acá, o hacé clic para seleccionarlo</p>
+          <p class="dropzone__title">Arrastrá tu Excel, CSV o JSON acá, o hacé clic para elegirlo</p>
           <p class="dropzone__hint">
             Columnas aceptadas: sku, nombre, categoria, precio, costo, stock, minimo, proveedor
           </p>
-          <input id="pos-import-file" type="file" accept=".csv,.json,.txt" hidden />
+          <input id="pos-import-file" type="file" accept=".xlsx,.csv,.json,.txt" hidden />
         </div>
 
         <div id="pos-import-error" class="form-error" hidden></div>
@@ -1192,9 +1196,9 @@ function renderArchivosMode() {
   const fileInput = document.getElementById('pos-import-file');
   const errorBox = document.getElementById('pos-import-error');
 
-  document.getElementById('pos-tpl-csv').addEventListener('click', () => {
-    downloadImportTemplate('csv');
-    notify('Plantilla CSV descargada.');
+  document.getElementById('pos-tpl-xlsx').addEventListener('click', () => {
+    downloadImportTemplate('xlsx');
+    notify('Plantilla de Excel descargada.');
   });
   document.getElementById('pos-tpl-json').addEventListener('click', () => {
     downloadImportTemplate('json');

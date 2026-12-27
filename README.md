@@ -36,8 +36,9 @@ talven-web/
 │       ├── gestionApp.js        # Pantallas de Gestión App
 │       ├── gestionCore.js       # Reglas compartidas por ambas, sin DOM
 │       ├── presets.js           # Datos de ejemplo de los 6 rubros de gestión
-│       ├── dataTransfer.js      # Importa CSV/JSON y descarga CSV, Excel, JSON y PDF
+│       ├── dataTransfer.js      # Importa y descarga archivos
 │       ├── xlsx.js              # Arma el archivo de Excel
+│       ├── xlsxReader.js        # Lee el archivo de Excel
 │       ├── pdf.js               # Arma el reporte PDF
 │       ├── webCatalogo.js       # Tienda adaptable
 │       ├── webInstitucional.js  # Sitio institucional, estimador y turnos

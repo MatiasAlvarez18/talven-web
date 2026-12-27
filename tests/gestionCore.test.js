@@ -74,3 +74,10 @@ test('importa productos: actualiza por SKU, agrega nuevos y omite vacíos', () =
   assert.equal(updated.stock, 9);
   assert.ok(rubro.categories.includes('Pinturería'));
 });
+
+test('importar una lista de precios no toca el stock ni la categoría', () => {
+  const rubro = buildRubro();
+  const before = { ...rubro.products.find((p) => p.sku === 'TAL-1') };
+  mergeImportedProducts(rubro, [{ sku: 'TAL-1', precio: 1500 }]);
+  assert.deepEqual(rubro.products.find((p) => p.sku === 'TAL-1'), { ...before, precio: 1500 });
+});
