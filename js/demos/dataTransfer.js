@@ -1,10 +1,11 @@
 /**
- * Entrada y salida de archivos de las demos: importa CSV y JSON; descarga CSV, Excel, JSON y PDF.
- * El formato de Excel y de PDF se arma en `xlsx.js` y `pdf.js`.
+ * Entrada y salida de archivos de las demos: importa Excel, CSV y JSON; descarga CSV, Excel, JSON y PDF.
+ * El formato de Excel y de PDF se resuelve en `xlsx.js`, `xlsxReader.js` y `pdf.js`.
  */
 
 import { buildPdf } from './pdf.js';
 import { buildXlsx } from './xlsx.js';
+import { readXlsxRows } from './xlsxReader.js';
 
 /**
  * Analiza texto CSV soportando delimitadores coma (`,`) o punto y coma (`;`), comillas escapadas y BOM UTF-8.
@@ -65,16 +66,16 @@ export function parseCsvText(text) {
     rows.push(currentRow);
   }
 
-  if (rows.length < 2) return [];
+  return rowsToRecords(rows);
+}
 
-  const headers = rows[0].map((h) => normalizeHeaderKey(h));
-  return rows.slice(1).map((values) => {
-    const obj = {};
-    headers.forEach((key, idx) => {
-      obj[key] = values[idx] !== undefined ? values[idx] : '';
-    });
-    return obj;
-  });
+/** Usa la primera fila con datos como encabezado y convierte las demás en objetos. */
+function rowsToRecords(rows) {
+  const [header, ...body] = rows.filter((row) => row.some((cell) => String(cell).trim() !== ''));
+  if (!header) return [];
+
+  const keys = header.map(normalizeHeaderKey);
+  return body.map((row) => Object.fromEntries(keys.map((key, i) => [key, row[i] ?? '']).filter(([key]) => key)));
 }
 
 function normalizeHeaderKey(header) {
@@ -87,10 +88,10 @@ function normalizeHeaderKey(header) {
 }
 
 /**
- * Lee un archivo CSV o JSON seleccionado por el usuario y normaliza sus registros.
+ * Lee un archivo Excel, CSV o JSON seleccionado por el usuario y normaliza sus registros.
  *
  * Precondiciones:
- * - `file` es un objeto `File` válido con extensión `.csv` o `.json`.
+ * - `file` es un objeto `File` válido con extensión `.xlsx`, `.csv` o `.json`.
  *
  * Postcondiciones:
  * - Devuelve una promesa resuelta con `{ records, format }` donde `records` es un arreglo de objetos planos.
@@ -101,8 +102,17 @@ export async function importRecordsFromFile(file) {
     throw new Error('No se seleccionó ningún archivo.');
   }
 
-  const text = await file.text();
   const ext = (file.name.split('.').pop() || '').toLowerCase();
+
+  if (ext === 'xlsx') {
+    const records = rowsToRecords(await readXlsxRows(await file.arrayBuffer()));
+    if (records.length === 0) {
+      throw new Error('La planilla no contiene filas debajo del encabezado.');
+    }
+    return { records, format: 'Excel' };
+  }
+
+  const text = await file.text();
 
   if (ext === 'json') {
     let parsed;
@@ -139,7 +149,7 @@ export async function importRecordsFromFile(file) {
     return { records, format: 'CSV' };
   }
 
-  throw new Error('Formato no soportado. Utilizá archivos .csv o .json.');
+  throw new Error('Formato no soportado. Usá archivos .xlsx, .csv o .json.');
 }
 
 function triggerBlobDownload(blob, filename) {
@@ -212,7 +222,7 @@ export function exportToPdf({ filename = 'reporte-talven', ...report }) {
  * Descarga una plantilla lista para completar y probar la carga desde archivos.
  *
  * Precondiciones:
- * - `format` es `'csv'` o `'json'`.
+ * - `format` es `'xlsx'`, `'csv'` o `'json'`.
  *
  * Postcondiciones:
  * - Descarga un archivo modelo con ejemplos compatibles con el importador de gestión.
@@ -232,11 +242,12 @@ export function downloadImportTemplate(format = 'csv') {
     { key: 'sku', label: 'sku' },
     { key: 'nombre', label: 'nombre' },
     { key: 'categoria', label: 'categoria' },
-    { key: 'precio', label: 'precio' },
-    { key: 'costo', label: 'costo' },
-    { key: 'stock', label: 'stock' },
-    { key: 'minimo', label: 'minimo' },
+    { key: 'precio', label: 'precio', numeric: true },
+    { key: 'costo', label: 'costo', numeric: true },
+    { key: 'stock', label: 'stock', numeric: true },
+    { key: 'minimo', label: 'minimo', numeric: true },
     { key: 'proveedor', label: 'proveedor' }
   ];
-  exportToCsv(sample, columns, 'plantilla-importacion-talven');
+  if (format === 'xlsx') exportToExcel(sample, columns, 'plantilla-importacion-talven', 'Artículos');
+  else exportToCsv(sample, columns, 'plantilla-importacion-talven');
 }

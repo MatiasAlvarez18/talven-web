@@ -1290,7 +1290,37 @@ body {
   }
 }
 
+/* Acceso al ticket en pantallas chicas, donde queda debajo de los artículos */
+.ticket-jump {
+  display: none;
+}
+
 @media (max-width: 680px) {
+  .app-mode-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .app-mode-tab {
+    flex-shrink: 0;
+  }
+
+  .ticket-jump {
+    position: sticky;
+    bottom: 0.75rem;
+    z-index: 40;
+    display: block;
+    margin: 0 1rem 0.75rem;
+    padding: 0.9rem 1rem;
+    border-radius: 9px;
+    background-color: var(--color-accent-400);
+    color: var(--color-brand-950);
+    font-weight: 600;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
   .history-kpis {
     grid-template-columns: minmax(0, 1fr);
   }

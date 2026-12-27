@@ -122,31 +122,44 @@ export function restoreStockFromSale(rubro, sale) {
   return restoredUnits;
 }
 
-/** Traduce una fila importada, con sus alias de columnas, a un producto. */
-function readImportedProduct(record, fallbackSku) {
-  const toAmount = (value, fallback) => Math.max(0, Math.round(parseNumericInput(value, fallback)));
-  const nombre = String(record.nombre || record.articulo || record.producto || record.descripcion || '').trim();
-  const sku = String(record.sku || record.codigo || '').trim().toUpperCase();
-  if (!nombre && !sku) return null;
+/** Nombres de columna aceptados para cada dato del producto, en orden de preferencia. */
+const IMPORT_TEXT_COLUMNS = {
+  sku: ['sku', 'codigo'],
+  nombre: ['nombre', 'articulo', 'producto', 'descripcion'],
+  categoria: ['categoria', 'rubro'],
+  proveedor: ['proveedor']
+};
+const IMPORT_NUMBER_COLUMNS = {
+  precio: ['precio', 'precio_venta'],
+  costo: ['costo'],
+  stock: ['stock', 'cantidad', 'existencia'],
+  minimo: ['minimo', 'stock_minimo']
+};
 
-  const precio = toAmount(record.precio ?? record.precio_venta, 0);
-  return {
-    sku: sku || fallbackSku,
-    nombre,
-    categoria: String(record.categoria || record.rubro || 'General').trim() || 'General',
-    proveedor: String(record.proveedor || 'Importado desde archivo').trim(),
-    precio,
-    costo: toAmount(record.costo, Math.round(precio * COST_RATIO_WHEN_MISSING)),
-    stock: toAmount(record.stock ?? record.cantidad ?? record.existencia, 0),
-    minimo: toAmount(record.minimo ?? record.stock_minimo, DEFAULT_MIN_STOCK)
-  };
+/** Traduce una fila importada a los datos del producto que la fila realmente trae. */
+function readImportedFields(record) {
+  const fields = {};
+  const collect = (columns, convert) =>
+    Object.entries(columns).forEach(([field, aliases]) => {
+      const value = aliases.map((alias) => record[alias]).find((cell) => String(cell ?? '').trim() !== '');
+      const converted = value === undefined ? undefined : convert(value);
+      if (converted !== undefined) fields[field] = converted;
+    });
+
+  collect(IMPORT_TEXT_COLUMNS, (cell) => String(cell).trim());
+  collect(IMPORT_NUMBER_COLUMNS, (cell) => {
+    const amount = parseNumericInput(cell, null);
+    return amount === null ? undefined : Math.max(0, Math.round(amount));
+  });
+  if (fields.sku) fields.sku = fields.sku.toUpperCase();
+  return fields;
 }
 
 /**
  * Incorpora filas importadas al catálogo del rubro, usando el SKU como clave.
  *
- * Un SKU existente se actualiza (sin pisar nombre, precio ni costo con valores vacíos)
- * y uno nuevo se agrega al inicio. Las filas sin nombre ni SKU se omiten.
+ * Un SKU existente se actualiza solo con las columnas que trae el archivo: una lista de
+ * precios sin columna de stock no modifica las existencias. Un SKU nuevo se agrega al inicio. Las filas sin nombre ni SKU se omiten.
  *
  * @returns {{added: number, updated: number, skipped: number, changes: Array<{action: string, product: object}>}}
  */
@@ -154,33 +167,39 @@ export function mergeImportedProducts(rubro, records) {
   const result = { added: 0, updated: 0, skipped: 0, changes: [] };
 
   records.forEach((record, index) => {
-    const fallbackSku = `IMP-${String(rubro.products.length + index + 1).padStart(3, '0')}`;
-    const incoming = readImportedProduct(record, fallbackSku);
-    if (!incoming) {
+    const incoming = readImportedFields(record);
+    if (!incoming.nombre && !incoming.sku) {
       result.skipped += 1;
       return;
     }
 
-    if (!rubro.categories.includes(incoming.categoria)) rubro.categories.push(incoming.categoria);
+    if (incoming.categoria && !rubro.categories.includes(incoming.categoria)) {
+      rubro.categories.push(incoming.categoria);
+    }
 
-    const existing = rubro.products.find((p) => p.sku.toLowerCase() === incoming.sku.toLowerCase());
+    const existing = rubro.products.find((p) => p.sku.toLowerCase() === incoming.sku?.toLowerCase());
     if (existing) {
-      Object.assign(existing, incoming, {
-        sku: existing.sku,
-        nombre: incoming.nombre || existing.nombre,
-        precio: incoming.precio || existing.precio,
-        costo: incoming.costo || existing.costo
-      });
+      Object.assign(existing, incoming, { sku: existing.sku });
       result.updated += 1;
       result.changes.push({ action: 'Actualizado', product: existing });
       return;
     }
 
+    const precio = incoming.precio ?? 0;
+    const sku = incoming.sku ?? `IMP-${String(rubro.products.length + index + 1).padStart(3, '0')}`;
     const created = {
       id: generateNextId(rubro.products, 'PRD', 700),
-      ...incoming,
-      nombre: incoming.nombre || `Artículo ${incoming.sku}`
+      sku,
+      nombre: `Artículo ${sku}`,
+      categoria: 'General',
+      proveedor: 'Importado desde archivo',
+      precio,
+      costo: Math.round(precio * COST_RATIO_WHEN_MISSING),
+      stock: 0,
+      minimo: DEFAULT_MIN_STOCK,
+      ...incoming
     };
+    if (!rubro.categories.includes(created.categoria)) rubro.categories.push(created.categoria);
     rubro.products.unshift(created);
     result.added += 1;
     result.changes.push({ action: 'Nuevo', product: created });
