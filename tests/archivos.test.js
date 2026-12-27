@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { parseCsvText } from '../js/demos/dataTransfer.js';
 import { buildPdf, encodePdfText } from '../js/demos/pdf.js';
 import { buildXlsx, columnLetter } from '../js/demos/xlsx.js';
+import { readXlsxRows } from '../js/demos/xlsxReader.js';
 import { formatDate } from '../js/utils/format.js';
 
 const decode = (bytes) => new TextDecoder().decode(bytes);
@@ -50,4 +51,11 @@ test('numera las páginas del PDF y apunta bien su tabla interna', () => {
   [...pdf.matchAll(/^(\d{10}) 00000 n $/gm)].forEach(([, offset], i) => {
     assert.ok(pdf.startsWith(`${i + 1} 0 obj`, Number(offset)));
   });
+});
+
+test('lee las planillas que genera, con números y fechas como valores', async () => {
+  const columns = [{ key: 'sku', label: 'sku' }, { key: 'precio', label: 'precio', numeric: true }];
+  const bytes = buildXlsx([{ sku: 'Ñ & 1', precio: 1250.5 }], columns);
+  assert.deepEqual(await readXlsxRows(bytes.buffer), [['sku', 'precio'], ['Ñ & 1', 1250.5]]);
+  await assert.rejects(readXlsxRows(new TextEncoder().encode('no es una planilla de Excel').buffer));
 });
