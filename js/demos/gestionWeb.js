@@ -691,12 +691,12 @@ function renderStockModule() {
       <div>
         <h2 class="workspace-header__title">Stock e Inventario</h2>
         <p class="workspace-header__sub">
-          Alta, modificación, baja, ajustes rápidos, importación desde CSV/JSON y exportación multiformato.
+          Alta, modificación, baja, ajustes rápidos, importación desde Excel o CSV y exportación multiformato.
         </p>
       </div>
       <div class="toolbar-group">
         <button type="button" class="btn btn--ghost-dark btn--sm" data-action="open-import-modal">
-          Importar CSV / JSON
+          Importar Excel / CSV
         </button>
         <button type="button" class="btn btn--dark btn--sm" data-action="new-product">
           Nuevo artículo
@@ -1539,20 +1539,20 @@ function importProducts(records) {
 function openImportModal() {
   const bodyHtml = `
     <p class="demo-modal__intro">
-      Subí un archivo <strong>.csv</strong> o <strong>.json</strong> con tu lista de artículos. Si el código SKU ya existe, se actualiza; si es nuevo, se agrega al catálogo.
+      Subí tu lista de artículos en <strong>Excel (.xlsx)</strong>, CSV o JSON. Si el código SKU ya existe se actualiza solo con las columnas que traiga el archivo; si es nuevo, se agrega.
     </p>
 
     <div class="toolbar-group toolbar-group--spaced">
-      <button type="button" id="tpl-csv-btn" class="btn btn--ghost-dark btn--sm">Descargar plantilla CSV</button>
+      <button type="button" id="tpl-xlsx-btn" class="btn btn--ghost-dark btn--sm">Descargar plantilla de Excel</button>
       <button type="button" id="tpl-json-btn" class="btn btn--ghost-dark btn--sm">Descargar plantilla JSON</button>
     </div>
 
-    <div id="web-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Seleccionar o arrastrar archivo CSV o JSON">
+    <div id="web-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Seleccionar o arrastrar archivo Excel, CSV o JSON">
       <p class="dropzone__title">Arrastrá tu archivo acá o hacé clic para elegirlo</p>
       <p class="dropzone__hint">
         Columnas sugeridas: sku, nombre, categoria, precio, costo, stock, minimo, proveedor
       </p>
-      <input id="web-import-file" type="file" accept=".csv,.json,.txt" hidden />
+      <input id="web-import-file" type="file" accept=".xlsx,.csv,.json,.txt" hidden />
     </div>
 
     <div id="import-error-box" class="form-error" hidden></div>
@@ -1567,9 +1567,9 @@ function openImportModal() {
   const errorBox = document.getElementById('import-error-box');
   const resultBox = document.getElementById('import-result-box');
 
-  document.getElementById('tpl-csv-btn').addEventListener('click', () => {
-    downloadImportTemplate('csv');
-    notify('Plantilla CSV descargada.');
+  document.getElementById('tpl-xlsx-btn').addEventListener('click', () => {
+    downloadImportTemplate('xlsx');
+    notify('Plantilla de Excel descargada.');
   });
 
   document.getElementById('tpl-json-btn').addEventListener('click', () => {

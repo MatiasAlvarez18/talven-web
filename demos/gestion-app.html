@@ -112,25 +112,25 @@
           <section id="app-left-pane" class="desktop-pane" tabindex="-1">
             <nav class="app-mode-tabs" aria-label="Modos de operación">
               <button type="button" class="app-mode-tab is-active" data-mode="mostrador" aria-current="page">
-                Mostrador / Venta Rápida
+                Mostrador
               </button>
               <button type="button" class="app-mode-tab" data-mode="abm">
-                ABM de Artículos
+                Artículos
                 <span id="tab-count-abm" class="app-mode-tab__badge">0</span>
               </button>
               <button type="button" class="app-mode-tab" data-mode="historial">
-                Historial de Comprobantes
+                Historial
                 <span id="tab-count-historial" class="app-mode-tab__badge">0</span>
               </button>
               <button type="button" class="app-mode-tab" data-mode="archivos">
-                Importar / Exportar Archivos
+                Importar y exportar
               </button>
             </nav>
 
             <div id="app-mode-content"></div>
           </section>
 
-          <aside class="desktop-pane desktop-pane--ticket" aria-label="Ticket de venta en curso">
+          <aside id="ticket-pane" class="desktop-pane desktop-pane--ticket" tabindex="-1" aria-label="Ticket de venta en curso">
             <div class="ticket-head">
               <div>
                 <p id="ticket-next-id" class="ticket-head__kicker">Comprobante VTA-2045</p>
@@ -209,6 +209,7 @@
       </div>
     </div>
 
+    <a id="ticket-jump" class="ticket-jump" href="#ticket-pane" hidden></a>
     <div id="app-modal-root" hidden></div>
     <div id="app-toast" class="demo-toast" role="status" aria-live="polite" hidden></div>
 
